@@ -19,6 +19,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     UserDefaults.standard.register(defaults: ["lastOpenedTable" : [String : Date]()])
     UserDefaults.standard.register(defaults: ["sortMode": "mostRecent"])
     AppInventorRuntime.initialize()
+    if #available(iOS 17.0, *) {
+      AppInventorShortcuts.updateAppShortcutParameters()
+    }
     return true
   }
 
