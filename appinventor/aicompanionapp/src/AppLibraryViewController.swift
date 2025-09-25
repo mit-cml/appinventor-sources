@@ -5,7 +5,150 @@
 
 import UIKit
 import AIComponentKit
+import AppIntents
+import OSLog
 
+@available(iOS 17.0, *)
+struct AppInventorShortcuts: AppShortcutsProvider {
+  static let shortcutTileColor = ShortcutTileColor.orange
+
+  static var appShortcuts: [AppShortcut] {
+    return [
+      AppShortcut(
+        intent: LaunchProjectIntent(),
+        phrases: [
+          "Open \(\.$target) in ${applicationName}"
+        ],
+        shortTitle: "Start Project",
+        systemImageName: "play.square.fill"
+      )
+    ]
+  }
+}
+
+@available(iOS 14.0, *)
+extension Logger {
+    static let intentLogging = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "App Intent")
+    static let entityQueryLogging = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "Entity Query")
+    static let activityTracking = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "Activity Tracking")
+    static let spotlightLogging = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "Spotlight")
+}
+
+@available(iOS 16.0, *)
+struct LaunchProjectIntent: OpenIntent {
+  static let title: LocalizedStringResource = "Launch Project"
+  static let description = IntentDescription("Launch a saved App Inventor project.")
+  static let openAppWhenRun: Bool = true
+
+  @Parameter(title: "Project Name", requestValueDialog: "Which project?")
+  var target: DownloadedAppEntity
+
+  @MainActor
+  func perform() async throws -> some IntentResult {
+    let form: ReplForm
+    let app = self.target
+    SystemVariables.lastOpenedTable[app.title] = Date()
+
+    let newRoot = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController() as! ViewController
+    UIApplication.shared.connectedScenes.forEach { UIScene in
+      if let windowScene = UIScene as? UIWindowScene {
+        windowScene.windows.first?.rootViewController = newRoot
+      }
+    }
+    form = newRoot.viewControllers.first as! ReplForm
+    let newapp = BundledApp(aiaPath: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("samples/\(app.title).aia", isDirectory: false))
+    newapp.makeCurrent()
+    newapp.loadScreen1(form)
+    newRoot.showMenuButton()
+    return .result()
+  }
+}
+
+@available(iOS 16.0, *)
+struct DownloadedAppQuery: EntityQuery {
+  func entities(for identifiers: [String]) async throws -> [DownloadedAppEntity] {
+    Logger.entityQueryLogging.debug("[DownloadedAppQuery] Query for IDs \(identifiers)")
+
+    var appMap: [String:DownloadedAppEntity] = [:]
+    await AppLibraryViewController.initDownloadedApps().forEach { app in
+      appMap[app.title] = DownloadedAppEntity(id: app.title, title: app.title, iconPath: app.iconPath)
+    }
+
+    var apps = [DownloadedAppEntity]()
+    for id in identifiers {
+      if let app = appMap[id] {
+        apps.append(app)
+      }
+    }
+    return apps
+  }
+
+  func suggestedEntities() async throws -> [DownloadedAppEntity] {
+    Logger.entityQueryLogging.debug("[DownloadedAppQuery] Request for suggested entities")
+
+    return await AppLibraryViewController.initDownloadedApps().map { app in
+      DownloadedAppEntity(id: app.title, title: app.title, iconPath: app.iconPath)
+    }
+  }
+
+  func allEntities() async throws -> [DownloadedAppEntity] {
+    Logger.entityQueryLogging.debug("[DownloadedAppQuery] Request for all entities")
+
+    return await AppLibraryViewController.initDownloadedApps().map { app in
+      DownloadedAppEntity(id: app.title, title: app.title, iconPath: app.iconPath)
+    }
+  }
+}
+
+@available(iOS 16.0, *)
+struct DownloadedAppEntity : AppEntity, Comparable {
+  static var typeDisplayRepresentation: TypeDisplayRepresentation {
+    return TypeDisplayRepresentation(
+        name: LocalizedStringResource("Project", table: "AppIntents", comment: "The type name for the project entity"),
+        numericFormat: "\(placeholder: .int) projects"
+    )
+  }
+
+  var displayRepresentation: DisplayRepresentation {
+    DisplayRepresentation(
+        title: "\(title)",
+        image: .init(data: try! self.thumbnailRepresentationData)
+    )
+  }
+
+  var imageRepresentationData: Data {
+    get throws {
+      try thumbnailRepresentationData
+    }
+  }
+
+  var thumbnailRepresentationData: Data {
+    get throws {
+      let iconPath = self.iconPath ?? "default"
+      let image: UIImage?
+      if iconPath == "default" {
+        image = UIImage(named: "ya.png")
+      } else {
+        image =  UIImage(named: iconPath)
+      }
+      Logger.entityQueryLogging.info("Image size: \(String(describing: image?.size))")
+      return image?.pngData() ?? Data()
+    }
+  }
+
+  static let defaultQuery = DownloadedAppQuery()
+
+  let id: String
+  var title: String
+  var iconPath: String?
+  var aiVersioning: Int?
+  var lastOpened: String?
+
+  static func < (left: DownloadedAppEntity, right: DownloadedAppEntity) -> Bool {
+    left.title.localizedCaseInsensitiveCompare(right.title) == .orderedAscending
+  }
+}
 
 class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableViewDataSource, UISearchBarDelegate, AppTableCellDelegate {
   
@@ -46,7 +189,7 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
     return label
   }()
   
-  private struct DownloadedApp : Comparable {
+  struct DownloadedApp : Comparable {
     var title: String
     var iconPath: String?
     var aiVersioning: Int?
@@ -60,7 +203,10 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
   override func viewDidLoad() {
     super.viewDidLoad()
     
-    self.initDownloadedApps()
+    self.downloadedApps = AppLibraryViewController.initDownloadedApps()
+    self.downloadedApps.forEach { app in
+      self.downloadedAppsMap[app.title] = app
+    }
 
     self.configureScreen()
     self.updateUIOnAppAvailability()
@@ -164,7 +310,8 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
    Access each downloaded app's properties and retrieve the path of the icon and the AI versioning to make sure that
    downloaded apps are valid and can be launched within the Companion App's system
    */
-  private func initDownloadedApps() {
+  public static func initDownloadedApps() -> [DownloadedApp] {
+    var result: [DownloadedApp] = []
     let samplesPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("samples", isDirectory: true)
     let appPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -183,7 +330,10 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
         
         let appPropertiesPath = appPath.appendingPathComponent("\(appTitle)/youngandroidproject/project.properties")
         
-        var iconPath = "default"
+        var iconPath = appPath.appendingPathComponent("\(appTitle)/thumbnail.png").path
+        if FileManager.default.fileExists(atPath: iconPath) == false {
+          iconPath = Bundle.main.path(forResource: "ya", ofType: ".png")!
+        }
         var appAIVersioning = -1
         
         do {
@@ -198,10 +348,8 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
             if keyValue.count == 2 {
               let key = keyValue[0].trimmingCharacters(in: .whitespaces)
               let value = keyValue[1].trimmingCharacters(in: .whitespaces)
-              if key == "icon" {
-                iconPath = appPath.appendingPathComponent("\(appTitle)/assets/\(value)").path
-              } else if key == "aiversioning" {
-                appAIVersioning = Int(value)!
+              if key == "aiversioning" {
+                appAIVersioning = Int(value) ?? 0
               }
             }
           }
@@ -223,12 +371,10 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
           } else {
             curApp.lastOpened = "NA"
           }
+          result.append(curApp)
         } catch {
           print("Was not able to read project.properties file of \(app).aia properly.")
         }
-        
-        self.downloadedApps.append(curApp)
-        self.downloadedAppsMap[appTitle] = curApp
       }
     } catch {
       DispatchQueue.main.async {
@@ -240,6 +386,7 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
                          title: nil, image: nil, completion: nil)
       }
     }
+    return result
   }
   
   private func sortApps() {
@@ -296,7 +443,7 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
     cell.lastOpened.text = "Last opened: " + lastOpened
     if iconPath == "default" {
       //TODO determine default icon
-      cell.appIconImage.image = UIImage(named: "Onboard-1")
+      cell.appIconImage.image = UIImage(named: "ya.png")
     } else {
       cell.appIconImage.image = UIImage(named: iconPath)
     }
