@@ -5,6 +5,8 @@
 
 package com.google.appinventor.shared.util;
 
+import java.lang.reflect.Field;
+import java.security.SecureRandom;
 import java.util.HashSet;
 import java.util.Set;
 import junit.framework.TestCase;
@@ -98,6 +100,12 @@ public class AccountUtilTest extends TestCase {
     } catch (IllegalArgumentException expected) {
       // Expected.
     }
+  }
+
+  public void testAccountIdGeneratorIsSecureRandom() throws Exception {
+    Field field = AccountUtil.class.getDeclaredField("random");
+    field.setAccessible(true);
+    assertTrue(field.get(null) instanceof SecureRandom);
   }
 
   private static String joinCode(String[] words) {
