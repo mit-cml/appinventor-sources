@@ -5,14 +5,16 @@
 
 package com.google.appinventor.shared.util;
 
-import java.lang.reflect.Field;
 import java.security.SecureRandom;
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 import junit.framework.TestCase;
 
-/** Tests compatibility and canonical output for anonymous account revisit codes. */
+/** Tests id generation and revisit codes for anonymous accounts. */
 public class AccountUtilTest extends TestCase {
+  private static final long MAX = 17592186044415L;  // 2^44-1
+
   // Legacy word, canonical word, and index in the original production word list.
   private static final String[][] LEGACY_WORDS = {
     {"BAWD", "BATS", "151"},
@@ -102,10 +104,30 @@ public class AccountUtilTest extends TestCase {
     }
   }
 
-  public void testAccountIdGeneratorIsSecureRandom() throws Exception {
-    Field field = AccountUtil.class.getDeclaredField("random");
-    field.setAccessible(true);
-    assertTrue(field.get(null) instanceof SecureRandom);
+  public void testGenerateAccountIdUsesSuppliedGenerator() {
+    assertEquals(AccountUtil.generateAccountId(new Random(42)),
+        AccountUtil.generateAccountId(new Random(42)));
+  }
+
+  public void testGeneratedAccountIdIsInRangeAndRoundTrips() {
+    // Values with the high bits set must still map into the 44-bit code space
+    Random allOnes = new Random() {
+      @Override
+      public long nextLong() {
+        return -1L;
+      }
+    };
+    String account = AccountUtil.generateAccountId(allOnes);
+    assertEquals("anon-" + MAX, account);
+    assertEquals(account, AccountUtil.codeToAccount(AccountUtil.accountToCode(account)));
+
+    SecureRandom random = new SecureRandom();
+    for (int i = 0; i < 1000; i++) {
+      account = AccountUtil.generateAccountId(random);
+      long id = Long.parseLong(account.substring(5));
+      assertTrue(id >= 0 && id <= MAX);
+      assertEquals(account, AccountUtil.codeToAccount(AccountUtil.accountToCode(account)));
+    }
   }
 
   private static String joinCode(String[] words) {
