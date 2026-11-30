@@ -493,7 +493,7 @@ public final class MockMap extends MockContainer {
       L.tileLayer('//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                   {minZoom: 0, maxZoom: 18,
                    attribution: 'Map data &copy; <a href="http://openstreetmap.org">OpenStreetMap</a> contributors'}),
-      L.tileLayer('//basemap.nationalmap.gov/arcgis/rest/services/USGSImageryTopo/MapServer/tile/{z}/{y}/{x}',
+      L.tileLayer('//basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}',
                   {minZoom: 0, maxZoom: 15,
                    attribution: 'Satellite imagery &copy; <a href="http://mapquest.com">USGS</a>'}),
       L.tileLayer('//basemap.nationalmap.gov/ArcGIS/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}',
