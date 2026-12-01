@@ -289,10 +289,16 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     settingsButton.accessibilityLabel = "Settings"
     if #available(iOS 16.0, *) {
       item.style = .browser
+      let appearance = UINavigationBarAppearance(barAppearance: navigationBar.standardAppearance)
+      appearance.titleTextAttributes[.foregroundColor] = UIColor.black
+      item.standardAppearance = appearance
+      item.scrollEdgeAppearance = appearance
+      item.compactAppearance = appearance
+      item.compactScrollEdgeAppearance = appearance
     } else {
       let heading = UILabel()
       heading.text = item.title
-      heading.textColor = .white
+      heading.textColor = .black
       heading.font = .systemFont(ofSize: 17, weight: .semibold)
       heading.adjustsFontSizeToFitWidth = true
       heading.minimumScaleFactor = 0.75
