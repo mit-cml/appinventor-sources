@@ -782,6 +782,12 @@ public interface Images extends Resources {
   ImageResource navigationComponent();
 
   /**
+   * Codi Logo
+   */
+  @Source("com/google/appinventor/images/codi.png")
+  ImageResource codi();
+
+  /**
   * Wilson Logo 
   */
   @Source("com/google/appinventor/images/wilson.png")
