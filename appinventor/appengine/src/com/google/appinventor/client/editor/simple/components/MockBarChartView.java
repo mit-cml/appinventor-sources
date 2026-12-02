@@ -6,6 +6,8 @@
 package com.google.appinventor.client.editor.simple.components;
 
 import org.pepstock.charba.client.BarChart;
+import org.pepstock.charba.client.configuration.CartesianCategoryAxis;
+import org.pepstock.charba.client.configuration.CartesianScaleLabel;
 import org.pepstock.charba.client.data.BarDataset;
 import org.pepstock.charba.client.data.Dataset;
 
@@ -25,6 +27,8 @@ import org.pepstock.charba.client.data.Dataset;
  * @see com.google.appinventor.client.editor.simple.components.MockChartView
  */
 public class MockBarChartView extends MockAxisChartView<BarDataset, BarChart, MockBarChartView> {
+  private CartesianCategoryAxis xCategoryAxis;
+
   /**
    * Creates a new MockBarChartView object instance.
    */
@@ -42,9 +46,17 @@ public class MockBarChartView extends MockAxisChartView<BarDataset, BarChart, Mo
     // values, the minimum becomes lower)
     yAxis.getTicks().setSuggestedMin(0);
 
-    // Set the custom x and y axis to the Chart
-    // chartWidget.getOptions().getScales().setXAxes(xAxis);
+    // Set the custom x and y axis to the Chart. The Bar Chart keeps its
+    // default category X axis (instead of the linear xAxis), which is set
+    // explicitly so that its title can be configured.
+    xCategoryAxis = new CartesianCategoryAxis(chartWidget);
+    chartWidget.getOptions().getScales().setXAxes(xCategoryAxis);
     chartWidget.getOptions().getScales().setYAxes(yAxis);
+  }
+
+  @Override
+  protected CartesianScaleLabel getXScaleLabel() {
+    return xCategoryAxis.getScaleLabel();
   }
 
   @Override

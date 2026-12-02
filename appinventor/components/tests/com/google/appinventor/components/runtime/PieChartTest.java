@@ -50,6 +50,19 @@ public class PieChartTest extends AbstractChartTest<PieChart, PieChartView> {
     chart = (PieChart) rootView.getChildAt(0);
   }
 
+  /**
+   * Tests that axis titles are never shown on a Pie Chart, which has no axes.
+   */
+  @Test
+  public void testAxisLabelsHiddenOnPieChart() {
+    chartComponent.XAxisLabel("Date");
+    chartComponent.YAxisLabel("Cases");
+
+    assertEquals("Date", chartComponent.XAxisLabel());
+    assertEquals("Cases", chartComponent.YAxisLabel());
+    assertTrue(getVisibleAxisLabels().isEmpty());
+  }
+
   @Override
   public void testChartType() {
     assertEquals(getType(), chartComponent.Type());

@@ -6,13 +6,20 @@
 package com.google.appinventor.components.runtime;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.view.View;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
 
 import com.github.mikephil.charting.charts.BarLineChartBase;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 
+import com.google.appinventor.components.common.ChartType;
 import com.google.appinventor.components.runtime.util.YailList;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -30,6 +37,98 @@ public abstract class AbstractAxisChartTest<
     V extends AxisChartView<?, ?, ?, C, V>
     > extends AbstractChartTest<C, V> {
   protected ValueFormatter xAxisValueFormatter;
+
+  /**
+   * Tests that the axis titles are shown when set and hidden when cleared.
+   */
+  @Test
+  public void testAxisLabels() {
+    chartComponent.XAxisLabel("Date");
+    chartComponent.YAxisLabel("Cases");
+
+    assertEquals("Date", chartComponent.XAxisLabel());
+    assertEquals("Cases", chartComponent.YAxisLabel());
+    assertEquals(Arrays.asList("Date", "Cases"), getVisibleAxisLabels());
+
+    chartComponent.XAxisLabel("");
+    assertEquals(Collections.singletonList("Cases"), getVisibleAxisLabels());
+
+    chartComponent.YAxisLabel("");
+    assertTrue(getVisibleAxisLabels().isEmpty());
+  }
+
+  /**
+   * Tests that the axis titles are hidden for a Pie Chart and shown again,
+   * with the same text, when switching back to a Chart with axes.
+   */
+  @Test
+  public void testAxisLabelsKeptAcrossTypeChanges() {
+    chartComponent.XAxisLabel("Date");
+    chartComponent.YAxisLabel("Cases");
+
+    chartComponent.Type(ChartType.Pie);
+    assertTrue(getVisibleAxisLabels().isEmpty());
+    assertEquals("Date", chartComponent.XAxisLabel());
+
+    chartComponent.Type(getType());
+    assertEquals(Arrays.asList("Date", "Cases"), getVisibleAxisLabels());
+  }
+
+  /**
+   * Tests that the plot is laid out beside the axis titles, so that the titles
+   * do not overlap the chart: the Y title is vertical and to the left of the
+   * plot, and the X title is below it.
+   */
+  @Test
+  public void testAxisLabelsLayout() {
+    chartComponent.XAxisLabel("Date");
+    chartComponent.YAxisLabel("Cases");
+
+    RelativeLayout root = (RelativeLayout) chartComponent.getView();
+    root.measure(
+        View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(300, View.MeasureSpec.EXACTLY));
+    root.layout(0, 0, 400, 300);
+
+    View plot = root.getChildAt(0);
+    TextView xLabel = null;
+    TextView yLabel = null;
+    for (int i = 0; i < root.getChildCount(); i++) {
+      if (root.getChildAt(i) instanceof TextView) {
+        TextView label = (TextView) root.getChildAt(i);
+        if ("Date".contentEquals(label.getText())) {
+          xLabel = label;
+        } else if ("Cases".contentEquals(label.getText())) {
+          yLabel = label;
+        }
+      }
+    }
+
+    assertTrue(yLabel.getWidth() > 0);
+    assertTrue(yLabel.getHeight() > yLabel.getWidth());
+    assertEquals(0, yLabel.getLeft());
+    assertEquals(yLabel.getRight(), plot.getLeft());
+    assertEquals(xLabel.getTop(), plot.getBottom());
+    assertEquals(300, xLabel.getBottom());
+    assertEquals(400, plot.getRight());
+  }
+
+  /**
+   * Tests that the axis titles use the Chart's AxesTextColor.
+   */
+  @Test
+  public void testAxisLabelsFollowAxesTextColor() {
+    chartComponent.XAxisLabel("Date");
+    chartComponent.AxesTextColor(0xffaabbcc);
+
+    RelativeLayout root = (RelativeLayout) chartComponent.getView();
+    for (int i = 0; i < root.getChildCount(); i++) {
+      if (root.getChildAt(i) instanceof TextView) {
+        assertEquals(0xffaabbcc,
+            ((TextView) root.getChildAt(i)).getCurrentTextColor());
+      }
+    }
+  }
 
   /**
    * Test case to ensure that setting the Legend Enabled

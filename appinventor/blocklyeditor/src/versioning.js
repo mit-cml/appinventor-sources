@@ -1886,7 +1886,9 @@ Blockly.Versioning.AllUpgradeMaps =
     // AI2: The ExtendDomainToInclude and ExtendRangeToInclude methods were added.
     3: "noUpgrade",
     // AI2: The property axesTextColor and method setAxesTextColor were added.
-    4: "noUpgrade"
+    4: "noUpgrade",
+    // AI2: The XAxisLabel and YAxisLabel properties were added.
+    5: "noUpgrade"
 
   }, // End Chart upgraders
 

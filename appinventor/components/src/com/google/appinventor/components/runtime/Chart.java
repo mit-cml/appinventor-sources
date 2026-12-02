@@ -6,8 +6,17 @@
 package com.google.appinventor.components.runtime;
 
 import android.app.Activity;
+import android.content.Context;
+import android.graphics.Canvas;
+import android.text.TextPaint;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
+
+import androidx.core.view.ViewCompat;
 
 import com.google.appinventor.components.annotations.DesignerComponent;
 import com.google.appinventor.components.annotations.DesignerProperty;
@@ -72,6 +81,15 @@ public class Chart extends AndroidViewComponent
   private int axesTextColor;
   private int valueType;
 
+  // Axis titles, shown below the X axis and to the left of the Y axis
+  // (the Y title is drawn rotated by 90 degrees).
+  private static final float AXIS_LABEL_TEXT_SIZE_SP = 12f;
+  private static final int AXIS_LABEL_PADDING_DP = 2;
+  private String xAxisLabel = "";
+  private String yAxisLabel = "";
+  private final TextView xAxisLabelView;
+  private final TextView yAxisLabelView;
+
   // Synced tick value across all Data Series (used for real-time entries)
   // Start the value from 1 (in contrast to starting from 0 as in Chart
   // Data Base) to lessen off-by-one offsets for multiple Chart Data Series.
@@ -89,6 +107,24 @@ public class Chart extends AndroidViewComponent
     super(container);
 
     view = new RelativeLayout(container.$context());
+
+    // Axis title views. The chart view is laid out to the right of the
+    // Y title and above the X title (see Type), so the titles never
+    // overlap the plot, the axis values or the legend.
+    xAxisLabelView = createAxisLabelView(new TextView(container.$context()));
+    RelativeLayout.LayoutParams xParams = new RelativeLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    xParams.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+    xParams.addRule(RelativeLayout.CENTER_HORIZONTAL);
+    view.addView(xAxisLabelView, xParams);
+
+    yAxisLabelView = createAxisLabelView(new VerticalTextView(container.$context()));
+    RelativeLayout.LayoutParams yParams = new RelativeLayout.LayoutParams(
+        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    yParams.addRule(RelativeLayout.ALIGN_PARENT_LEFT);
+    yParams.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+    yParams.addRule(RelativeLayout.ABOVE, xAxisLabelView.getId());
+    view.addView(yAxisLabelView, yParams);
 
     // Adds the view to the designated container
     container.$add(this);
@@ -110,6 +146,8 @@ public class Chart extends AndroidViewComponent
     ValueFormat(0);
 
     AxesTextColor(Component.COLOR_DEFAULT);
+    XAxisLabel("");
+    YAxisLabel("");
 
     // Register onInitialize event of the Chart
     $form().registerForOnInitialize(this);
@@ -192,8 +230,14 @@ public class Chart extends AndroidViewComponent
     this.type = type;
     chartView = newChartView;
 
-    // Add the new Chart view as the first child of the root RelativeLayout
-    view.addView(chartView.getView(), 0);
+    // Add the new Chart view as the first child of the root RelativeLayout,
+    // leaving room for the axis titles.
+    RelativeLayout.LayoutParams chartParams = new RelativeLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+    chartParams.addRule(RelativeLayout.RIGHT_OF, yAxisLabelView.getId());
+    chartParams.addRule(RelativeLayout.ABOVE, xAxisLabelView.getId());
+    view.addView(chartView.getView(), 0, chartParams);
+    updateAxisLabelVisibility();
 
     // If a ChartView already existed, then the Chart
     // has to be reinitialized.
@@ -248,6 +292,8 @@ public class Chart extends AndroidViewComponent
     Labels(labels);
 
     AxesTextColor(axesTextColor);
+    XAxisLabel(xAxisLabel);
+    YAxisLabel(yAxisLabel);
   }
 
   /**
@@ -331,6 +377,111 @@ public class Chart extends AndroidViewComponent
     axesTextColor = argb;
     if (chartView instanceof PointChartView) {
       ((PointChartView) chartView).setAxesTextColor(argb);
+    }
+    xAxisLabelView.setTextColor(argb);
+    yAxisLabelView.setTextColor(argb);
+  }
+
+  /**
+   * Returns the title displayed below the Chart's X axis.
+   *
+   * @return the X axis title
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public String XAxisLabel() {
+    return xAxisLabel;
+  }
+
+  /**
+   * Specifies the title displayed below the Chart's X axis, for example "Date". An empty string
+   * ("") hides the title. Only applies to Chart types with axes (Area, Bar, Line and Scatter).
+   *
+   * @param text the X axis title
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING)
+  @SimpleProperty
+  public void XAxisLabel(String text) {
+    xAxisLabel = text == null ? "" : text;
+    xAxisLabelView.setText(xAxisLabel);
+    updateAxisLabelVisibility();
+  }
+
+  /**
+   * Returns the title displayed next to the Chart's Y axis.
+   *
+   * @return the Y axis title
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public String YAxisLabel() {
+    return yAxisLabel;
+  }
+
+  /**
+   * Specifies the title displayed next to the Chart's Y axis, rotated 90 degrees, for example
+   * "Cases". An empty string ("") hides the title. Only applies to Chart types with axes (Area,
+   * Bar, Line and Scatter).
+   *
+   * @param text the Y axis title
+   */
+  @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_STRING)
+  @SimpleProperty
+  public void YAxisLabel(String text) {
+    yAxisLabel = text == null ? "" : text;
+    yAxisLabelView.setText(yAxisLabel);
+    updateAxisLabelVisibility();
+  }
+
+  /**
+   * Shows each axis title only when it is not empty and the current chart type has axes.
+   */
+  private void updateAxisLabelVisibility() {
+    boolean hasAxes = chartView instanceof AxisChartView;
+    xAxisLabelView.setVisibility(hasAxes && !xAxisLabel.isEmpty() ? View.VISIBLE : View.GONE);
+    yAxisLabelView.setVisibility(hasAxes && !yAxisLabel.isEmpty() ? View.VISIBLE : View.GONE);
+    view.requestLayout();
+  }
+
+  private TextView createAxisLabelView(TextView label) {
+    label.setId(ViewCompat.generateViewId());
+    label.setTextSize(TypedValue.COMPLEX_UNIT_SP, AXIS_LABEL_TEXT_SIZE_SP);
+    label.setGravity(Gravity.CENTER);
+    label.setSingleLine(true);
+    int padding = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,
+        AXIS_LABEL_PADDING_DP, label.getResources().getDisplayMetrics());
+    label.setPadding(padding, padding, padding, padding);
+    label.setVisibility(View.GONE);
+    return label;
+  }
+
+  /**
+   * A TextView drawn rotated 90 degrees counterclockwise (reading bottom to top), used for the
+   * Y axis title. Width and height are swapped during measurement so that the surrounding
+   * layout reserves the rotated size.
+   */
+  private static class VerticalTextView extends TextView {
+    VerticalTextView(Context context) {
+      super(context);
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+      super.onMeasure(heightMeasureSpec, widthMeasureSpec);
+      setMeasuredDimension(getMeasuredHeight(), getMeasuredWidth());
+    }
+
+    @Override
+    protected void onDraw(Canvas canvas) {
+      TextPaint paint = getPaint();
+      paint.setColor(getCurrentTextColor());
+      paint.drawableState = getDrawableState();
+      canvas.save();
+      canvas.translate(0, getHeight());
+      canvas.rotate(-90);
+      canvas.translate(getCompoundPaddingLeft(), getExtendedPaddingTop());
+      if (getLayout() != null) {
+        getLayout().draw(canvas);
+      }
+      canvas.restore();
     }
   }
 
