@@ -6,10 +6,12 @@
 package com.google.appinventor.components.runtime;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 import com.github.mikephil.charting.charts.BarLineChartBase;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 
+import com.google.appinventor.components.runtime.util.YailDictionary;
 import com.google.appinventor.components.runtime.util.YailList;
 
 import java.util.ArrayList;
@@ -30,6 +32,18 @@ public abstract class AbstractAxisChartTest<
     V extends AxisChartView<?, ?, ?, C, V>
     > extends AbstractChartTest<C, V> {
   protected ValueFormatter xAxisValueFormatter;
+
+  /**
+   * Tests that an empty CustomLegend restores the automatic Legend.
+   */
+  @Test
+  public void testCustomLegendReset() {
+    chartComponent.CustomLegend(legendOf("Rainy days", Component.COLOR_BLUE));
+    chartComponent.CustomLegend(new YailDictionary());
+
+    assertFalse(chart.getLegend().isLegendCustom());
+    assertEquals(0, chartComponent.CustomLegend().size());
+  }
 
   /**
    * Test case to ensure that setting the Legend Enabled

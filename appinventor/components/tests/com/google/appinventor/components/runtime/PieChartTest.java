@@ -20,6 +20,7 @@ import com.github.mikephil.charting.components.LegendEntry;
 
 import com.google.appinventor.components.common.ChartType;
 import com.google.appinventor.components.common.ComponentConstants;
+import com.google.appinventor.components.runtime.util.YailDictionary;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +49,19 @@ public class PieChartTest extends AbstractChartTest<PieChart, PieChartView> {
     chartView.createChartModel(); // Creates root Pie Chart
     rootView = (RelativeLayout) chartView.getView();
     chart = (PieChart) rootView.getChildAt(0);
+  }
+
+  /**
+   * Tests that an empty CustomLegend restores the Pie Chart's own Legend,
+   * which lists the entries of all the rings (none here, since there is no data).
+   */
+  @Test
+  public void testCustomLegendReset() {
+    chartComponent.CustomLegend(legendOf("Rainy days", Component.COLOR_BLUE));
+    chartComponent.CustomLegend(new YailDictionary());
+
+    assertTrue(chart.getLegend().isLegendCustom());
+    assertEquals(0, chart.getLegend().getEntries().length);
   }
 
   @Override

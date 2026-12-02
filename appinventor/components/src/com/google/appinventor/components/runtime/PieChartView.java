@@ -79,6 +79,12 @@ public class PieChartView extends ChartView<
 
     // Override the default entries of the Legend by
     // setting them to the local Legend Entries list
+    updateLegend();
+  }
+
+  @Override
+  protected void setDefaultLegend() {
+    // The default Pie Chart Legend lists the entries of all the rings
     chart.getLegend().setCustom(legendEntries);
   }
 
@@ -157,8 +163,9 @@ public class PieChartView extends ChartView<
       ((PieDataSet) dataset).setValues(entries);
     }
 
-    // Update the Legend of the Chart with the stored custom Legend Entries
-    chart.getLegend().setCustom(legendEntries);
+    // Update the Legend of the Chart with the stored Legend Entries
+    // (or the user's custom Legend, if set)
+    updateLegend();
 
     // Every Pie Chart (ring) has to be updated post-refresh
     for (PieChart pieChart : pieCharts) {

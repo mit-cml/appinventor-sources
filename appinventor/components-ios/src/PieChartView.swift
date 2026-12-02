@@ -34,7 +34,12 @@ open class PieChartView: ChartView {
     }
 
     chart.legend.drawInside = true
-    chart.legend.setCustom(entries: _legendEntries)
+    updateLegend()
+  }
+
+  public override func setDefaultLegend() {
+    // The default Pie Chart Legend lists the entries of all the rings
+    chart?.legend.setCustom(entries: _legendEntries)
   }
 
   public override func getView() -> UIView {
@@ -89,7 +94,7 @@ open class PieChartView: ChartView {
 
     dataset.replaceEntries(entries)
 
-    chart?.legend.setCustom(entries: legendEntries)
+    updateLegend()
 
     pieCharts.forEach { pieChart in
       if pieChart == self.chart || (pieChart.data?.dataSets.first as? ChartDataSet) == dataset {
