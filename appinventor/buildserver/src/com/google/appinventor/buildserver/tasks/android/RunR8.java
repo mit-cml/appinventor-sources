@@ -230,16 +230,7 @@ public class RunR8 extends DexTask implements AndroidTask {
 
   private static boolean runR8(AndroidCompilerContext context, Set<File> inputs,
       List<File> configs) throws IOException {
-    // Same main dex seeds as RunD8, needed when minSdk < 21.
-    Set<String> mainDexClasses = new TreeSet<>();
-    mainDexClasses.add(RUNTIME + "*");
-    mainDexClasses.add(RUNTIME + "**.*");
-    mainDexClasses.add("kawa.**.*");
-    mainDexClasses.add("androidx.core.content.FileProvider");
-    mainDexClasses.add("androidx.appcompat.**.*");
-    mainDexClasses.add("androidx.collection.*");
-    mainDexClasses.add("androidx.vectordrawable.**.*");
-    mainDexClasses.add(context.getProject().getMainClass());
+    final int minSdk = AndroidBuildUtils.computeMinSdk(context);
 
     List<String> args = new ArrayList<>();
     args.add("-Xmx" + context.getChildProcessRam() + "M");
@@ -260,9 +251,22 @@ public class RunR8 extends DexTask implements AndroidTask {
     args.add("--output");
     args.add(context.getPaths().getTmpDir().getAbsolutePath());
     args.add("--min-api");
-    args.add(Integer.toString(AndroidBuildUtils.computeMinSdk(context)));
-    args.add("--main-dex-rules");
-    args.add(writeClassRules(context.getPaths().getClassesDir(), mainDexClasses));
+    args.add(Integer.toString(minSdk));
+    if (minSdk < 21) {
+      // Same main dex seeds as RunD8. Devices from API 21 load multiple dex files natively,
+      // and R8 rejects main dex rules there.
+      Set<String> mainDexClasses = new TreeSet<>();
+      mainDexClasses.add(RUNTIME + "*");
+      mainDexClasses.add(RUNTIME + "**.*");
+      mainDexClasses.add("kawa.**.*");
+      mainDexClasses.add("androidx.core.content.FileProvider");
+      mainDexClasses.add("androidx.appcompat.**.*");
+      mainDexClasses.add("androidx.collection.*");
+      mainDexClasses.add("androidx.vectordrawable.**.*");
+      mainDexClasses.add(context.getProject().getMainClass());
+      args.add("--main-dex-rules");
+      args.add(writeClassRules(context.getPaths().getClassesDir(), mainDexClasses));
+    }
     args.add("--pg-map-output");
     args.add(getMappingFile(context.getPaths()).getAbsolutePath());
     args.add("--build-metadata-output");
