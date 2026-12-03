@@ -42,8 +42,9 @@
         </g:FlowPanel>
       </g:FocusPanel>
     </g:FlowPanel>
-    <g:FlowPanel styleName="ode-ProjectRowList ode-Project-FlexColumn" ui:field='container'>
-
+    <g:FlowPanel styleName="ode-ProjectRowList ode-Project-FlexColumn" ui:field='container' />
+    <g:FlowPanel styleName="ode-NoProjectsMessage">
+      <g:Button text='{messages.noProjectsMessage}' ui:field="noProjectsButton"/>
     </g:FlowPanel>
   </g:FlowPanel>
 </ui:UiBinder>
