@@ -4147,3 +4147,25 @@ div.dropdiv p {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.ode-NoProjectsMessage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  position: absolute;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+}
+.ode-NoProjectsMessage .gwt-Button {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+.ode-ProjectRowList:not(:empty) + .ode-NoProjectsMessage, .ode-ProjectListTrash .ode-NoProjectsMessage {
+  display: none;
+}
+.ode-ProjectTable:has(.ode-ProjectRowList:empty) {
+  min-height: 100px;
+}

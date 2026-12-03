@@ -139,6 +139,10 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Header for published column of project table.")
   String projectPublishedHeader();
 
+  @DefaultMessage("You do not have any projects. Click here to view some starter tutorials.")
+  @Description("")
+  String noProjectsMessage();
+
   @DefaultMessage("Save")
   @Description("Label of the button for save")
   String saveButton();
