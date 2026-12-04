@@ -98,9 +98,18 @@ The Chart component plots data originating from it's attached Data components. F
 : Specifies the horizontal width of the `Chart` as a percentage
  of the [`Screen`'s `Width`](userinterface.html#Screen.Width).
 
+{:id="Chart.XAxisLabel" .text} *XAxisLabel*
+: Specifies the title displayed below the Chart's X axis, for example "Date". An empty string
+ ("") hides the title. Only applies to Chart types with axes (Area, Bar, Line and Scatter).
+
 {:id="Chart.XFromZero" .boolean} *XFromZero*
 : Determines whether the X axis origin is set at 0 or the minimum X value
  across all data series.
+
+{:id="Chart.YAxisLabel" .text} *YAxisLabel*
+: Specifies the title displayed next to the Chart's Y axis, rotated 90 degrees, for example
+ "Cases". An empty string ("") hides the title. Only applies to Chart types with axes (Area,
+ Bar, Line and Scatter).
 
 {:id="Chart.YFromZero" .boolean} *YFromZero*
 : Determines whether the Y axis origin is set at 0 or the minimum y value

@@ -47,6 +47,8 @@ public final class MockChart extends MockContainer {
   private static final String PROPERTY_NAME_GRID_ENABLED = "GridEnabled";
   private static final String PROPERTY_NAME_PIE_RADIUS = "PieRadius";
   private static final String PROPERTY_NAME_LABELS_FROM_STRING = "LabelsFromString";
+  private static final String PROPERTY_NAME_X_AXIS_LABEL = "XAxisLabel";
+  private static final String PROPERTY_NAME_Y_AXIS_LABEL = "YAxisLabel";
 
   static {
     ResourcesType.setClientBundle(EmbeddedResources.INSTANCE);
@@ -232,6 +234,8 @@ public final class MockChart extends MockContainer {
     boolean showAxisChartProperties = chartView instanceof MockAxisChartView;
     showProperty(PROPERTY_NAME_GRID_ENABLED, showAxisChartProperties);
     showProperty(PROPERTY_NAME_LABELS_FROM_STRING, showAxisChartProperties);
+    showProperty(PROPERTY_NAME_X_AXIS_LABEL, showAxisChartProperties);
+    showProperty(PROPERTY_NAME_Y_AXIS_LABEL, showAxisChartProperties);
 
     // If the component is currently selected, re-select it to refresh
     // the Properties panel. isSelected() should only be invoked when
@@ -322,6 +326,28 @@ public final class MockChart extends MockContainer {
       setPieRadiusProperty(newValue);
     } else if (propertyName.equals(PROPERTY_NAME_LABELS_FROM_STRING)) {
       setLabelsFromStringProperty(newValue);
+    } else if (propertyName.equals(PROPERTY_NAME_X_AXIS_LABEL)
+        || propertyName.equals(PROPERTY_NAME_Y_AXIS_LABEL)) {
+      setAxisLabelProperty(propertyName, newValue);
+    }
+  }
+
+  /**
+   * Reacts to the XAxisLabel and YAxisLabel property changes by changing
+   * the axis titles of the Mock Chart, provided that the Mock Chart has axes.
+   *
+   * @param propertyName name of the changed property
+   * @param newValue new axis title
+   */
+  private void setAxisLabelProperty(String propertyName, String newValue) {
+    if (chartView instanceof MockAxisChartView) {
+      MockAxisChartView<?, ?, ?> axisChartView = (MockAxisChartView<?, ?, ?>) chartView;
+      if (propertyName.equals(PROPERTY_NAME_X_AXIS_LABEL)) {
+        axisChartView.setXAxisLabel(newValue);
+      } else {
+        axisChartView.setYAxisLabel(newValue);
+      }
+      chartView.getChartWidget().draw(); // Re-draw the Chart to take effect
     }
   }
 
