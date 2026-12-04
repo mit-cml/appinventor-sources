@@ -181,6 +181,21 @@ public class DatesTest extends TestCase {
   }
 
   /**
+   * Tests that {@link Dates#DateValue(String)} is not affected by the calendar
+   * system of the default locale.
+   */
+  public void testDateValueIgnoresDefaultLocale() {
+    Locale defaultLocale = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.forLanguageTag("th-TH"));
+      Calendar date = Dates.DateValue("04/21/2008");
+      assertEquals(2008, date.get(GregorianCalendar.YEAR));
+    } finally {
+      Locale.setDefault(defaultLocale);
+    }
+  }
+
+  /**
    * Tests {@link Dates#Day(Calendar)}.
    */
   public void testDay() {
