@@ -184,6 +184,19 @@ Blockly.Blocks['color_dark_gray'] = {
   typeblock: [{ translatedName: Blockly.Msg.LANG_COLOUR_DARK_GRAY }]
 };
 
+Blockly.Blocks['color_default'] = {
+  // The default color of the property this block is plugged into
+  category: "Colors",
+  helpUrl: Blockly.Msg.LANG_COLOUR_DEFAULT_HELPURL,
+  init: function() {
+    this.setColour(Blockly.COLOR_CATEGORY_HUE);
+    this.appendDummyInput().appendField(Blockly.Msg.LANG_COLOUR_DEFAULT);
+    this.setOutput(true, AI.BlockUtils.YailTypeToBlocklyType("number",AI.BlockUtils.OUTPUT));
+    this.setTooltip(Blockly.Msg.LANG_COLOUR_DEFAULT_TOOLTIP);
+  },
+  typeblock: [{ translatedName: Blockly.Msg.LANG_COLOUR_DEFAULT }]
+};
+
 Blockly.Blocks['color_make_color'] = {
   category: "Colors",
   helpUrl: Blockly.Msg.LANG_COLOUR_MAKE_COLOUR_HELPURL,
