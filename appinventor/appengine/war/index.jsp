@@ -122,7 +122,7 @@
     <script type="text/javascript" src="<%= odeBase %>ode/aiblockly-@blocklyeditor_BlocklyChecksum@.js"></script>
     <script type="text/javascript" src="static/js/scroll-options-13.5.0.min.js"></script>
     <script type="text/javascript" src="static/js/workspace-search-13.5.0.min.js"></script>
-    <script type="text/javascript" src="static/js/block-dynamic-connection-13.4.0.min.js"></script>
+    <script type="text/javascript" src="static/js/block-dynamic-connection-13.5.0.min.js"></script>
     <script type="text/javascript" src="static/js/pickr.min.js"></script>
     <script type="text/javascript" src="static/js/workspace-multiselect-pr154-4ae05c1.min.js"></script>
     <script type="text/javascript" src="<%= odeBase %>ode/cdnok.js"></script>
