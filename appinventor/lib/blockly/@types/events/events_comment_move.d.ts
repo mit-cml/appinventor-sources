@@ -19,7 +19,12 @@ import { EventType } from './type.js';
  */
 export declare class CommentMove extends CommentBase {
     type: EventType;
-    /** The comment that is being moved. */
+    /**
+     * The comment that is being moved.
+     *
+     * @deprecated This field will be removed in v14. Use `workspaceId` and
+     *     `commentId` to get a reference to the comment object if needed.
+     */
     comment_?: WorkspaceComment;
     /** The location of the comment before the move, in workspace coordinates. */
     oldCoordinate_?: Coordinate;

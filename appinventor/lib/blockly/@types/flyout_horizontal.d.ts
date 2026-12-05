@@ -54,6 +54,12 @@ export declare class HorizontalFlyout extends Flyout {
      */
     protected wheel_(e: WheelEvent): void;
     /**
+     * Sets the items that will be displayed in this flyout.
+     *
+     * @param contents The new items to display in the flyout.
+     */
+    setContents(contents: FlyoutItem[]): void;
+    /**
      * Lay out the blocks in the flyout.
      *
      * @param contents The flyout items to lay out.
@@ -72,5 +78,12 @@ export declare class HorizontalFlyout extends Flyout {
      * For RTL: Lay out the blocks right-aligned.
      */
     protected reflowInternal_(): void;
+    /**
+     * Shifts the contents so they end at the flyout's right padding. Contents
+     * wider than the flyout start at the left padding instead, keeping them
+     * within the scrollable area; scrollToStart then scrolls to the right end,
+     * so they still read from the right and overflow to the left.
+     */
+    private alignContentsRight;
 }
 //# sourceMappingURL=flyout_horizontal.d.ts.map
