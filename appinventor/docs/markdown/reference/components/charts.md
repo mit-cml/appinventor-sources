@@ -34,6 +34,13 @@ The Chart component plots data originating from it's attached Data components. F
 : Specifies the chart's background color as an alpha-red-green-blue
  integer.
 
+{:id="Chart.CustomLegend" .dictionary .bo} *CustomLegend*
+: Specifies a custom Legend for the Chart as a dictionary that maps each label to its color,
+ for example `{"Rainy days": blue, "Sunny days": orange}`. The entries are shown in the
+ dictionary's order, instead of the entries generated automatically from the data series.
+ Values that are not colors are ignored. Set an empty dictionary to go back to the automatic
+ Legend.
+
 {:id="Chart.Description" .text} *Description*
 : Specifies the text displayed by the description label inside the Chart.
  Specifying an empty string ("") will not display any label.

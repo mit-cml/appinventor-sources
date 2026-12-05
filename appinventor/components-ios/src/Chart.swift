@@ -56,6 +56,7 @@ import DGCharts
   
   var _axesTextColor: UIColor
   private var darkMode = false
+  var _customLegend = YailDictionary()
 
   @objc public override init(_ parent: ComponentContainer) {
     XFromZero = false
@@ -215,6 +216,26 @@ import DGCharts
     }
   }
 
+  @objc open var CustomLegend: YailDictionary {
+    get {
+      return _customLegend
+    }
+    set {
+      _customLegend = newValue
+      var entries = [LegendEntry]()
+      for (key, value) in newValue {
+        guard let color = value as? NSNumber else {
+          continue  // values that are not colors are ignored
+        }
+        let entry = LegendEntry(label: "\(key)")
+        entry.form = .default
+        entry.formColor = argbToColor(Int32(truncatingIfNeeded: color.int64Value))
+        entries.append(entry)
+      }
+      _chartView?.setCustomLegend(entries)
+    }
+  }
+
   @objc open var PieRadius: Int32 {
     get {
       return _pieRadius
@@ -370,6 +391,7 @@ import DGCharts
     GridEnabled = _gridEnabled
     Labels = YailList(array:_labels)
     LegendEnabled = _legendEnabled
+    CustomLegend = _customLegend
     PieRadius = _pieRadius
     ValueFormat = _valueType
     

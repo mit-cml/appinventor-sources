@@ -19,7 +19,10 @@ import android.view.View;
 
 import android.widget.RelativeLayout;
 
+import com.github.mikephil.charting.components.LegendEntry;
+
 import com.google.appinventor.components.common.ChartType;
+import com.google.appinventor.components.runtime.util.YailDictionary;
 
 import java.util.ArrayList;
 
@@ -136,6 +139,50 @@ public abstract class AbstractChartTest<
     // is not the old Chart view
     assertNotSame(chart, relativeLayout.getChildAt(0));
     assertEquals(1, relativeLayout.getChildCount());
+  }
+
+  protected static YailDictionary legendOf(Object... labelsAndColors) {
+    YailDictionary legend = new YailDictionary();
+    for (int i = 0; i < labelsAndColors.length; i += 2) {
+      legend.put(labelsAndColors[i], labelsAndColors[i + 1]);
+    }
+    return legend;
+  }
+
+  /**
+   * Tests that the CustomLegend property replaces the Legend entries, in order,
+   * with the given labels and colors, ignoring values that are not colors.
+   */
+  @Test
+  public void testCustomLegend() {
+    chartComponent.CustomLegend(legendOf(
+        "Rainy days", Component.COLOR_BLUE,
+        "Sunny days", Component.COLOR_ORANGE,
+        "Not a color", "blue"));
+
+    LegendEntry[] entries = chart.getLegend().getEntries();
+    assertTrue(chart.getLegend().isLegendCustom());
+    assertEquals(2, entries.length);
+    assertEquals("Rainy days", entries[0].label);
+    assertEquals(Component.COLOR_BLUE, entries[0].formColor);
+    assertEquals("Sunny days", entries[1].label);
+    assertEquals(Component.COLOR_ORANGE, entries[1].formColor);
+    assertEquals(3, chartComponent.CustomLegend().size());
+  }
+
+  /**
+   * Tests that the CustomLegend is kept when the Chart's Type changes.
+   */
+  @Test
+  public void testCustomLegendKeptAcrossTypeChanges() {
+    chartComponent.CustomLegend(legendOf("Rainy days", Component.COLOR_BLUE));
+    chartComponent.Type(ChartType.Line);
+
+    com.github.mikephil.charting.components.Legend legend =
+        chartComponent.getChartView().chart.getLegend();
+    assertTrue(legend.isLegendCustom());
+    assertEquals(1, legend.getEntries().length);
+    assertEquals("Rainy days", legend.getEntries()[0].label);
   }
 
   /**

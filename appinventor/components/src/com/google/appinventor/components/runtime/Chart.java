@@ -26,10 +26,15 @@ import com.google.appinventor.components.common.YaVersion;
 
 import com.google.appinventor.components.runtime.util.ElementsUtil;
 import com.google.appinventor.components.runtime.util.OnInitializeListener;
+import com.google.appinventor.components.runtime.util.YailDictionary;
 import com.google.appinventor.components.runtime.util.YailList;
+
+import com.github.mikephil.charting.components.Legend;
+import com.github.mikephil.charting.components.LegendEntry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The Chart component plots data originating from it's attached Data components. Five different
@@ -68,6 +73,7 @@ public class Chart extends AndroidViewComponent
   private boolean zeroX;
   private boolean zeroY;
   private YailList labels;
+  private YailDictionary customLegend = new YailDictionary();
 
   private int axesTextColor;
   private int valueType;
@@ -244,6 +250,7 @@ public class Chart extends AndroidViewComponent
     Description(description);
     BackgroundColor(backgroundColor);
     LegendEnabled(legendEnabled);
+    CustomLegend(customLegend);
     GridEnabled(gridEnabled);
     Labels(labels);
 
@@ -411,6 +418,44 @@ public class Chart extends AndroidViewComponent
     chartView.setLegendEnabled(enabled);
     view.invalidate();
     chartView.refresh();
+  }
+
+  /**
+   * Returns the custom Legend of the Chart, a dictionary that maps each
+   * Legend label to its color. An empty dictionary means that the
+   * Legend is generated automatically from the data series.
+   *
+   * @return dictionary of Legend labels and colors
+   */
+  @SimpleProperty(category = PropertyCategory.APPEARANCE)
+  public YailDictionary CustomLegend() {
+    return customLegend;
+  }
+
+  /**
+   * Specifies a custom Legend for the Chart as a dictionary that maps each label to its color,
+   * for example `{"Rainy days": blue, "Sunny days": orange}`. The entries are shown in the
+   * dictionary's order, instead of the entries generated automatically from the data series.
+   * Values that are not colors are ignored. Set an empty dictionary to go back to the automatic
+   * Legend.
+   *
+   * @param legend dictionary of Legend labels and colors
+   */
+  @SimpleProperty
+  public void CustomLegend(YailDictionary legend) {
+    customLegend = legend == null ? new YailDictionary() : legend;
+    List<LegendEntry> entries = new ArrayList<>();
+    for (Map.Entry<Object, Object> entry : customLegend.entrySet()) {
+      if (entry.getValue() instanceof Number) {
+        LegendEntry legendEntry = new LegendEntry();
+        legendEntry.label = String.valueOf(entry.getKey());
+        legendEntry.form = Legend.LegendForm.DEFAULT;
+        legendEntry.formColor = ((Number) entry.getValue()).intValue();
+        entries.add(legendEntry);
+      }
+    }
+    chartView.setCustomLegend(entries);
+    view.invalidate();
   }
 
   /**

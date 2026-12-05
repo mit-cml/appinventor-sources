@@ -14,6 +14,7 @@ import android.view.View;
 
 import com.github.mikephil.charting.charts.Chart;
 import com.github.mikephil.charting.components.Legend;
+import com.github.mikephil.charting.components.LegendEntry;
 import com.github.mikephil.charting.data.ChartData;
 import com.github.mikephil.charting.data.DataSet;
 import com.github.mikephil.charting.data.Entry;
@@ -58,6 +59,9 @@ public abstract class ChartView<
    *
    * @param chartComponent  Chart component to link View to
    */
+  // Legend entries specified by the user, or null to use the default Legend
+  private List<LegendEntry> customLegendEntries = null;
+
   protected ChartView(com.google.appinventor.components.runtime.Chart chartComponent) {
     this.chartComponent = chartComponent;
     this.form = chartComponent.$form();
@@ -102,6 +106,39 @@ public abstract class ChartView<
    */
   public void setLegendEnabled(boolean enabled) {
     chart.getLegend().setEnabled(enabled);
+  }
+
+  /**
+   * Replaces the automatically generated Legend entries with the specified
+   * entries. An empty list or null restores the default Legend.
+   *
+   * @param entries custom Legend entries, or null for the default Legend
+   */
+  public void setCustomLegend(List<LegendEntry> entries) {
+    customLegendEntries = (entries == null || entries.isEmpty()) ? null : entries;
+    updateLegend();
+    chart.notifyDataSetChanged();
+    chart.invalidate();
+  }
+
+  /**
+   * Applies the custom Legend entries if they were specified,
+   * otherwise the default Legend of the Chart type.
+   */
+  protected void updateLegend() {
+    if (customLegendEntries != null) {
+      chart.getLegend().setCustom(customLegendEntries);
+    } else {
+      setDefaultLegend();
+    }
+  }
+
+  /**
+   * Sets the default Legend of the Chart type. By default, the Legend
+   * entries are computed from the data series.
+   */
+  protected void setDefaultLegend() {
+    chart.getLegend().resetCustom();
   }
 
   /**

@@ -646,7 +646,9 @@ public class YaVersion {
   // - BLOCKS_LANGUAGE_VERSION was incremented to 40.
   // For YOUNG_ANDROID_VERSION 240:
   // - BLOCKS_LANGUAGE_VERSION was incremented to 41.
-  public static final int YOUNG_ANDROID_VERSION = 240;
+  // For YOUNG_ANDROID_VERSION 241:
+  // - CHART_COMPONENT_VERSION was incremented to 5.
+  public static final int YOUNG_ANDROID_VERSION = 241;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -951,7 +953,9 @@ public class YaVersion {
   // - The axesTextColor property was added
   // - The setAxesTextColor method was added
   // - The ValueFormat property was added
-  public static final int CHART_COMPONENT_VERSION = 4;
+  // For CHART_COMPONENT_VERSION 5:
+  // - The CustomLegend property was added
+  public static final int CHART_COMPONENT_VERSION = 5;
 
   // For CHART_DATA_2D_COMPONENT_VERSION 2:
   // - The dataLabelColor property was added

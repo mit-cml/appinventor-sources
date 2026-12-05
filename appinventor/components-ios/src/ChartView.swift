@@ -57,6 +57,31 @@ open class ChartView {
     }
   }
 
+  // Legend entries specified by the user, or nil to use the default Legend
+  private var _customLegendEntries: [LegendEntry]? = nil
+
+  /// Replaces the automatically generated Legend entries with the given entries.
+  /// An empty array restores the default Legend.
+  public func setCustomLegend(_ entries: [LegendEntry]) {
+    _customLegendEntries = entries.isEmpty ? nil : entries
+    updateLegend()
+    chart?.notifyDataSetChanged()
+  }
+
+  /// Applies the custom Legend entries if specified, otherwise the default Legend.
+  public func updateLegend() {
+    if let entries = _customLegendEntries {
+      chart?.legend.setCustom(entries: entries)
+    } else {
+      setDefaultLegend()
+    }
+  }
+
+  /// Sets the default Legend of the chart type, computed from the data series.
+  public func setDefaultLegend() {
+    chart?.legend.resetCustom()
+  }
+
   public func createChartModel() -> ChartDataModel {
     preconditionFailure("This method must be overridden")
 
