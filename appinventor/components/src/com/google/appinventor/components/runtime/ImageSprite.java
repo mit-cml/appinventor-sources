@@ -493,12 +493,25 @@ public class ImageSprite extends Sprite {
   @SimpleProperty(description = "Mark the origin of the image sprite using a draggable marker",
       category = PropertyCategory.BEHAVIOR)
   public void MarkOrigin(String originCoordinates) {
-    // parse u and v with originCoordinates interpreted in "(u, v)" format
-    double u = Double.parseDouble(originCoordinates.substring(1, originCoordinates.indexOf(",")));
-    double v = Double.parseDouble(originCoordinates.substring(
-            originCoordinates.indexOf(",") + 2, originCoordinates.length() - 1));
-    super.U(u);
-    super.V(v);
+    if (originCoordinates == null) {
+      return;
+    }
+    String trimmed = originCoordinates.trim();
+    if (trimmed.startsWith("(") && trimmed.endsWith(")") && trimmed.length() >= 2) {
+      trimmed = trimmed.substring(1, trimmed.length() - 1).trim();
+    }
+    String[] parts = trimmed.split(",", -1);
+    if (parts.length != 2) {
+      return;
+    }
+    try {
+      double u = Double.parseDouble(parts[0].trim());
+      double v = Double.parseDouble(parts[1].trim());
+      super.U(u);
+      super.V(v);
+    } catch (NumberFormatException e) {
+      Log.e("ImageSprite", "Invalid MarkOrigin coordinates: " + originCoordinates);
+    }
   }
 
   /**
