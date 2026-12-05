@@ -35,7 +35,11 @@ export declare class TextBubble extends Bubble {
     private createTextFragments;
     /** Right aligns the given text fragments. */
     private rightAlignTextFragments;
-    /** Updates the size of this bubble to account for the size of the text. */
-    private updateBubbleSize;
+    /**
+     * Updates the size of this bubble to account for the size of the text.
+     *
+     * @internal
+     */
+    updateBubbleSize(): void;
 }
 //# sourceMappingURL=text_bubble.d.ts.map
