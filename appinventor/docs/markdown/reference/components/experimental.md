@@ -8,9 +8,43 @@ title: Experimental
 
 Table of Contents:
 
+* [Agent](#Agent)
 * [ChatBot](#ChatBot)
 * [FirebaseDB](#FirebaseDB)
 * [ImageBot](#ImageBot)
+* [Tool](#Tool)
+
+## Agent  {#Agent}
+
+The ChatBot component is a non-visible component for chatting with an AI
+ chatbot. This version uses a proxy run by MIT that in turn uses the ChatGPT
+ generative large language model.
+
+
+
+### Properties  {#Agent-Properties}
+
+{:.properties}
+
+{:id="Agent.Agent" .component .wo} *Agent*
+: pick from created agents
+
+{:id="Agent.ChatBot" .component .wo} *ChatBot*
+: Uses the provided chatbot rather than the built-in location provider.
+
+### Events  {#Agent-Events}
+
+{:.events}
+
+{:id="Agent.GotResponse"} GotResponse(*responseText*{:.text})
+: Event fired when the agent answers a question
+
+### Methods  {#Agent-Methods}
+
+{:.methods}
+
+{:id="Agent.Converse" class="method"} <i/> Converse(*question*{:.text})
+: talk to LLM using chatbot converse
 
 ## ChatBot  {#ChatBot}
 
@@ -240,3 +274,33 @@ The ImageBot is a non-visible component that uses DALL-E 2 to create and edit im
 : Edit the imageSource using the given description. The editable area of the image should be
  indicated by the maskSource. The sources can be a Canvas, an Image, or a string
  representing the path to a file.
+
+## Tool  {#Tool}
+
+Component for Tool
+
+
+
+### Properties  {#Tool-Properties}
+
+{:.properties}
+
+{:id="Tool.Description" .text .wo} *Description*
+: description of tool
+
+{:id="Tool.ToolInputParameters" .text .wo} *ToolInputParameters*
+: Property for ToolInputParameters
+
+### Events  {#Tool-Events}
+
+{:.events}
+
+{:id="Tool.ToolRequested"} ToolRequested(*duration*{:.text})
+: Event fired when the tool is requested.
+
+### Methods  {#Tool-Methods}
+
+{:.methods}
+
+{:id="Tool.ReportToolResult" class="method"} <i/> ReportToolResult(*result*{:.text})
+: test

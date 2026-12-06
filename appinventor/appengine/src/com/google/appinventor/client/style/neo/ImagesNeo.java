@@ -495,6 +495,12 @@ public interface ImagesNeo extends Images {
   @Source("images/chatbot.png")
   ImageResource chatbot();
 
+  @Source("images/agent.png")
+  ImageResource agent();
+
+  @Source("images/tool.png")
+  ImageResource tool();
+
   /**
    * Designer palette item: proximitysensor component
    */

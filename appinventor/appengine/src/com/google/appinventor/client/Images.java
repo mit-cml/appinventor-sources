@@ -26,7 +26,7 @@ public interface Images extends Resources {
   ImageResource codiVert();
 
   /**
-   * App Inventor Logo 
+   * App Inventor Logo
    * {@link Ode#createWelcomeDialog(boolean)}
    */
   @Source("com/google/appinventor/images/appinvlogo-32.png")
@@ -667,6 +667,12 @@ public interface Images extends Resources {
   @Source("com/google/appinventor/images/chatbot.png")
   ImageResource chatbot();
 
+  @Source("com/google/appinventor/images/agent.png")
+  ImageResource agent();
+
+  @Source("com/google/appinventor/images/tool.png")
+  ImageResource tool();
+
   /**
     * Designer palette item: YandexTranslate
     */
@@ -738,7 +744,7 @@ public interface Images extends Resources {
    */
   @Source("com/google/appinventor/images/arduino.png")
   ImageResource arduino();
-  
+
   /**
    * Media icon: image
    */
@@ -768,7 +774,7 @@ public interface Images extends Resources {
    */
   @Source("com/google/appinventor/images/mediaIcon_file.png")
   ImageResource mediaIconFile();
-  
+
   /**
    * Designer palette item: Magnetic Field Sensor component
    */
@@ -782,7 +788,7 @@ public interface Images extends Resources {
   ImageResource navigationComponent();
 
   /**
-  * Wilson Logo 
+  * Wilson Logo
   */
   @Source("com/google/appinventor/images/wilson.png")
   ImageResource wilson();
