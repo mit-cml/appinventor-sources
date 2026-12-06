@@ -181,6 +181,11 @@ class ListDataModel {
   }
 
   func insert(contentsOf newItems: [[String: AnyObject]], at index: Int) {
+    if items.isEmpty && !elements.isEmpty {
+      // Preserve existing rows when an insertion changes the list to rich-item mode.
+      items = elements.map { ListDataModel.makeItem(text1: $0) }
+      elements.removeAll()
+    }
     items.insert(contentsOf: newItems, at: index)
     shiftSelectionForInsert(at: index, count: newItems.count)
   }
@@ -948,21 +953,25 @@ fileprivate final class ListViewRootView: UIView {
   /* insert element to ListView as Dictionary or as String */
   @objc open func AddItemsAtIndex(_ addIndex: Int32, _ elements: [AnyObject]) {
     let elements = normalizedElements(elements)
-    if elements.isEmpty {
-      return
-    }
     if addIndex < 1 || addIndex > Int32(listItemCount + 1) {
       _container?.form?.dispatchErrorOccurredEvent(self, "AddItemsAtIndex",
                                                    ErrorMessage.ERROR_LISTVIEW_INDEX_OUT_OF_BOUNDS, addIndex)
       return
     }
+    if elements.isEmpty {
+      return
+    }
     
     let index = Int(addIndex - 1)
-    let newItems = elements.map { normalizedListItem(from: $0) }
-    _model.insert(contentsOf: newItems, at: index)
+    if usesPlainStrings && elements.allSatisfy({ $0 is String || $0 is NSNumber }) {
+      _model.insert(contentsOf: elements.toStringArray(), at: index)
+    } else {
+      let newItems = elements.map { normalizedListItem(from: $0) }
+      _model.insert(contentsOf: newItems, at: index)
+    }
     if _selectionIndex >= addIndex {
       // The new rows pushed the selected item down by however many went in.
-      _selectionIndex += Int32(newItems.count)
+      _selectionIndex += Int32(elements.count)
     }
     elementsCount()
   }

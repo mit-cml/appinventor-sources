@@ -134,6 +134,41 @@ class ListViewTests: AppInventorTestCase {
     XCTAssertEqual("MainText", testList.GetMainText(YailDictionary(dictionary: testList.Elements[0] as! Dictionary)))
   }
 
+  func testAddItemsAtIndexToPlainStringList() {
+    testList.Elements = ["apple", "cherry"] as [AnyObject]
+
+    testList.AddItemsAtIndex(2, ["banana"] as [AnyObject])
+
+    XCTAssertEqual(["apple", "banana", "cherry"], renderedMainTexts(for: testList))
+  }
+
+  func testAddDictionaryAtIndexPromotesPlainStringList() {
+    testList.Elements = ["apple", "cherry"] as [AnyObject]
+
+    testList.AddItemsAtIndex(2, [testList.CreateElement("banana", "yellow", "")] as [AnyObject])
+
+    XCTAssertEqual(["apple", "banana", "cherry"], renderedMainTexts(for: testList))
+    XCTAssertEqual("yellow", testList.GetDetailText(
+        YailDictionary(dictionary: testList.Elements[1] as! Dictionary)))
+  }
+
+  func testAddItemsAtIndexReportsOutOfBounds() {
+    testList.Elements = ["apple"] as [AnyObject]
+    expectToReceiveEvent(on: form, named: "ErrorOccurred") { arguments in
+      XCTAssertEqual("AddItemsAtIndex", arguments[1] as? String)
+      XCTAssertEqual(ErrorMessage.ERROR_LISTVIEW_INDEX_OUT_OF_BOUNDS.rawValue,
+                     (arguments[2] as? NSNumber)?.intValue ?? -1)
+    }
+
+    testList.AddItemsAtIndex(0, ["banana"] as [AnyObject])
+
+    verify()
+    expectToReceiveEvent(on: form, named: "ErrorOccurred")
+    testList.AddItemsAtIndex(3, [] as [AnyObject])
+    verify()
+    XCTAssertEqual(["apple"], renderedMainTexts(for: testList))
+  }
+
 
   func testBackgroundColor() {
     testList.BackgroundColor = Color.blue.int32
