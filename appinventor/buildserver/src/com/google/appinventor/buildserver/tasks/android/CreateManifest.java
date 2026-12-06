@@ -39,6 +39,8 @@ import java.util.Set;
 public class CreateManifest implements AndroidTask {
   private static final String NEARFIELD_COMPONENT =
       "com.google.appinventor.components.runtime.NearField";
+  private static final String WRITE_EXTERNAL_STORAGE =
+      "android.permission.WRITE_EXTERNAL_STORAGE";
 
   @Override
   public TaskResult execute(AndroidCompilerContext context) {
@@ -204,21 +206,23 @@ public class CreateManifest implements AndroidTask {
       }
 
       for (String permission : permissions) {
-        if ("android.permission.WRITE_EXTERNAL_STORAGE".equals(permission)) {
+        String skipAttribute = null;
+        if (WRITE_EXTERNAL_STORAGE.equals(permission)) {
           out.write("  <uses-permission android:name=\"" + permission + "\"");
 
           // we don't need these permissions post KitKat, but we do need them for the companion
           if (!context.isForCompanion() && !context.usesLegacyFileAccess() && minSdk < 29) {
-            out.write(" android:maxSdkVersion=\"29\"");
+            out.write(" android:maxSdkVersion=\""
+                + writeExternalStorageMaxSdkVersion(permissionConstraints) + "\"");
+            skipAttribute = "maxSdkVersion";
           }
-
         } else {
           out.write("  <uses-permission android:name=\""
               // replace %packageName% with the actual packageName
               + permission.replace("%packageName%", packageName)
               + "\"");
         }
-        outputPermissionConstraints(out, permissionConstraints, permission);
+        outputPermissionConstraints(out, permissionConstraints, permission, skipAttribute);
         out.write(" />");
       }
 
@@ -480,9 +484,26 @@ public class CreateManifest implements AndroidTask {
     return TaskResult.generateSuccess();
   }
 
+  private int writeExternalStorageMaxSdkVersion(
+      Multimap<String, PermissionConstraint<?>> permissionConstraints) {
+    PermissionConstraint.MaxReducer reducer = new PermissionConstraint.MaxReducer();
+    Collection<PermissionConstraint<?>> constraints =
+        permissionConstraints.get(WRITE_EXTERNAL_STORAGE);
+    if (constraints != null) {
+      for (PermissionConstraint<?> constraint : constraints) {
+        if ("maxSdkVersion".equals(constraint.getAttribute())) {
+          constraint.as(Integer.class).apply(reducer);
+        }
+      }
+    }
+    // Keep the broadest extension constraint, but never exceed the platform cap.
+    int extensionMax = reducer.getResult();
+    return extensionMax < 0 ? 29 : Math.min(29, extensionMax);
+  }
+
   private void outputPermissionConstraints(Writer out,
-      Multimap<String, PermissionConstraint<?>> permissionConstraints, String permission)
-      throws IOException {
+      Multimap<String, PermissionConstraint<?>> permissionConstraints, String permission,
+      String skipAttribute) throws IOException {
     Collection<PermissionConstraint<?>> constraints = permissionConstraints.get(permission);
     if (constraints == null) {
       return;
@@ -496,6 +517,9 @@ public class CreateManifest implements AndroidTask {
     for (Map.Entry<String, Collection<PermissionConstraint<?>>> entry :
         aggregates.asMap().entrySet()) {
       String attribute = entry.getKey();
+      if (attribute.equals(skipAttribute)) {
+        continue;
+      }
       // TODO(ewpatton): Figure out a more generic way of doing this.
       String value;
       if ("maxSdkVersion".equals(attribute)) {
