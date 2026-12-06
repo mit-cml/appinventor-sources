@@ -16,6 +16,7 @@ import com.google.appinventor.components.annotations.SimpleProperty;
 import com.google.appinventor.components.common.PropertyTypeConstants;
 
 import com.google.appinventor.components.runtime.util.CsvUtil;
+import com.google.appinventor.components.runtime.util.ErrorMessages;
 import com.google.appinventor.components.runtime.util.YailList;
 
 import java.util.ArrayList;
@@ -756,6 +757,26 @@ public abstract class DataCollection<C extends ComponentContainer, M extends Dat
           Log.e(this.getClass().getName(), e.getMessage());
         } catch (ExecutionException e) {
           Log.e(this.getClass().getName(), e.getMessage());
+        }
+
+        if (dataColumns == null) {
+          container.$form().dispatchErrorOccurredEvent(DataCollection.this,
+              "ImportFromSpreadsheet", ErrorMessages.ERROR_SPREADSHEET_ERROR,
+              "Unable to retrieve spreadsheet columns");
+          return;
+        }
+
+        if (useHeaders) {
+          for (int i = 0; i < columns.size(); i++) {
+            Object selectedColumn = i < dataColumns.size() ? dataColumns.getObject(i) : null;
+            if (!(selectedColumn instanceof YailList)
+                || ((YailList) selectedColumn).size() == 0) {
+              container.$form().dispatchErrorOccurredEvent(DataCollection.this,
+                  "ImportFromSpreadsheet", ErrorMessages.ERROR_SPREADSHEET_ERROR,
+                  "Column not found: " + columns.getString(i));
+              return;
+            }
+          }
         }
 
         if (sheets == dataSource) {

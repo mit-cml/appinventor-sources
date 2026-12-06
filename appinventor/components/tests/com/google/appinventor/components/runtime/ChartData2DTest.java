@@ -5,6 +5,7 @@
 
 package com.google.appinventor.components.runtime;
 
+import static com.google.appinventor.components.runtime.shadows.ShadowEventDispatcher.assertErrorOccurred;
 import static org.easymock.EasyMock.replay;
 
 import static org.junit.Assert.assertEquals;
@@ -20,6 +21,7 @@ import com.google.appinventor.components.common.ChartType;
 import com.google.appinventor.components.common.LineType;
 import com.google.appinventor.components.common.PointStyle;
 
+import com.google.appinventor.components.runtime.util.ErrorMessages;
 import com.google.appinventor.components.runtime.util.YailList;
 
 import java.util.Arrays;
@@ -685,6 +687,25 @@ public class ChartData2DTest extends RobolectricTestBase {
     // The previous values should be deleted, and the new ones
     // should be added, resulting in 1 value in the Data Series.
     assertEquals(1, model.getDataset().getEntryCount());
+  }
+
+  @Test
+  public void testImportFromSpreadsheetMissingHeaderReportsError() {
+    YailList requestedColumns = YailList.makeList(Arrays.asList("X", "missing"));
+    YailList returnedColumns = YailList.makeList(Arrays.asList(
+        YailList.makeList(Arrays.asList("X", "1", "2")),
+        YailList.makeEmptyList()
+    ));
+
+    Spreadsheet spreadsheet = EasyMock.createMock(Spreadsheet.class);
+    EasyMock.expect(spreadsheet.getDataValue(requestedColumns, true))
+        .andReturn(getMockFutureObject(returnedColumns));
+    replay(spreadsheet);
+
+    data.ImportFromSpreadsheet(spreadsheet, "X", "missing", true);
+
+    assertErrorOccurred(ErrorMessages.ERROR_SPREADSHEET_ERROR);
+    assertEquals(0, model.getDataset().getEntryCount());
   }
 
   /**
