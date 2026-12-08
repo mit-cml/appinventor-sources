@@ -39,24 +39,22 @@
       <div class="ode-noDialogExampleDiv">
         <div class='ode-noDialogUpperDiv'>
           <h4 class="ode-noDialogExampleTitle">
-            <ui:msg key="helloPurrTitle"
-                    description="Title of the Hello Purr app">Hello Purr
+            <ui:msg key="helloCodiTitle"
+                    description="Title of the Hello Codi app">Hello Codi
             </ui:msg>
           </h4>
           <div class="ode-noDialogExampleImage">
-            <g:Image resource="{res.wilson}" altText="Wilson Logo"/>
+            <g:Image resource="{res.codi}" altText="Codi Logo"/>
           </div>
           <p class="ode-noDialogExampleAbout">
-            <ui:msg key="helloPurrDescription" description="Description of the Hello Purr app">
-              HelloPurr is a simple app that you can build in a very short time.
-              You create a button that has a picture of a cat on it, and then
-              program the button so that when it is clicked a "meow" sound
-              plays.
+            <ui:msg key="helloCodiDescription" description="Description of the Hello Codi app">
+              Tap Codi the bee and hear it buzz. Our recommended first app to learn the
+              basics of App Inventor.
             </ui:msg>
           </p>
         </div>
 
-        <g:Button ui:field='goToPurr' styleName='ode-tutorialButton'>
+        <g:Button ui:field='goToCodi' styleName='ode-tutorialButton'>
           <ui:msg key="startTutorialButton"
                   description="Text of the button to open a tutorial">Go to Tutorial
           </ui:msg>

@@ -49,7 +49,7 @@ public class NoProjectDialogBox extends DialogBox {
   @UiField
   Button closeDialogBox;
   @UiField
-  Button goToPurr;
+  Button goToCodi;
   @UiField
   Button goToChat;
   @UiField
@@ -88,11 +88,11 @@ public class NoProjectDialogBox extends DialogBox {
     this.hide();
   }
 
-  @UiHandler("goToPurr")
-  void handleGoToPurr(ClickEvent e) {
+  @UiHandler("goToCodi")
+  void handleGoToCodi(ClickEvent e) {
     this.hide();
-    new TemplateUploadWizard().createProjectFromExistingZip("HelloPurr", new NewTutorialProject(),
-            "HelloPurr");
+    new TemplateUploadWizard().createProjectFromExistingZip("HelloCodi", new NewTutorialProject(),
+            "HelloCodi");
   }
 
   @UiHandler("goToChat")
@@ -130,6 +130,6 @@ public class NoProjectDialogBox extends DialogBox {
 
   @UiHandler("bottomInvisible")
   protected void FocusFirst(FocusEvent event) {
-     goToPurr.setFocus(true);
+     goToCodi.setFocus(true);
   }
 }

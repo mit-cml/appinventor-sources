@@ -22,6 +22,7 @@ import com.google.gwt.event.dom.client.KeyDownEvent;
 import com.google.gwt.uibinder.client.UiBinder;
 import com.google.gwt.uibinder.client.UiField;
 import com.google.gwt.uibinder.client.UiHandler;
+import com.google.gwt.user.client.ui.Button;
 import com.google.gwt.user.client.ui.CheckBox;
 import com.google.gwt.user.client.ui.Composite;
 import com.google.gwt.user.client.ui.FlowPanel;
@@ -80,6 +81,7 @@ public class ProjectList extends Composite implements FolderManagerEventListener
   @UiField protected FocusPanel nameFocusPanel;
   @UiField protected FocusPanel createdateFocusPanel;
   @UiField protected FocusPanel modDateFocusPanel;
+  @UiField protected Button noProjectsButton;
 
   /**
    * Creates a new ProjectList
@@ -350,6 +352,11 @@ public class ProjectList extends Composite implements FolderManagerEventListener
     fireSelectionChangeEvent();
   }
 
+  @UiHandler("noProjectsButton")
+  protected void handleNoProjectsButtonClick(ClickEvent e) {
+    Ode.getInstance().createNoProjectsDialog(true);
+  }
+
   /**
    * Gets the number of selected projects.
    *
@@ -386,8 +393,10 @@ public class ProjectList extends Composite implements FolderManagerEventListener
     this.isTrash = isTrash;
     if (isTrash) {
       folder = Ode.getInstance().getFolderManager().getTrashFolder();
+      getElement().addClassName("ode-ProjectListTrash");
     } else {
       folder = Ode.getInstance().getFolderManager().getGlobalFolder();
+      getElement().removeClassName("ode-ProjectListTrash");
     }
     if (folder != null) {
       refresh(true);

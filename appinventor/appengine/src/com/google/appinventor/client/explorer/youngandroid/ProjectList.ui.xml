@@ -1,5 +1,5 @@
 <!-- Copyright 2009-2011 Google, All Rights reserved -->
-<!-- Copyright 2011-2023 MIT, All rights reserved -->
+<!-- Copyright 2011-2026 MIT, All rights reserved -->
 <!-- Released under the Apache License, Version 2.0 -->
 <!-- http://www.apache.org/licenses/LICENSE-2.0 -->
 <ui:UiBinder xmlns:ui="urn:ui:com.google.gwt.uibinder"
@@ -10,7 +10,7 @@
   <ui:with field="messages" type="com.google.appinventor.client.OdeMessages"/>
   <g:FlowPanel styleName='ode-ProjectTable'>
     <g:FlowPanel styleName='ode-ProjectHeaderRow'>
-      <g:CheckBox ui:field='selectAllCheckBox' styleName="gwt-CheckBox"/>
+      <g:CheckBox ui:field='selectAllCheckBox' styleName="ode-ProjectCheckBox gwt-CheckBox"/>
       <g:FocusPanel ui:field='nameFocusPanel' styleName='ode-NameFocusPanel'>
         <g:FlowPanel styleName="ode-ProjectHeaderLabel ode-ProjectListName">
           <g:Label text='{messages.projectNameHeader}' ui:field='projectName'
@@ -42,8 +42,9 @@
         </g:FlowPanel>
       </g:FocusPanel>
     </g:FlowPanel>
-    <g:FlowPanel styleName="ode-ProjectRowList" ui:field='container'>
-
+    <g:FlowPanel styleName="ode-ProjectRowList ode-Project-FlexColumn" ui:field='container' />
+    <g:FlowPanel styleName="ode-NoProjectsMessage">
+      <g:Button text='{messages.noProjectsMessage}' ui:field="noProjectsButton"/>
     </g:FlowPanel>
   </g:FlowPanel>
 </ui:UiBinder>
