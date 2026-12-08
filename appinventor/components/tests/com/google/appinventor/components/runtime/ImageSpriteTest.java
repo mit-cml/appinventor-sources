@@ -7,6 +7,8 @@ package com.google.appinventor.components.runtime;
 
 import static org.junit.Assert.assertEquals;
 
+import com.google.appinventor.components.runtime.shadows.ShadowEventDispatcher;
+import com.google.appinventor.components.runtime.util.ErrorMessages;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -55,15 +57,36 @@ public class ImageSpriteTest extends RobolectricTestBase {
   }
 
   @Test
-  public void testMarkOriginInvalidInputsPreservePreviousOrigin() {
+  public void testMarkOriginInvalidInputsPreservePreviousOriginAndDispatchError() {
     sprite.MarkOrigin("(0.4, 0.6)");
 
+    ShadowEventDispatcher.clearEvents();
     sprite.MarkOrigin("");
+    ShadowEventDispatcher.assertErrorOccurred(
+        ErrorMessages.ERROR_INVALID_NUMBER_OF_VALUES_IN_POINT);
+
+    ShadowEventDispatcher.clearEvents();
     sprite.MarkOrigin(null);
+    ShadowEventDispatcher.assertErrorOccurred(ErrorMessages.ERROR_INVALID_POINT);
+
+    ShadowEventDispatcher.clearEvents();
     sprite.MarkOrigin("abc");
+    ShadowEventDispatcher.assertErrorOccurred(
+        ErrorMessages.ERROR_INVALID_NUMBER_OF_VALUES_IN_POINT);
+
+    ShadowEventDispatcher.clearEvents();
     sprite.MarkOrigin("(0.5)");
+    ShadowEventDispatcher.assertErrorOccurred(
+        ErrorMessages.ERROR_INVALID_NUMBER_OF_VALUES_IN_POINT);
+
+    ShadowEventDispatcher.clearEvents();
     sprite.MarkOrigin("(0.5,)");
+    ShadowEventDispatcher.assertErrorOccurred(ErrorMessages.ERROR_INVALID_POINT);
+
+    ShadowEventDispatcher.clearEvents();
     sprite.MarkOrigin("(0.5, 0.5, 0.5)");
+    ShadowEventDispatcher.assertErrorOccurred(
+        ErrorMessages.ERROR_INVALID_NUMBER_OF_VALUES_IN_POINT);
 
     assertEquals(0.4, sprite.OriginX(), 1e-9);
     assertEquals(0.6, sprite.OriginY(), 1e-9);

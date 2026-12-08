@@ -23,6 +23,7 @@ import com.google.appinventor.components.common.ComponentCategory;
 import com.google.appinventor.components.common.PropertyTypeConstants;
 import com.google.appinventor.components.common.YaVersion;
 
+import com.google.appinventor.components.runtime.util.ErrorMessages;
 import com.google.appinventor.components.runtime.util.GifMovieDrawable;
 import com.google.appinventor.components.runtime.util.MediaUtil;
 import com.google.appinventor.components.runtime.util.Vector2D;
@@ -494,6 +495,8 @@ public class ImageSprite extends Sprite {
       category = PropertyCategory.BEHAVIOR)
   public void MarkOrigin(String originCoordinates) {
     if (originCoordinates == null) {
+      form.dispatchErrorOccurredEvent(this, "MarkOrigin",
+          ErrorMessages.ERROR_INVALID_POINT, "null", "null");
       return;
     }
     String trimmed = originCoordinates.trim();
@@ -502,15 +505,21 @@ public class ImageSprite extends Sprite {
     }
     String[] parts = trimmed.split(",", -1);
     if (parts.length != 2) {
+      form.dispatchErrorOccurredEvent(this, "MarkOrigin",
+          ErrorMessages.ERROR_INVALID_NUMBER_OF_VALUES_IN_POINT, 2, parts.length);
       return;
     }
+    String uStr = parts[0].trim();
+    String vStr = parts[1].trim();
     try {
-      double u = Double.parseDouble(parts[0].trim());
-      double v = Double.parseDouble(parts[1].trim());
+      double u = Double.parseDouble(uStr);
+      double v = Double.parseDouble(vStr);
       super.U(u);
       super.V(v);
     } catch (NumberFormatException e) {
-      Log.e("ImageSprite", "Invalid MarkOrigin coordinates: " + originCoordinates);
+      Log.e("ImageSprite", "Invalid MarkOrigin coordinates: " + originCoordinates, e);
+      form.dispatchErrorOccurredEvent(this, "MarkOrigin",
+          ErrorMessages.ERROR_INVALID_POINT, uStr, vStr);
     }
   }
 
