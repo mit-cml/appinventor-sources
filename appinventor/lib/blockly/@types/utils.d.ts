@@ -5,6 +5,7 @@
  */
 import * as browserEvents from './browser_events.js';
 import * as extensions from './extensions.js';
+import * as accessibility from './utils/accessibility.js';
 import * as aria from './utils/aria.js';
 import * as arrayUtils from './utils/array.js';
 import * as colour from './utils/colour.js';
@@ -27,5 +28,5 @@ import * as svgPaths from './utils/svg_paths.js';
 import * as toolbox from './utils/toolbox.js';
 import * as userAgent from './utils/useragent.js';
 import * as xml from './utils/xml.js';
-export { aria, arrayUtils as array, browserEvents, colour, Coordinate, deprecation, dom, extensions, idGenerator, KeyCodes, math, Metrics, object, parsing, Rect, Size, stringUtils as string, style, Svg, svgMath, svgPaths, toolbox, userAgent, xml, };
+export { accessibility, aria, arrayUtils as array, browserEvents, colour, Coordinate, deprecation, dom, extensions, idGenerator, KeyCodes, math, Metrics, object, parsing, Rect, Size, stringUtils as string, style, Svg, svgMath, svgPaths, toolbox, userAgent, xml, };
 //# sourceMappingURL=utils.d.ts.map

@@ -292,11 +292,12 @@ export declare abstract class Flyout extends DeleteArea implements IAutoHideable
      * separators as needed.
      *
      * When multiple separators occur one after another, the value of the last one
-     * takes precedence and the earlier separators in the group are removed.
+     * takes precedence and the earlier separators in the group are removed. A
+     * separator at the end is removed outright.
      *
      * @param contents The list of flyout contents to flatten separators in.
      * @returns An updated list of flyout contents with only one separator between
-     *     each non-separator item.
+     *     each non-separator item, and none at the end.
      */
     protected normalizeSeparators(contents: FlyoutItem[]): FlyoutItem[];
     /**
