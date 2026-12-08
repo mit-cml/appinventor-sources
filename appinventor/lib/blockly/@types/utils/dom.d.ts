@@ -113,6 +113,17 @@ export declare function stopTextWidthCache(): void;
  */
 export declare function getTextWidth(textElement: SVGTextElement): number;
 /**
+ * Gets the size of a text element, caching it in the process.
+ *
+ * @internal
+ * @param textElement An SVG 'text' element.
+ * @returns Height and width of the element.
+ */
+export declare function getTextSize(textElement: SVGTextElement): {
+    width: number;
+    height: number;
+};
+/**
  * Gets the width of a text element using a faster method than `getTextWidth`.
  * This method requires that we know the text element's font family and size in
  * advance. Similar to `getTextWidth`, we cache the width we compute.
@@ -121,9 +132,11 @@ export declare function getTextWidth(textElement: SVGTextElement): number;
  * @param fontSize The font size to use.
  * @param fontWeight The font weight to use.
  * @param fontFamily The font family to use.
+ * @param letterSpacing The letter spacing to use.
+ * @param wordSpacing The word spacing to use.
  * @returns Width of element.
  */
-export declare function getFastTextWidth(textElement: SVGTextElement, fontSize: number, fontWeight: string, fontFamily: string): number;
+export declare function getFastTextWidth(textElement: SVGTextElement, fontSize: number, fontWeight: string, fontFamily: string, letterSpacing?: string, wordSpacing?: string): number;
 /**
  * Gets the width of a text element using a faster method than `getTextWidth`.
  * This method requires that we know the text element's font family and size in
@@ -135,9 +148,11 @@ export declare function getFastTextWidth(textElement: SVGTextElement, fontSize: 
  * @param fontSize The font size to use.
  * @param fontWeight The font weight to use.
  * @param fontFamily The font family to use.
+ * @param letterSpacing The letter spacing to use.
+ * @param wordSpacing The word spacing to use.
  * @returns Width of element.
  */
-export declare function getFastTextWidthWithSizeString(textElement: SVGTextElement, fontSize: string, fontWeight: string, fontFamily: string): number;
+export declare function getFastTextWidthWithSizeString(textElement: SVGTextElement, fontSize: string, fontWeight: string, fontFamily: string, letterSpacing?: string, wordSpacing?: string): number;
 /**
  * Measure a font's metrics. The height and baseline values.
  *

@@ -93,6 +93,12 @@ export declare function getParentContainer(workspace?: Workspace): Element | nul
  * is called.
  * This method is a NOP if called after the first `Blockly.inject`.
  *
+ * @deprecated You almost certainly do not need to call this method. Since v13,
+ *     the WidgetDiv and DropDownDiv live inside of the injection div by
+ *     default. If your code calls this method, please try removing the call and
+ *     verify that the default behavior is satisfactory. If you encounter
+ *     issues, please leave a comment on
+ *     https://github.com/RaspberryPiFoundation/blockly/issues/10742.
  * @param newParent The container element.
  */
 export declare function setParentContainer(newParent: Element): void;
