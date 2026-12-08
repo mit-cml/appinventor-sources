@@ -18,6 +18,7 @@
 		06009FF4227CF8D100E4EC4A /* FormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06009FF3227CF8D100E4EC4A /* FormatTests.swift */; };
 		06009FF62280723F00E4EC4A /* ImageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06009FF52280723F00E4EC4A /* ImageTests.swift */; };
 		06009FF82285BEEB00E4EC4A /* SpinnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06009FF72285BEEB00E4EC4A /* SpinnerTests.swift */; };
+		F3A0E9249AB84740AE9C0C11 /* CanvasTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A0E9249AB84740AE9C0C12 /* CanvasTests.swift */; };
 		060119DE1DC24126000FC1E2 /* ListPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060119DD1DC24126000FC1E2 /* ListPicker.swift */; };
 		060150992BA4E49F000CAF92 /* ChartDataSourceUtil.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060150982BA4E49F000CAF92 /* ChartDataSourceUtil.swift */; };
 		0602B270203481F900ED60A8 /* FormTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0602B26F203481F900ED60A8 /* FormTests.swift */; };
@@ -431,6 +432,7 @@
 		06009FF3227CF8D100E4EC4A /* FormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormatTests.swift; sourceTree = "<group>"; };
 		06009FF52280723F00E4EC4A /* ImageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageTests.swift; sourceTree = "<group>"; };
 		06009FF72285BEEB00E4EC4A /* SpinnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpinnerTests.swift; sourceTree = "<group>"; };
+		F3A0E9249AB84740AE9C0C12 /* CanvasTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasTests.swift; sourceTree = "<group>"; };
 		060119DD1DC24126000FC1E2 /* ListPicker.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ListPicker.swift; sourceTree = "<group>"; };
 		060150982BA4E49F000CAF92 /* ChartDataSourceUtil.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartDataSourceUtil.swift; sourceTree = "<group>"; };
 		0602B26F203481F900ED60A8 /* FormTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormTests.swift; sourceTree = "<group>"; };
@@ -1599,6 +1601,7 @@
 				066DB4072E7E955B00473BF2 /* ChartDataModelTests.swift */,
 				DE102DB820F53189002C71F0 /* FontUtilTests.swift */,
 				06009FF52280723F00E4EC4A /* ImageTests.swift */,
+				F3A0E9249AB84740AE9C0C12 /* CanvasTests.swift */,
 				06FB67DE247D4CEC00ABEAD6 /* ListPickerTests.swift */,
 				06FB67DC247D4AB200ABEAD6 /* ListViewTests.swift */,
 				064F224827342A3300CFA04B /* MapTests.swift */,
@@ -2234,6 +2237,7 @@
 				0602B270203481F900ED60A8 /* FormTests.swift in Sources */,
 				066DB4082E7E955B00473BF2 /* ChartDataModelTests.swift in Sources */,
 				06009FF62280723F00E4EC4A /* ImageTests.swift in Sources */,
+				F3A0E9249AB84740AE9C0C11 /* CanvasTests.swift in Sources */,
 				06E624A629F698EC007DA752 /* TextToSpeechTests.swift in Sources */,
 				DE68A88D20B4971400233AF9 /* XMLTests.swift in Sources */,
 				0653CBDA1F971BA70052065A /* TestFailure.swift in Sources */,

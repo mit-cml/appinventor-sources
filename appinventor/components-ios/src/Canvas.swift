@@ -1151,8 +1151,9 @@ open class CanvasView: UIView {
 
   open override func layoutSubviews() {
     super.layoutSubviews()
-    if let canvas = _canvas, _oldSize != .zero {
-      if _oldSize != frame.size {
+    if let canvas = _canvas, frame.size != .zero {
+      let sizeChanged = _oldSize != frame.size
+      if _oldSize != .zero && sizeChanged {
         let xScale = frame.width / _oldSize.width
         let yScale = frame.height / _oldSize.height
 
@@ -1168,8 +1169,13 @@ open class CanvasView: UIView {
           canvas.transformLayerWidth(s, xScale)
         }
       }
-    }
-    if frame.size != .zero {
+      if !_drawn || sizeChanged {
+        _drawn = true
+        for sprite in canvas._sprites {
+          sprite.updateWidth()
+          sprite.updateHeight()
+        }
+      }
       _oldSize = frame.size
     }
   }
