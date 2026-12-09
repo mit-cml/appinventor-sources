@@ -994,6 +994,22 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("ARIA label for project list region landmark.")
   String projectListAriaLabel();
 
+  @DefaultMessage("Search projects...")
+  @Description("Placeholder text shown in the project list search box.")
+  String searchProjectsPlaceholder();
+
+  @DefaultMessage("Search projects")
+  @Description("ARIA label for the project list search box.")
+  String projectSearchAriaLabel();
+
+  @DefaultMessage("Clear search")
+  @Description("ARIA label for the clear project search button.")
+  String clearProjectSearchAriaLabel();
+
+  @DefaultMessage("No matching projects found.")
+  @Description("Message displayed when no projects match the search query.")
+  String noMatchingProjectsMessage();
+
   @DefaultMessage("Sort by project name")
   @Description("ARIA label for project name column header.")
   String projectNameColumnAriaLabel();

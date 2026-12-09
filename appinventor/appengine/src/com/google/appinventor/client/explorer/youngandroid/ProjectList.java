@@ -16,17 +16,23 @@ import com.google.appinventor.client.explorer.project.ProjectComparators;
 import com.google.appinventor.client.explorer.project.ProjectManagerEventListener;
 import com.google.appinventor.client.explorer.project.ProjectSelectionChangeHandler;
 import com.google.gwt.core.client.GWT;
+import com.google.gwt.event.dom.client.BlurEvent;
+import com.google.gwt.event.dom.client.ChangeEvent;
 import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.KeyCodes;
 import com.google.gwt.event.dom.client.KeyDownEvent;
+import com.google.gwt.event.dom.client.KeyUpEvent;
 import com.google.gwt.uibinder.client.UiBinder;
 import com.google.gwt.uibinder.client.UiField;
 import com.google.gwt.uibinder.client.UiHandler;
+import com.google.gwt.user.client.ui.Button;
 import com.google.gwt.user.client.ui.CheckBox;
 import com.google.gwt.user.client.ui.Composite;
 import com.google.gwt.user.client.ui.FlowPanel;
 import com.google.gwt.user.client.ui.FocusPanel;
 import com.google.gwt.user.client.ui.InlineLabel;
+import com.google.gwt.user.client.ui.Label;
+import com.google.gwt.user.client.ui.TextBox;
 
 import java.util.Collections;
 import java.util.Comparator;
@@ -69,6 +75,9 @@ public class ProjectList extends Composite implements FolderManagerEventListener
   private Comparator<ProjectFolder> folderComparator = ProjectComparators.COMPARE_BY_FOLDER_DATE_MODIFIED_DESCENDING;
 
   // UI elements
+  @UiField protected TextBox searchBox;
+  @UiField protected Button clearSearchButton;
+  @UiField protected Label noMatchesLabel;
   @UiField protected CheckBox selectAllCheckBox;
   @UiField protected FlowPanel container;
   @UiField protected InlineLabel projectNameSortDec;
@@ -90,6 +99,9 @@ public class ProjectList extends Composite implements FolderManagerEventListener
     sortOrder = SortOrder.DESCENDING;
 
     bindIU();
+    searchBox.getElement().setPropertyString("placeholder", MESSAGES.searchProjectsPlaceholder());
+    searchBox.getElement().setAttribute("aria-label", MESSAGES.projectSearchAriaLabel());
+    clearSearchButton.getElement().setAttribute("aria-label", MESSAGES.clearProjectSearchAriaLabel());
     setIsTrash(false);
     refreshSortIndicators();
   }
@@ -118,6 +130,85 @@ public class ProjectList extends Composite implements FolderManagerEventListener
 
     // Set initial sort state
     updateSortAriaAttributes();
+  }
+
+  @UiHandler("searchBox")
+  protected void onSearchKeyUp(KeyUpEvent e) {
+    if (e.getNativeKeyCode() == KeyCodes.KEY_ESCAPE) {
+      clearSearch();
+    } else {
+      applySearchFilter();
+    }
+  }
+
+  @UiHandler("searchBox")
+  protected void onSearchChange(ChangeEvent e) {
+    applySearchFilter();
+  }
+
+  @UiHandler("searchBox")
+  protected void onSearchBlur(BlurEvent e) {
+    applySearchFilter();
+  }
+
+  @UiHandler("clearSearchButton")
+  protected void onClearSearch(ClickEvent e) {
+    clearSearch();
+    searchBox.setFocus(true);
+  }
+
+  private void clearSearch() {
+    searchBox.setText("");
+    applySearchFilter();
+  }
+
+  private void applySearchFilter() {
+    if (folder == null) {
+      return;
+    }
+    String query = searchBox.getText().trim().toLowerCase();
+    clearSearchButton.setVisible(!query.isEmpty());
+
+    boolean anyMatches = false;
+    if (query.isEmpty()) {
+      for (ProjectFolder childFolder : folder.getChildFolders()) {
+        if (!"*trash*".equals(childFolder.getName())) {
+          childFolder.applySearchFilter("");
+          anyMatches = true;
+        }
+      }
+      for (int i = 0; i < container.getWidgetCount(); i++) {
+        if (container.getWidget(i) instanceof ProjectListItem) {
+          ProjectListItem item = (ProjectListItem) container.getWidget(i);
+          item.setVisible(true);
+          anyMatches = true;
+        }
+      }
+      noMatchesLabel.setVisible(false);
+    } else {
+      for (ProjectFolder childFolder : folder.getChildFolders()) {
+        if (!"*trash*".equals(childFolder.getName())) {
+          if (childFolder.applySearchFilter(query)) {
+            anyMatches = true;
+          }
+        }
+      }
+      for (int i = 0; i < container.getWidgetCount(); i++) {
+        if (container.getWidget(i) instanceof ProjectListItem) {
+          ProjectListItem item = (ProjectListItem) container.getWidget(i);
+          boolean matches = item.getProject().getProjectName().toLowerCase().contains(query);
+          item.setVisible(matches);
+          if (!matches && item.isSelected()) {
+            item.setSelected(false);
+          }
+          if (matches) {
+            anyMatches = true;
+          }
+        }
+      }
+      noMatchesLabel.setVisible(!anyMatches);
+    }
+    fireSelectionChangeEvent();
   }
 
   @SuppressWarnings("unused")
@@ -310,6 +401,7 @@ public class ProjectList extends Composite implements FolderManagerEventListener
     if (isTrash && folder.getProjects().isEmpty() && folder.getChildFolders().isEmpty()) {
       Ode.getInstance().createEmptyTrashDialog(true);
     }
+    applySearchFilter();
   }
 
   public ProjectListItem createProjectListItem(Project p) {
@@ -321,8 +413,8 @@ public class ProjectList extends Composite implements FolderManagerEventListener
   }
 
   public void fireSelectionChangeEvent() {
-    int selectableFolders = folder.getSelectableFolders(false).size();
-    int visibleProjects = folder.getVisibleProjects(false).size();
+    int selectableFolders = folder.getDisplayedSelectableFolders(false, true).size();
+    int visibleProjects = folder.getDisplayedProjects(false, true).size();
     int selectedFolders = folder.getSelectedFolders().size();
     int selectedProjects = folder.getSelectedProjects().size();
 
