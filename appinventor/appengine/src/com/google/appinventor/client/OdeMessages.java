@@ -954,6 +954,22 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("ARIA label for media/asset list region landmark.")
   String assetListAriaLabel();
 
+  @DefaultMessage("Search assets...")
+  @Description("Placeholder text shown in the asset list search box.")
+  String searchAssetsPlaceholder();
+
+  @DefaultMessage("Search assets")
+  @Description("ARIA label for the asset list search box.")
+  String assetSearchAriaLabel();
+
+  @DefaultMessage("Clear asset search")
+  @Description("ARIA label for the clear asset search button.")
+  String clearAssetSearchAriaLabel();
+
+  @DefaultMessage("No matching assets found.")
+  @Description("Message displayed when no assets match the search query.")
+  String noMatchingAssetsMessage();
+
   // Used in boxes/MessagesOutputBox.java
 
   @DefaultMessage("Messages")
