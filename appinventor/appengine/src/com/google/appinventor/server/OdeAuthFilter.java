@@ -365,39 +365,46 @@ public class OdeAuthFilter implements Filter {
   }
 
   public static UserInfo getUserInfo(HttpServletRequest request) {
-    try {
-      Cookie [] cookies = request.getCookies();
-      if (cookies != null)
-        for (Cookie cookie : cookies) {
-          if ("AppInventor".equals(cookie.getName())) {
-            String rawData = cookie.getValue();
-            if (DEBUG) {
-              LOG.info("getUserInfo: rawCookie = " + rawData);
-            }
-            Crypter crypter = getCrypter();
-            CookieAuth.cookie cookieToken = CookieAuth.cookie.parseFrom(
-              crypter.decrypt(Base64Coder.decode(rawData)));
-            UserInfo uInfo = new UserInfo();
-            uInfo.userId = cookieToken.getUuid();
-            uInfo.ts = cookieToken.getTs();
-            uInfo.isAdmin = cookieToken.getIsAdmin();
-            uInfo.isReadOnly = cookieToken.getIsReadOnly();
-            uInfo.oneProjectId = cookieToken.getOneProjectId();
-            uInfo.fauxProjectName = cookieToken.getDisplayprojectname();
-            uInfo.fauxAccountName = cookieToken.getDisplayaccountname();
-            if (uInfo.isValid()) {
-              return uInfo;
-            } else {
-              return null;
-            }
-          }
+    // API clients may supply the session token explicitly instead of using cookies.
+    // An explicit credential takes precedence, including when it is invalid.
+    String authorization = request.getHeader("Authorization");
+    if (authorization != null) {
+      if (!authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
+        return null;
+      }
+      return getUserInfoFromToken(authorization.substring(7).trim());
+    }
+    Cookie [] cookies = request.getCookies();
+    if (cookies != null) {
+      for (Cookie cookie : cookies) {
+        if ("AppInventor".equals(cookie.getName())) {
+          return getUserInfoFromToken(cookie.getValue());
         }
+      }
+    }
+    return null;
+  }
+
+  private static UserInfo getUserInfoFromToken(String rawData) {
+    try {
+      if (rawData == null || rawData.isEmpty()) {
+        return null;
+      }
+      CookieAuth.cookie cookieToken = CookieAuth.cookie.parseFrom(
+          getCrypter().decrypt(Base64Coder.decode(rawData)));
+      UserInfo uInfo = new UserInfo();
+      uInfo.userId = cookieToken.getUuid();
+      uInfo.ts = cookieToken.getTs();
+      uInfo.isAdmin = cookieToken.getIsAdmin();
+      uInfo.isReadOnly = cookieToken.getIsReadOnly();
+      uInfo.oneProjectId = cookieToken.getOneProjectId();
+      uInfo.fauxProjectName = cookieToken.getDisplayprojectname();
+      uInfo.fauxAccountName = cookieToken.getDisplayaccountname();
+      return uInfo.isValid() ? uInfo : null;
+    } catch (KeyczarException | IOException | IllegalArgumentException e) {
+      // Malformed credentials are authentication failures, not server errors.
+      LOG.log(Level.FINE, "Invalid session token", e);
       return null;
-    } catch (KeyczarException e) {
-      LOG.log(Level.SEVERE, "Error parsing provided cookie", e);
-      return null;
-    } catch (Exception e) {
-      throw new RuntimeException(e);
     }
   }
 
