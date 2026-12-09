@@ -632,9 +632,10 @@ public final class MockForm extends MockDesignerRoot implements DesignerRootComp
       if (hasProperty(PROPERTY_NAME_HEIGHT)) {  // Not true when project initializing
         changeProperty(PROPERTY_NAME_HEIGHT, "" + usableScreenHeight);
       }
+    } else {
+      refreshForm(); // Refresh scrollable form height
     }
   }
-
   /*
    * Changes the preview of MockForm based on Android Holo, Android Material and iOS styles
    */
