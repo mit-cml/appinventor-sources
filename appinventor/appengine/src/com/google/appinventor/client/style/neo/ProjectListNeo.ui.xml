@@ -9,6 +9,11 @@
              ui:generateLocales="default">
   <ui:with field="messages" type="com.google.appinventor.client.OdeMessages"/>
   <g:FlowPanel styleName='ode-ProjectTable'>
+    <g:FlowPanel styleName='ode-ProjectSearchBar'>
+      <g:TextBox ui:field='searchBox' styleName='ode-ProjectSearchInput'/>
+      <g:Button ui:field='clearSearchButton' text="&#x2715;"
+          styleName='ode-ProjectSearchClear' visible="false"/>
+    </g:FlowPanel>
     <g:FlowPanel styleName='ode-ProjectHeaderRow'>
       <g:CheckBox ui:field='selectAllCheckBox' styleName="ode-ProjectCheckBox gwt-CheckBox"/>
       <g:FocusPanel ui:field='nameFocusPanel' styleName='ode-NameFocusPanel'>
@@ -45,5 +50,7 @@
     <g:FlowPanel styleName="ode-ProjectRowList ode-Project-FlexColumn" ui:field='container'>
 
     </g:FlowPanel>
+    <g:Label ui:field='noMatchesLabel' text='{messages.noMatchingProjectsMessage}'
+        styleName='ode-ProjectNoMatches' visible="false"/>
   </g:FlowPanel>
 </ui:UiBinder>
