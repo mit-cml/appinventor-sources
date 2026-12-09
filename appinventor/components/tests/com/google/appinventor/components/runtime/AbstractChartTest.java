@@ -18,10 +18,12 @@ import android.graphics.drawable.ColorDrawable;
 import android.view.View;
 
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 
 import com.google.appinventor.components.common.ChartType;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import org.easymock.EasyMock;
 
@@ -132,10 +134,35 @@ public abstract class AbstractChartTest<
     // the removed chartView
     assertNotSame(chartView, chartComponent.getChartView());
 
-    // Assert that the root layout only has 1 view, and it
-    // is not the old Chart view
+    // Assert that the root layout only has the new Chart view and the
+    // two axis title views, and the first one is not the old Chart view
     assertNotSame(chart, relativeLayout.getChildAt(0));
-    assertEquals(1, relativeLayout.getChildCount());
+    assertEquals(3, relativeLayout.getChildCount());
+  }
+
+  /**
+   * Returns the texts of the axis title views that are currently visible.
+   */
+  protected List<String> getVisibleAxisLabels() {
+    RelativeLayout relativeLayout = (RelativeLayout) chartComponent.getView();
+    List<String> labels = new ArrayList<>();
+    for (int i = 0; i < relativeLayout.getChildCount(); i++) {
+      View child = relativeLayout.getChildAt(i);
+      if (child instanceof TextView && child.getVisibility() == View.VISIBLE) {
+        labels.add(((TextView) child).getText().toString());
+      }
+    }
+    return labels;
+  }
+
+  /**
+   * Tests that the axis titles are empty and hidden by default.
+   */
+  @Test
+  public void testAxisLabelsDefault() {
+    assertEquals("", chartComponent.XAxisLabel());
+    assertEquals("", chartComponent.YAxisLabel());
+    assertTrue(getVisibleAxisLabels().isEmpty());
   }
 
   /**
