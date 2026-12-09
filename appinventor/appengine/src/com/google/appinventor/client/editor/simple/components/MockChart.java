@@ -234,8 +234,12 @@ public final class MockChart extends MockContainer {
     boolean showAxisChartProperties = chartView instanceof MockAxisChartView;
     showProperty(PROPERTY_NAME_GRID_ENABLED, showAxisChartProperties);
     showProperty(PROPERTY_NAME_LABELS_FROM_STRING, showAxisChartProperties);
-    showProperty(PROPERTY_NAME_X_AXIS_LABEL, showAxisChartProperties);
-    showProperty(PROPERTY_NAME_Y_AXIS_LABEL, showAxisChartProperties);
+    // The axis label properties are added after Type when the component is
+    // created, so they may not exist yet when the Type property is first set.
+    // Their visibility is then applied when each property is set (see
+    // onPropertyChange).
+    showPropertyIfPresent(PROPERTY_NAME_X_AXIS_LABEL, showAxisChartProperties);
+    showPropertyIfPresent(PROPERTY_NAME_Y_AXIS_LABEL, showAxisChartProperties);
 
     // If the component is currently selected, re-select it to refresh
     // the Properties panel. isSelected() should only be invoked when
@@ -329,6 +333,19 @@ public final class MockChart extends MockContainer {
     } else if (propertyName.equals(PROPERTY_NAME_X_AXIS_LABEL)
         || propertyName.equals(PROPERTY_NAME_Y_AXIS_LABEL)) {
       setAxisLabelProperty(propertyName, newValue);
+      showProperty(propertyName, chartView instanceof MockAxisChartView);
+    }
+  }
+
+  /**
+   * Hides or shows the specified property, if the component already has it.
+   *
+   * @param property  Property key
+   * @param show  will show the property if set to true, will hide it otherwise
+   */
+  private void showPropertyIfPresent(String property, boolean show) {
+    if (hasProperty(property)) {
+      showProperty(property, show);
     }
   }
 
