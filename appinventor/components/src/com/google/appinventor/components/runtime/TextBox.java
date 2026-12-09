@@ -237,6 +237,7 @@ public final class TextBox extends TextBoxBase {
   public void ReadOnly(boolean readOnly) {
     this.readOnly = readOnly;
     view.setFocusable(!readOnly);
+    view.setFocusableInTouchMode(!readOnly);
     view.setClickable(!readOnly);
     view.setLongClickable(!readOnly);
   }
