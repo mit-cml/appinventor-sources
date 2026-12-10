@@ -88,10 +88,18 @@ public class BlocklyEvalTestBuilder {
       } else if (file.endsWith(".bky")) {
         blocks = readFile(new File(dir, file));
       } else if (file.endsWith(".yail")) {
-        yail = readFile(new File(dir, file)).replaceAll("\\\\n", "\\\\\\\\u000a");
+        yail = readFile(new File(dir, file));
       }
     }
-    sb.append(String.format(TEMPLATE_JS, testDir, formJson, blocks, yail));
+    sb.append(String.format(TEMPLATE_JS, testDir, escapeTemplateLiteral(formJson), escapeTemplateLiteral(blocks), escapeTemplateLiteral(yail)));
+  }
+
+  private static String escapeTemplateLiteral(String text) {
+    return text
+        .replace("\\", "\\\\")
+        .replace("`", "\\`")
+        .replace("${", "\\${")
+        .replace("\r", "\\r");
   }
 
   private static String readFile(File file) {
