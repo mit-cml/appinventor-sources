@@ -2122,7 +2122,7 @@ public class Spreadsheet extends AndroidNonvisibleComponent implements Component
   private YailList getColumn(int column) {
     YailList result = new YailList();
 
-    if (column < columns.size()) {
+    if (column >= 0 && column < columns.size()) {
       result = (YailList) columns.getObject(column);
     }
 
@@ -2137,12 +2137,8 @@ public class Spreadsheet extends AndroidNonvisibleComponent implements Component
       if (useHeaders) {
         column = getColumn(columnName);
       } else {
-        int colIndex = 0;
-        for (char c : columnName.toCharArray()) {
-          colIndex *= 26;
-          colIndex += c - 'A';
-        }
-        column = getColumn(colIndex);
+        int colNumber = getColNum(columnName);
+        column = colNumber > 0 ? getColumn(colNumber - 1) : new YailList();
       }
       resultingColumns.add(column);
     }
