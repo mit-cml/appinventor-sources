@@ -14,6 +14,8 @@ import com.google.appinventor.client.widgets.DialogBox;
 import com.google.appinventor.components.common.YaVersion;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.resources.client.ImageResource;
+import com.google.gwt.safehtml.shared.SafeHtmlBuilder;
+import com.google.gwt.safehtml.shared.SafeHtmlUtils;
 import com.google.gwt.user.client.Command;
 import com.google.gwt.user.client.ui.Anchor;
 import com.google.gwt.user.client.ui.Button;
@@ -52,6 +54,8 @@ public class AboutCompanionAction implements Command {
     scrollBody.getElement().getStyle().setProperty("maxHeight", "60vh");
     scrollBody.getElement().getStyle().setProperty("overflowY", "auto");
     scrollBody.getElement().getStyle().setProperty("textAlign", "center");
+    scrollBody.getElement().getStyle().setProperty("fontSize", "16px");
+    scrollBody.getElement().getStyle().setProperty("lineHeight", "1.35");
 
     Label versionLabel = new Label(MESSAGES.companionVersions(
             YaVersion.PREFERRED_COMPANION, YaVersion.PREFERRED_COMPANION + "u"));
@@ -74,7 +78,7 @@ public class AboutCompanionAction implements Command {
             MESSAGES.companionGooglePlayBadgeAlt(), GOOGLE_PLAY_URL));
     scrollBody.add(badgesPanel);
 
-    Label storeNames = new Label(MESSAGES.companionStoreNames());
+    HTML storeNames = createStoreNames();
     storeNames.getElement().getStyle().setProperty("marginTop", "8px");
     storeNames.getElement().getStyle().setProperty("marginBottom", "10px");
     scrollBody.add(storeNames);
@@ -96,10 +100,6 @@ public class AboutCompanionAction implements Command {
           MESSAGES.companionSideloadLinkText(), SIDELOAD_GUIDE_URL));
       apkFallbackPanel.add(new InlineLabel(MESSAGES.companionApkSuffix()));
       scrollBody.add(apkFallbackPanel);
-
-      FlowPanel qrCodePanel = new FlowPanel();
-      qrCodePanel.add(createQrCodeLink(qrCodeHtml));
-      scrollBody.add(qrCodePanel);
     }
 
     dialogBoxContents.add(scrollBody);
@@ -112,6 +112,34 @@ public class AboutCompanionAction implements Command {
 
     db.setWidget(dialogBoxContents);
     db.center();
+  }
+
+  private HTML createStoreNames() {
+    String text = MESSAGES.companionStoreNames();
+    String[] brands = {"MIT App Inventor", "MIT AI2 Companion"};
+    SafeHtmlBuilder html = new SafeHtmlBuilder();
+    int position = 0;
+    while (position < text.length()) {
+      int nextPosition = -1;
+      String nextBrand = null;
+      for (String brand : brands) {
+        int index = text.indexOf(brand, position);
+        if (index >= 0 && (nextPosition < 0 || index < nextPosition)) {
+          nextPosition = index;
+          nextBrand = brand;
+        }
+      }
+      if (nextPosition < 0) {
+        html.append(SafeHtmlUtils.fromString(text.substring(position)));
+        break;
+      }
+      html.append(SafeHtmlUtils.fromString(text.substring(position, nextPosition)));
+      html.appendHtmlConstant("<b style=\"color:#222;font-weight:700\">");
+      html.append(SafeHtmlUtils.fromString(nextBrand));
+      html.appendHtmlConstant("</b>");
+      position = nextPosition + nextBrand.length();
+    }
+    return new HTML(html.toSafeHtml());
   }
 
   private Anchor createBadgeLink(ImageResource resource, String altText, String url) {
@@ -129,20 +157,11 @@ public class AboutCompanionAction implements Command {
 
   private Anchor createQrCodeLink(String text, String qrCodeHtml) {
     Anchor link = new Anchor(text);
+    link.setHref("#");
     link.addClickHandler(event -> {
       event.preventDefault();
       showQrCodeDialog(qrCodeHtml);
     });
-    return link;
-  }
-
-  private Anchor createQrCodeLink(String qrCodeHtml) {
-    Anchor link = new Anchor();
-    link.addClickHandler(event -> {
-      event.preventDefault();
-      showQrCodeDialog(qrCodeHtml);
-    });
-    link.getElement().appendChild(new HTML(qrCodeHtml).getElement());
     return link;
   }
 
