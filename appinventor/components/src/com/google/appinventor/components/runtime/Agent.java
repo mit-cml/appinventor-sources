@@ -73,7 +73,7 @@ import org.json.JSONObject;
     nonVisible = true,
     iconName = "images/agent.png")
 @SimpleObject
-public class Agent extends AndroidNonvisibleComponent {
+public class Agent extends AndroidNonvisibleComponent implements ChatBotToolCallListener {
   private static final String CHATBOT_SERVICE_URL = AppInventorFeatures.chatBotHost() + "chat/v1";
   private static final String CHATBOT_API_URL = AppInventorFeatures.chatBotHost() + "model_list/v1";
   private static final String LOG_TAG = "ChatBot";
@@ -92,6 +92,8 @@ public class Agent extends AndroidNonvisibleComponent {
 
   private ChatBot chatbot = null;
   private Agent agent = null;
+  private Tool pendingTool;
+  private String pendingToolCallID;
 
   /**
    * Creates a new component.
@@ -119,6 +121,45 @@ public class Agent extends AndroidNonvisibleComponent {
   public void GotResponse(final String responseText) {
   }
 
+  private final List<Tool> tools = new ArrayList<>();
+
+  void registerTool(Tool tool) {
+    if (!tools.contains(tool)) {
+      tools.add(tool);
+    }
+  }
+
+  void unregisterTool(Tool tool) {
+    tools.remove(tool);
+  }
+
+  @Override
+  public void onToolCall(final String callID, final String toolName, final String arguments) {
+    // test
+    // ToolCallReceived(toolName, arguments);
+
+    for (Tool tool : tools) {
+      if (toolName.equals(tool.getToolName())) {
+        pendingTool = tool;
+        pendingToolCallID = callID;
+        tool.dispatchToolRequest(arguments);
+        return;
+      }
+    }
+  }
+
+  @SimpleEvent(description = "Event fired when the ChatBot requests a tool.")
+  public void ToolCallReceived(final String toolName, final String arguments) {
+    EventDispatcher.dispatchEvent(this, "ToolCallReceived", toolName, arguments);
+  }
+
+  void reportToolResult(Tool tool, String result) {
+    String callID = pendingToolCallID;
+    pendingTool = null;
+    pendingToolCallID = null;
+    chatbot.mockToolResult(callID, result);
+    // chatbot.sendToolRequest(callID, result);
+  }
   // @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_TEXTAREA,
   //   defaultValue = "")
   // @SimpleProperty(
@@ -136,10 +177,25 @@ public class Agent extends AndroidNonvisibleComponent {
   }
 
   @SimpleProperty(category = PropertyCategory.BEHAVIOR,
-      description = "Uses the provided chatbot rather than the built-in location provider.")
+      description = "The ChatBot component used by this Agent.")
+  public ChatBot ChatBot() {
+    return chatbot;
+  }
+
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR,
+      description = "The ChatBot component used by this Agent.")
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_COMPONENT + ":com.google.appinventor.components.runtime.ChatBot")
   public void ChatBot(ChatBot chatbot) {
+    if (this.chatbot == chatbot) {
+      return;
+    }
+    if (this.chatbot != null) {
+      this.chatbot.removeToolCallListener(this);
+    }
     this.chatbot = chatbot;
+    if (chatbot != null) {
+      chatbot.addToolCallListener(this);
+    }
   }
 
 }

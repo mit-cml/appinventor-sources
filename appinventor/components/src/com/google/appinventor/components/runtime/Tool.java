@@ -92,6 +92,8 @@ public class Tool extends AndroidNonvisibleComponent {
   private static final String PARAM_DESCRIPTION = "description";
   private static final String PARAM_REQUIRED = "required";
 
+  private Agent agent;
+  private String description = "";
   /**
    * Creates a new component.
    *
@@ -101,12 +103,82 @@ public class Tool extends AndroidNonvisibleComponent {
     super(container.$form());
   }
 
+  @SimpleProperty(category = PropertyCategory.BEHAVIOR,
+      description = "The Agent that handles requests for this Tool.")
+  public Agent Agent() {
+    return agent;
+  }
+
+  @DesignerProperty(
+      editorType = PropertyTypeConstants.PROPERTY_TYPE_COMPONENT
+          + ":com.google.appinventor.components.runtime.Agent",
+      defaultValue = "")
+  @SimpleProperty
+  public void Agent(Agent agent) {
+    if (this.agent == agent) {
+      return;
+    }
+    if (this.agent != null) {
+      this.agent.unregisterTool(this);
+    }
+    this.agent = agent;
+    if (agent != null) {
+      agent.registerTool(this);
+    }
+    }
+
+  String getToolName() {
+    return componentName;
+  }
+
   @SimpleFunction(description = "test")
   public void ReportToolResult(final String result) {
+    agent.reportToolResult(this, result);
+  }
+
+  @SimpleEvent(description="")
+  public void ToolRequestError(String message) {
+    EventDispatcher.dispatchEvent(this, "ToolRequestError", message);
   }
 
   @SimpleEvent(description = "Event fired when the tool is requested.")
-  public void ToolRequested(final String duration) {
+  public void ToolRequested(YailDictionary parameters) {
+    EventDispatcher.dispatchEvent(this, "ToolRequested", parameters);
+  }
+
+  void dispatchToolRequest(String arguments) {
+    try {
+      // json is values passed into tool (hardcoded atm)
+      // what about if toolParameters is empty? doesnt handle that mismatch yet
+      JSONObject json = new JSONObject(arguments);
+      YailDictionary parameters = new YailDictionary();
+
+      for (YailDictionary spec : toolParameters) {
+        String name = (String) spec.get(PARAM_NAME);
+        String type = (String) spec.get(PARAM_TYPE);
+        boolean required = Boolean.TRUE.equals(spec.get(PARAM_REQUIRED));
+
+        if (!(json.has(name)) || json.isNull(name)) {
+          if (required) {
+            throw new JSONException("missing required parameter: " + name);
+          }
+        continue;
+        }
+
+        // need ot handle type errors but type is a string
+        // if ((json.get(name)) instanceof type) {
+        //   throw new JSONException("parameter value " + name + "is wrong type");
+        // }
+        parameters.put(name, json.get(name));
+      }
+      ToolRequested(parameters);
+
+    } catch (JSONException e) {
+      Log.e(LOG_TAG, "Invalid tool arguments", e);
+      // form.dispatchErrorOccurredEvent(this, "ToolRequested",
+      //   ErrorMessages.ERROR_DEFAULT, e.getMessage());
+      ToolRequestError(e.getMessage());
+    }
   }
 
   @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_TEXTAREA,
@@ -116,6 +188,7 @@ public class Tool extends AndroidNonvisibleComponent {
     description = "description of tool",
     userVisible = true)
   public void Description(String description) {
+    this.description = description;
   }
 
   // @DesignerProperty(

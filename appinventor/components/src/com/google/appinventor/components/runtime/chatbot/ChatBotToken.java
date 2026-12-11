@@ -1637,6 +1637,3539 @@ public final class ChatBotToken {
 
   }
 
+  public interface toolargdefOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:toolargdef)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    boolean hasName();
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    java.lang.String getName();
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    com.google.protobuf.ByteString
+        getNameBytes();
+
+    /**
+     * <code>optional string type = 2;</code>
+     */
+    boolean hasType();
+    /**
+     * <code>optional string type = 2;</code>
+     */
+    java.lang.String getType();
+    /**
+     * <code>optional string type = 2;</code>
+     */
+    com.google.protobuf.ByteString
+        getTypeBytes();
+
+    /**
+     * <code>optional string description = 3;</code>
+     */
+    boolean hasDescription();
+    /**
+     * <code>optional string description = 3;</code>
+     */
+    java.lang.String getDescription();
+    /**
+     * <code>optional string description = 3;</code>
+     */
+    com.google.protobuf.ByteString
+        getDescriptionBytes();
+  }
+  /**
+   * Protobuf type {@code toolargdef}
+   */
+  public  static final class toolargdef extends
+      com.google.protobuf.GeneratedMessageV3 implements
+      // @@protoc_insertion_point(message_implements:toolargdef)
+      toolargdefOrBuilder {
+    // Use toolargdef.newBuilder() to construct.
+    private toolargdef(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+      super(builder);
+    }
+    private toolargdef() {
+      name_ = "";
+      type_ = "";
+      description_ = "";
+    }
+
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+    getUnknownFields() {
+      return this.unknownFields;
+    }
+    private toolargdef(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      this();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 10: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000001;
+              name_ = bs;
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              type_ = bs;
+              break;
+            }
+            case 26: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000004;
+              description_ = bs;
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e).setUnfinishedMessage(this);
+      } finally {
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolargdef_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolargdef_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder.class);
+    }
+
+    private int bitField0_;
+    public static final int NAME_FIELD_NUMBER = 1;
+    private volatile java.lang.Object name_;
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    public boolean hasName() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    public java.lang.String getName() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          name_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    public com.google.protobuf.ByteString
+        getNameBytes() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        name_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int TYPE_FIELD_NUMBER = 2;
+    private volatile java.lang.Object type_;
+    /**
+     * <code>optional string type = 2;</code>
+     */
+    public boolean hasType() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>optional string type = 2;</code>
+     */
+    public java.lang.String getType() {
+      java.lang.Object ref = type_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          type_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string type = 2;</code>
+     */
+    public com.google.protobuf.ByteString
+        getTypeBytes() {
+      java.lang.Object ref = type_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        type_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int DESCRIPTION_FIELD_NUMBER = 3;
+    private volatile java.lang.Object description_;
+    /**
+     * <code>optional string description = 3;</code>
+     */
+    public boolean hasDescription() {
+      return ((bitField0_ & 0x00000004) == 0x00000004);
+    }
+    /**
+     * <code>optional string description = 3;</code>
+     */
+    public java.lang.String getDescription() {
+      java.lang.Object ref = description_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          description_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string description = 3;</code>
+     */
+    public com.google.protobuf.ByteString
+        getDescriptionBytes() {
+      java.lang.Object ref = description_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        description_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, name_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, type_);
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, description_);
+      }
+      unknownFields.writeTo(output);
+    }
+
+    public int getSerializedSize() {
+      int size = memoizedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, name_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, type_);
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, description_);
+      }
+      size += unknownFields.getSerializedSize();
+      memoizedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    public boolean equals(final java.lang.Object obj) {
+      if (obj == this) {
+       return true;
+      }
+      if (!(obj instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef)) {
+        return super.equals(obj);
+      }
+      com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef other = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef) obj;
+
+      boolean result = true;
+      result = result && (hasName() == other.hasName());
+      if (hasName()) {
+        result = result && getName()
+            .equals(other.getName());
+      }
+      result = result && (hasType() == other.hasType());
+      if (hasType()) {
+        result = result && getType()
+            .equals(other.getType());
+      }
+      result = result && (hasDescription() == other.hasDescription());
+      if (hasDescription()) {
+        result = result && getDescription()
+            .equals(other.getDescription());
+      }
+      result = result && unknownFields.equals(other.unknownFields);
+      return result;
+    }
+
+    @java.lang.Override
+    public int hashCode() {
+      if (memoizedHashCode != 0) {
+        return memoizedHashCode;
+      }
+      int hash = 41;
+      hash = (19 * hash) + getDescriptorForType().hashCode();
+      if (hasName()) {
+        hash = (37 * hash) + NAME_FIELD_NUMBER;
+        hash = (53 * hash) + getName().hashCode();
+      }
+      if (hasType()) {
+        hash = (37 * hash) + TYPE_FIELD_NUMBER;
+        hash = (53 * hash) + getType().hashCode();
+      }
+      if (hasDescription()) {
+        hash = (37 * hash) + DESCRIPTION_FIELD_NUMBER;
+        hash = (53 * hash) + getDescription().hashCode();
+      }
+      hash = (29 * hash) + unknownFields.hashCode();
+      memoizedHashCode = hash;
+      return hash;
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder() {
+      return DEFAULT_INSTANCE.toBuilder();
+    }
+    public static Builder newBuilder(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef prototype) {
+      return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() {
+      return this == DEFAULT_INSTANCE
+          ? new Builder() : new Builder().mergeFrom(this);
+    }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code toolargdef}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:toolargdef)
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolargdef_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolargdef_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder.class);
+      }
+
+      // Construct using com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessageV3
+                .alwaysUseFieldBuilders) {
+        }
+      }
+      public Builder clear() {
+        super.clear();
+        name_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        type_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        description_ = "";
+        bitField0_ = (bitField0_ & ~0x00000004);
+        return this;
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolargdef_descriptor;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef getDefaultInstanceForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.getDefaultInstance();
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef build() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef buildPartial() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef result = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.name_ = name_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.type_ = type_;
+        if (((from_bitField0_ & 0x00000004) == 0x00000004)) {
+          to_bitField0_ |= 0x00000004;
+        }
+        result.description_ = description_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder clone() {
+        return (Builder) super.clone();
+      }
+      public Builder setField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.setField(field, value);
+      }
+      public Builder clearField(
+          com.google.protobuf.Descriptors.FieldDescriptor field) {
+        return (Builder) super.clearField(field);
+      }
+      public Builder clearOneof(
+          com.google.protobuf.Descriptors.OneofDescriptor oneof) {
+        return (Builder) super.clearOneof(oneof);
+      }
+      public Builder setRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          int index, Object value) {
+        return (Builder) super.setRepeatedField(field, index, value);
+      }
+      public Builder addRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.addRepeatedField(field, value);
+      }
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef) {
+          return mergeFrom((com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef other) {
+        if (other == com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.getDefaultInstance()) return this;
+        if (other.hasName()) {
+          bitField0_ |= 0x00000001;
+          name_ = other.name_;
+          onChanged();
+        }
+        if (other.hasType()) {
+          bitField0_ |= 0x00000002;
+          type_ = other.type_;
+          onChanged();
+        }
+        if (other.hasDescription()) {
+          bitField0_ |= 0x00000004;
+          description_ = other.description_;
+          onChanged();
+        }
+        this.mergeUnknownFields(other.unknownFields);
+        onChanged();
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef) e.getUnfinishedMessage();
+          throw e.unwrapIOException();
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private java.lang.Object name_ = "";
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public boolean hasName() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public java.lang.String getName() {
+        java.lang.Object ref = name_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            name_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public com.google.protobuf.ByteString
+          getNameBytes() {
+        java.lang.Object ref = name_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          name_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public Builder setName(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        name_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public Builder clearName() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        name_ = getDefaultInstance().getName();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public Builder setNameBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        name_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object type_ = "";
+      /**
+       * <code>optional string type = 2;</code>
+       */
+      public boolean hasType() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>optional string type = 2;</code>
+       */
+      public java.lang.String getType() {
+        java.lang.Object ref = type_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            type_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string type = 2;</code>
+       */
+      public com.google.protobuf.ByteString
+          getTypeBytes() {
+        java.lang.Object ref = type_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          type_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string type = 2;</code>
+       */
+      public Builder setType(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        type_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string type = 2;</code>
+       */
+      public Builder clearType() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        type_ = getDefaultInstance().getType();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string type = 2;</code>
+       */
+      public Builder setTypeBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        type_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object description_ = "";
+      /**
+       * <code>optional string description = 3;</code>
+       */
+      public boolean hasDescription() {
+        return ((bitField0_ & 0x00000004) == 0x00000004);
+      }
+      /**
+       * <code>optional string description = 3;</code>
+       */
+      public java.lang.String getDescription() {
+        java.lang.Object ref = description_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            description_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string description = 3;</code>
+       */
+      public com.google.protobuf.ByteString
+          getDescriptionBytes() {
+        java.lang.Object ref = description_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          description_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string description = 3;</code>
+       */
+      public Builder setDescription(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000004;
+        description_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string description = 3;</code>
+       */
+      public Builder clearDescription() {
+        bitField0_ = (bitField0_ & ~0x00000004);
+        description_ = getDefaultInstance().getDescription();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string description = 3;</code>
+       */
+      public Builder setDescriptionBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000004;
+        description_ = value;
+        onChanged();
+        return this;
+      }
+      public final Builder setUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.setUnknownFields(unknownFields);
+      }
+
+      public final Builder mergeUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.mergeUnknownFields(unknownFields);
+      }
+
+
+      // @@protoc_insertion_point(builder_scope:toolargdef)
+    }
+
+    // @@protoc_insertion_point(class_scope:toolargdef)
+    private static final com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef DEFAULT_INSTANCE;
+    static {
+      DEFAULT_INSTANCE = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef();
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef getDefaultInstance() {
+      return DEFAULT_INSTANCE;
+    }
+
+    @java.lang.Deprecated public static final com.google.protobuf.Parser<toolargdef>
+        PARSER = new com.google.protobuf.AbstractParser<toolargdef>() {
+      public toolargdef parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+          return new toolargdef(input, extensionRegistry);
+      }
+    };
+
+    public static com.google.protobuf.Parser<toolargdef> parser() {
+      return PARSER;
+    }
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<toolargdef> getParserForType() {
+      return PARSER;
+    }
+
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef getDefaultInstanceForType() {
+      return DEFAULT_INSTANCE;
+    }
+
+  }
+
+  public interface tooldefOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:tooldef)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    boolean hasName();
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    java.lang.String getName();
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    com.google.protobuf.ByteString
+        getNameBytes();
+
+    /**
+     * <code>optional string description = 2;</code>
+     */
+    boolean hasDescription();
+    /**
+     * <code>optional string description = 2;</code>
+     */
+    java.lang.String getDescription();
+    /**
+     * <code>optional string description = 2;</code>
+     */
+    com.google.protobuf.ByteString
+        getDescriptionBytes();
+
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef> 
+        getArgsList();
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef getArgs(int index);
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    int getArgsCount();
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder> 
+        getArgsOrBuilderList();
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder getArgsOrBuilder(
+        int index);
+  }
+  /**
+   * Protobuf type {@code tooldef}
+   */
+  public  static final class tooldef extends
+      com.google.protobuf.GeneratedMessageV3 implements
+      // @@protoc_insertion_point(message_implements:tooldef)
+      tooldefOrBuilder {
+    // Use tooldef.newBuilder() to construct.
+    private tooldef(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+      super(builder);
+    }
+    private tooldef() {
+      name_ = "";
+      description_ = "";
+      args_ = java.util.Collections.emptyList();
+    }
+
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+    getUnknownFields() {
+      return this.unknownFields;
+    }
+    private tooldef(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      this();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 10: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000001;
+              name_ = bs;
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              description_ = bs;
+              break;
+            }
+            case 26: {
+              if (!((mutable_bitField0_ & 0x00000004) == 0x00000004)) {
+                args_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef>();
+                mutable_bitField0_ |= 0x00000004;
+              }
+              args_.add(
+                  input.readMessage(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.PARSER, extensionRegistry));
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e).setUnfinishedMessage(this);
+      } finally {
+        if (((mutable_bitField0_ & 0x00000004) == 0x00000004)) {
+          args_ = java.util.Collections.unmodifiableList(args_);
+        }
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_tooldef_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_tooldef_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder.class);
+    }
+
+    private int bitField0_;
+    public static final int NAME_FIELD_NUMBER = 1;
+    private volatile java.lang.Object name_;
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    public boolean hasName() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    public java.lang.String getName() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          name_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string name = 1;</code>
+     */
+    public com.google.protobuf.ByteString
+        getNameBytes() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        name_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int DESCRIPTION_FIELD_NUMBER = 2;
+    private volatile java.lang.Object description_;
+    /**
+     * <code>optional string description = 2;</code>
+     */
+    public boolean hasDescription() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>optional string description = 2;</code>
+     */
+    public java.lang.String getDescription() {
+      java.lang.Object ref = description_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          description_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string description = 2;</code>
+     */
+    public com.google.protobuf.ByteString
+        getDescriptionBytes() {
+      java.lang.Object ref = description_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        description_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int ARGS_FIELD_NUMBER = 3;
+    private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef> args_;
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef> getArgsList() {
+      return args_;
+    }
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder> 
+        getArgsOrBuilderList() {
+      return args_;
+    }
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    public int getArgsCount() {
+      return args_.size();
+    }
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef getArgs(int index) {
+      return args_.get(index);
+    }
+    /**
+     * <code>repeated .toolargdef args = 3;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder getArgsOrBuilder(
+        int index) {
+      return args_.get(index);
+    }
+
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, name_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, description_);
+      }
+      for (int i = 0; i < args_.size(); i++) {
+        output.writeMessage(3, args_.get(i));
+      }
+      unknownFields.writeTo(output);
+    }
+
+    public int getSerializedSize() {
+      int size = memoizedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, name_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, description_);
+      }
+      for (int i = 0; i < args_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(3, args_.get(i));
+      }
+      size += unknownFields.getSerializedSize();
+      memoizedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    public boolean equals(final java.lang.Object obj) {
+      if (obj == this) {
+       return true;
+      }
+      if (!(obj instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef)) {
+        return super.equals(obj);
+      }
+      com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef other = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef) obj;
+
+      boolean result = true;
+      result = result && (hasName() == other.hasName());
+      if (hasName()) {
+        result = result && getName()
+            .equals(other.getName());
+      }
+      result = result && (hasDescription() == other.hasDescription());
+      if (hasDescription()) {
+        result = result && getDescription()
+            .equals(other.getDescription());
+      }
+      result = result && getArgsList()
+          .equals(other.getArgsList());
+      result = result && unknownFields.equals(other.unknownFields);
+      return result;
+    }
+
+    @java.lang.Override
+    public int hashCode() {
+      if (memoizedHashCode != 0) {
+        return memoizedHashCode;
+      }
+      int hash = 41;
+      hash = (19 * hash) + getDescriptorForType().hashCode();
+      if (hasName()) {
+        hash = (37 * hash) + NAME_FIELD_NUMBER;
+        hash = (53 * hash) + getName().hashCode();
+      }
+      if (hasDescription()) {
+        hash = (37 * hash) + DESCRIPTION_FIELD_NUMBER;
+        hash = (53 * hash) + getDescription().hashCode();
+      }
+      if (getArgsCount() > 0) {
+        hash = (37 * hash) + ARGS_FIELD_NUMBER;
+        hash = (53 * hash) + getArgsList().hashCode();
+      }
+      hash = (29 * hash) + unknownFields.hashCode();
+      memoizedHashCode = hash;
+      return hash;
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder() {
+      return DEFAULT_INSTANCE.toBuilder();
+    }
+    public static Builder newBuilder(com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef prototype) {
+      return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() {
+      return this == DEFAULT_INSTANCE
+          ? new Builder() : new Builder().mergeFrom(this);
+    }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code tooldef}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:tooldef)
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_tooldef_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_tooldef_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder.class);
+      }
+
+      // Construct using com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessageV3
+                .alwaysUseFieldBuilders) {
+          getArgsFieldBuilder();
+        }
+      }
+      public Builder clear() {
+        super.clear();
+        name_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        description_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        if (argsBuilder_ == null) {
+          args_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000004);
+        } else {
+          argsBuilder_.clear();
+        }
+        return this;
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_tooldef_descriptor;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef getDefaultInstanceForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.getDefaultInstance();
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef build() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef buildPartial() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef result = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.name_ = name_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.description_ = description_;
+        if (argsBuilder_ == null) {
+          if (((bitField0_ & 0x00000004) == 0x00000004)) {
+            args_ = java.util.Collections.unmodifiableList(args_);
+            bitField0_ = (bitField0_ & ~0x00000004);
+          }
+          result.args_ = args_;
+        } else {
+          result.args_ = argsBuilder_.build();
+        }
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder clone() {
+        return (Builder) super.clone();
+      }
+      public Builder setField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.setField(field, value);
+      }
+      public Builder clearField(
+          com.google.protobuf.Descriptors.FieldDescriptor field) {
+        return (Builder) super.clearField(field);
+      }
+      public Builder clearOneof(
+          com.google.protobuf.Descriptors.OneofDescriptor oneof) {
+        return (Builder) super.clearOneof(oneof);
+      }
+      public Builder setRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          int index, Object value) {
+        return (Builder) super.setRepeatedField(field, index, value);
+      }
+      public Builder addRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.addRepeatedField(field, value);
+      }
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef) {
+          return mergeFrom((com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef other) {
+        if (other == com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.getDefaultInstance()) return this;
+        if (other.hasName()) {
+          bitField0_ |= 0x00000001;
+          name_ = other.name_;
+          onChanged();
+        }
+        if (other.hasDescription()) {
+          bitField0_ |= 0x00000002;
+          description_ = other.description_;
+          onChanged();
+        }
+        if (argsBuilder_ == null) {
+          if (!other.args_.isEmpty()) {
+            if (args_.isEmpty()) {
+              args_ = other.args_;
+              bitField0_ = (bitField0_ & ~0x00000004);
+            } else {
+              ensureArgsIsMutable();
+              args_.addAll(other.args_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.args_.isEmpty()) {
+            if (argsBuilder_.isEmpty()) {
+              argsBuilder_.dispose();
+              argsBuilder_ = null;
+              args_ = other.args_;
+              bitField0_ = (bitField0_ & ~0x00000004);
+              argsBuilder_ = 
+                com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                   getArgsFieldBuilder() : null;
+            } else {
+              argsBuilder_.addAllMessages(other.args_);
+            }
+          }
+        }
+        this.mergeUnknownFields(other.unknownFields);
+        onChanged();
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef) e.getUnfinishedMessage();
+          throw e.unwrapIOException();
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private java.lang.Object name_ = "";
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public boolean hasName() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public java.lang.String getName() {
+        java.lang.Object ref = name_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            name_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public com.google.protobuf.ByteString
+          getNameBytes() {
+        java.lang.Object ref = name_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          name_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public Builder setName(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        name_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public Builder clearName() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        name_ = getDefaultInstance().getName();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       */
+      public Builder setNameBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        name_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object description_ = "";
+      /**
+       * <code>optional string description = 2;</code>
+       */
+      public boolean hasDescription() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>optional string description = 2;</code>
+       */
+      public java.lang.String getDescription() {
+        java.lang.Object ref = description_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            description_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string description = 2;</code>
+       */
+      public com.google.protobuf.ByteString
+          getDescriptionBytes() {
+        java.lang.Object ref = description_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          description_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string description = 2;</code>
+       */
+      public Builder setDescription(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        description_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string description = 2;</code>
+       */
+      public Builder clearDescription() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        description_ = getDefaultInstance().getDescription();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string description = 2;</code>
+       */
+      public Builder setDescriptionBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        description_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef> args_ =
+        java.util.Collections.emptyList();
+      private void ensureArgsIsMutable() {
+        if (!((bitField0_ & 0x00000004) == 0x00000004)) {
+          args_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef>(args_);
+          bitField0_ |= 0x00000004;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder> argsBuilder_;
+
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef> getArgsList() {
+        if (argsBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(args_);
+        } else {
+          return argsBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public int getArgsCount() {
+        if (argsBuilder_ == null) {
+          return args_.size();
+        } else {
+          return argsBuilder_.getCount();
+        }
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef getArgs(int index) {
+        if (argsBuilder_ == null) {
+          return args_.get(index);
+        } else {
+          return argsBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder setArgs(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef value) {
+        if (argsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureArgsIsMutable();
+          args_.set(index, value);
+          onChanged();
+        } else {
+          argsBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder setArgs(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder builderForValue) {
+        if (argsBuilder_ == null) {
+          ensureArgsIsMutable();
+          args_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          argsBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder addArgs(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef value) {
+        if (argsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureArgsIsMutable();
+          args_.add(value);
+          onChanged();
+        } else {
+          argsBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder addArgs(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef value) {
+        if (argsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureArgsIsMutable();
+          args_.add(index, value);
+          onChanged();
+        } else {
+          argsBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder addArgs(
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder builderForValue) {
+        if (argsBuilder_ == null) {
+          ensureArgsIsMutable();
+          args_.add(builderForValue.build());
+          onChanged();
+        } else {
+          argsBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder addArgs(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder builderForValue) {
+        if (argsBuilder_ == null) {
+          ensureArgsIsMutable();
+          args_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          argsBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder addAllArgs(
+          java.lang.Iterable<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef> values) {
+        if (argsBuilder_ == null) {
+          ensureArgsIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, args_);
+          onChanged();
+        } else {
+          argsBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder clearArgs() {
+        if (argsBuilder_ == null) {
+          args_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000004);
+          onChanged();
+        } else {
+          argsBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public Builder removeArgs(int index) {
+        if (argsBuilder_ == null) {
+          ensureArgsIsMutable();
+          args_.remove(index);
+          onChanged();
+        } else {
+          argsBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder getArgsBuilder(
+          int index) {
+        return getArgsFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder getArgsOrBuilder(
+          int index) {
+        if (argsBuilder_ == null) {
+          return args_.get(index);  } else {
+          return argsBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder> 
+           getArgsOrBuilderList() {
+        if (argsBuilder_ != null) {
+          return argsBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(args_);
+        }
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder addArgsBuilder() {
+        return getArgsFieldBuilder().addBuilder(
+            com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder addArgsBuilder(
+          int index) {
+        return getArgsFieldBuilder().addBuilder(
+            index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .toolargdef args = 3;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder> 
+           getArgsBuilderList() {
+        return getArgsFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder> 
+          getArgsFieldBuilder() {
+        if (argsBuilder_ == null) {
+          argsBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdef.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolargdefOrBuilder>(
+                  args_,
+                  ((bitField0_ & 0x00000004) == 0x00000004),
+                  getParentForChildren(),
+                  isClean());
+          args_ = null;
+        }
+        return argsBuilder_;
+      }
+      public final Builder setUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.setUnknownFields(unknownFields);
+      }
+
+      public final Builder mergeUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.mergeUnknownFields(unknownFields);
+      }
+
+
+      // @@protoc_insertion_point(builder_scope:tooldef)
+    }
+
+    // @@protoc_insertion_point(class_scope:tooldef)
+    private static final com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef DEFAULT_INSTANCE;
+    static {
+      DEFAULT_INSTANCE = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef();
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef getDefaultInstance() {
+      return DEFAULT_INSTANCE;
+    }
+
+    @java.lang.Deprecated public static final com.google.protobuf.Parser<tooldef>
+        PARSER = new com.google.protobuf.AbstractParser<tooldef>() {
+      public tooldef parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+          return new tooldef(input, extensionRegistry);
+      }
+    };
+
+    public static com.google.protobuf.Parser<tooldef> parser() {
+      return PARSER;
+    }
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<tooldef> getParserForType() {
+      return PARSER;
+    }
+
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef getDefaultInstanceForType() {
+      return DEFAULT_INSTANCE;
+    }
+
+  }
+
+  public interface toolcallOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:toolcall)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    boolean hasId();
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    java.lang.String getId();
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    com.google.protobuf.ByteString
+        getIdBytes();
+
+    /**
+     * <code>optional string name = 2;</code>
+     */
+    boolean hasName();
+    /**
+     * <code>optional string name = 2;</code>
+     */
+    java.lang.String getName();
+    /**
+     * <code>optional string name = 2;</code>
+     */
+    com.google.protobuf.ByteString
+        getNameBytes();
+
+    /**
+     * <code>optional string args = 3;</code>
+     */
+    boolean hasArgs();
+    /**
+     * <code>optional string args = 3;</code>
+     */
+    java.lang.String getArgs();
+    /**
+     * <code>optional string args = 3;</code>
+     */
+    com.google.protobuf.ByteString
+        getArgsBytes();
+  }
+  /**
+   * Protobuf type {@code toolcall}
+   */
+  public  static final class toolcall extends
+      com.google.protobuf.GeneratedMessageV3 implements
+      // @@protoc_insertion_point(message_implements:toolcall)
+      toolcallOrBuilder {
+    // Use toolcall.newBuilder() to construct.
+    private toolcall(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+      super(builder);
+    }
+    private toolcall() {
+      id_ = "";
+      name_ = "";
+      args_ = "";
+    }
+
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+    getUnknownFields() {
+      return this.unknownFields;
+    }
+    private toolcall(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      this();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 10: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000001;
+              id_ = bs;
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              name_ = bs;
+              break;
+            }
+            case 26: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000004;
+              args_ = bs;
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e).setUnfinishedMessage(this);
+      } finally {
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolcall_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolcall_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder.class);
+    }
+
+    private int bitField0_;
+    public static final int ID_FIELD_NUMBER = 1;
+    private volatile java.lang.Object id_;
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    public boolean hasId() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    public java.lang.String getId() {
+      java.lang.Object ref = id_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          id_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    public com.google.protobuf.ByteString
+        getIdBytes() {
+      java.lang.Object ref = id_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        id_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int NAME_FIELD_NUMBER = 2;
+    private volatile java.lang.Object name_;
+    /**
+     * <code>optional string name = 2;</code>
+     */
+    public boolean hasName() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>optional string name = 2;</code>
+     */
+    public java.lang.String getName() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          name_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string name = 2;</code>
+     */
+    public com.google.protobuf.ByteString
+        getNameBytes() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        name_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int ARGS_FIELD_NUMBER = 3;
+    private volatile java.lang.Object args_;
+    /**
+     * <code>optional string args = 3;</code>
+     */
+    public boolean hasArgs() {
+      return ((bitField0_ & 0x00000004) == 0x00000004);
+    }
+    /**
+     * <code>optional string args = 3;</code>
+     */
+    public java.lang.String getArgs() {
+      java.lang.Object ref = args_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          args_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string args = 3;</code>
+     */
+    public com.google.protobuf.ByteString
+        getArgsBytes() {
+      java.lang.Object ref = args_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        args_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, id_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, name_);
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 3, args_);
+      }
+      unknownFields.writeTo(output);
+    }
+
+    public int getSerializedSize() {
+      int size = memoizedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, id_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, name_);
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(3, args_);
+      }
+      size += unknownFields.getSerializedSize();
+      memoizedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    public boolean equals(final java.lang.Object obj) {
+      if (obj == this) {
+       return true;
+      }
+      if (!(obj instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall)) {
+        return super.equals(obj);
+      }
+      com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall other = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall) obj;
+
+      boolean result = true;
+      result = result && (hasId() == other.hasId());
+      if (hasId()) {
+        result = result && getId()
+            .equals(other.getId());
+      }
+      result = result && (hasName() == other.hasName());
+      if (hasName()) {
+        result = result && getName()
+            .equals(other.getName());
+      }
+      result = result && (hasArgs() == other.hasArgs());
+      if (hasArgs()) {
+        result = result && getArgs()
+            .equals(other.getArgs());
+      }
+      result = result && unknownFields.equals(other.unknownFields);
+      return result;
+    }
+
+    @java.lang.Override
+    public int hashCode() {
+      if (memoizedHashCode != 0) {
+        return memoizedHashCode;
+      }
+      int hash = 41;
+      hash = (19 * hash) + getDescriptorForType().hashCode();
+      if (hasId()) {
+        hash = (37 * hash) + ID_FIELD_NUMBER;
+        hash = (53 * hash) + getId().hashCode();
+      }
+      if (hasName()) {
+        hash = (37 * hash) + NAME_FIELD_NUMBER;
+        hash = (53 * hash) + getName().hashCode();
+      }
+      if (hasArgs()) {
+        hash = (37 * hash) + ARGS_FIELD_NUMBER;
+        hash = (53 * hash) + getArgs().hashCode();
+      }
+      hash = (29 * hash) + unknownFields.hashCode();
+      memoizedHashCode = hash;
+      return hash;
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder() {
+      return DEFAULT_INSTANCE.toBuilder();
+    }
+    public static Builder newBuilder(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall prototype) {
+      return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() {
+      return this == DEFAULT_INSTANCE
+          ? new Builder() : new Builder().mergeFrom(this);
+    }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code toolcall}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:toolcall)
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolcall_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolcall_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder.class);
+      }
+
+      // Construct using com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessageV3
+                .alwaysUseFieldBuilders) {
+        }
+      }
+      public Builder clear() {
+        super.clear();
+        id_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        name_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        args_ = "";
+        bitField0_ = (bitField0_ & ~0x00000004);
+        return this;
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolcall_descriptor;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall getDefaultInstanceForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.getDefaultInstance();
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall build() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall buildPartial() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall result = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.id_ = id_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.name_ = name_;
+        if (((from_bitField0_ & 0x00000004) == 0x00000004)) {
+          to_bitField0_ |= 0x00000004;
+        }
+        result.args_ = args_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder clone() {
+        return (Builder) super.clone();
+      }
+      public Builder setField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.setField(field, value);
+      }
+      public Builder clearField(
+          com.google.protobuf.Descriptors.FieldDescriptor field) {
+        return (Builder) super.clearField(field);
+      }
+      public Builder clearOneof(
+          com.google.protobuf.Descriptors.OneofDescriptor oneof) {
+        return (Builder) super.clearOneof(oneof);
+      }
+      public Builder setRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          int index, Object value) {
+        return (Builder) super.setRepeatedField(field, index, value);
+      }
+      public Builder addRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.addRepeatedField(field, value);
+      }
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall) {
+          return mergeFrom((com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall other) {
+        if (other == com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.getDefaultInstance()) return this;
+        if (other.hasId()) {
+          bitField0_ |= 0x00000001;
+          id_ = other.id_;
+          onChanged();
+        }
+        if (other.hasName()) {
+          bitField0_ |= 0x00000002;
+          name_ = other.name_;
+          onChanged();
+        }
+        if (other.hasArgs()) {
+          bitField0_ |= 0x00000004;
+          args_ = other.args_;
+          onChanged();
+        }
+        this.mergeUnknownFields(other.unknownFields);
+        onChanged();
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall) e.getUnfinishedMessage();
+          throw e.unwrapIOException();
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private java.lang.Object id_ = "";
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public boolean hasId() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public java.lang.String getId() {
+        java.lang.Object ref = id_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            id_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public com.google.protobuf.ByteString
+          getIdBytes() {
+        java.lang.Object ref = id_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          id_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public Builder setId(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        id_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public Builder clearId() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        id_ = getDefaultInstance().getId();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public Builder setIdBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        id_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object name_ = "";
+      /**
+       * <code>optional string name = 2;</code>
+       */
+      public boolean hasName() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>optional string name = 2;</code>
+       */
+      public java.lang.String getName() {
+        java.lang.Object ref = name_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            name_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string name = 2;</code>
+       */
+      public com.google.protobuf.ByteString
+          getNameBytes() {
+        java.lang.Object ref = name_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          name_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string name = 2;</code>
+       */
+      public Builder setName(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        name_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string name = 2;</code>
+       */
+      public Builder clearName() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        name_ = getDefaultInstance().getName();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string name = 2;</code>
+       */
+      public Builder setNameBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        name_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object args_ = "";
+      /**
+       * <code>optional string args = 3;</code>
+       */
+      public boolean hasArgs() {
+        return ((bitField0_ & 0x00000004) == 0x00000004);
+      }
+      /**
+       * <code>optional string args = 3;</code>
+       */
+      public java.lang.String getArgs() {
+        java.lang.Object ref = args_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            args_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string args = 3;</code>
+       */
+      public com.google.protobuf.ByteString
+          getArgsBytes() {
+        java.lang.Object ref = args_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          args_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string args = 3;</code>
+       */
+      public Builder setArgs(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000004;
+        args_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string args = 3;</code>
+       */
+      public Builder clearArgs() {
+        bitField0_ = (bitField0_ & ~0x00000004);
+        args_ = getDefaultInstance().getArgs();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string args = 3;</code>
+       */
+      public Builder setArgsBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000004;
+        args_ = value;
+        onChanged();
+        return this;
+      }
+      public final Builder setUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.setUnknownFields(unknownFields);
+      }
+
+      public final Builder mergeUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.mergeUnknownFields(unknownFields);
+      }
+
+
+      // @@protoc_insertion_point(builder_scope:toolcall)
+    }
+
+    // @@protoc_insertion_point(class_scope:toolcall)
+    private static final com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall DEFAULT_INSTANCE;
+    static {
+      DEFAULT_INSTANCE = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall();
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall getDefaultInstance() {
+      return DEFAULT_INSTANCE;
+    }
+
+    @java.lang.Deprecated public static final com.google.protobuf.Parser<toolcall>
+        PARSER = new com.google.protobuf.AbstractParser<toolcall>() {
+      public toolcall parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+          return new toolcall(input, extensionRegistry);
+      }
+    };
+
+    public static com.google.protobuf.Parser<toolcall> parser() {
+      return PARSER;
+    }
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<toolcall> getParserForType() {
+      return PARSER;
+    }
+
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall getDefaultInstanceForType() {
+      return DEFAULT_INSTANCE;
+    }
+
+  }
+
+  public interface toolresponseOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:toolresponse)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    boolean hasId();
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    java.lang.String getId();
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    com.google.protobuf.ByteString
+        getIdBytes();
+
+    /**
+     * <code>optional string content = 2;</code>
+     */
+    boolean hasContent();
+    /**
+     * <code>optional string content = 2;</code>
+     */
+    java.lang.String getContent();
+    /**
+     * <code>optional string content = 2;</code>
+     */
+    com.google.protobuf.ByteString
+        getContentBytes();
+  }
+  /**
+   * Protobuf type {@code toolresponse}
+   */
+  public  static final class toolresponse extends
+      com.google.protobuf.GeneratedMessageV3 implements
+      // @@protoc_insertion_point(message_implements:toolresponse)
+      toolresponseOrBuilder {
+    // Use toolresponse.newBuilder() to construct.
+    private toolresponse(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+      super(builder);
+    }
+    private toolresponse() {
+      id_ = "";
+      content_ = "";
+    }
+
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+    getUnknownFields() {
+      return this.unknownFields;
+    }
+    private toolresponse(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      this();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 10: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000001;
+              id_ = bs;
+              break;
+            }
+            case 18: {
+              com.google.protobuf.ByteString bs = input.readBytes();
+              bitField0_ |= 0x00000002;
+              content_ = bs;
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e).setUnfinishedMessage(this);
+      } finally {
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolresponse_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolresponse_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder.class);
+    }
+
+    private int bitField0_;
+    public static final int ID_FIELD_NUMBER = 1;
+    private volatile java.lang.Object id_;
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    public boolean hasId() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    public java.lang.String getId() {
+      java.lang.Object ref = id_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          id_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string id = 1;</code>
+     */
+    public com.google.protobuf.ByteString
+        getIdBytes() {
+      java.lang.Object ref = id_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        id_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    public static final int CONTENT_FIELD_NUMBER = 2;
+    private volatile java.lang.Object content_;
+    /**
+     * <code>optional string content = 2;</code>
+     */
+    public boolean hasContent() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>optional string content = 2;</code>
+     */
+    public java.lang.String getContent() {
+      java.lang.Object ref = content_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          content_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>optional string content = 2;</code>
+     */
+    public com.google.protobuf.ByteString
+        getContentBytes() {
+      java.lang.Object ref = content_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        content_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 1, id_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        com.google.protobuf.GeneratedMessageV3.writeString(output, 2, content_);
+      }
+      unknownFields.writeTo(output);
+    }
+
+    public int getSerializedSize() {
+      int size = memoizedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, id_);
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, content_);
+      }
+      size += unknownFields.getSerializedSize();
+      memoizedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    public boolean equals(final java.lang.Object obj) {
+      if (obj == this) {
+       return true;
+      }
+      if (!(obj instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse)) {
+        return super.equals(obj);
+      }
+      com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse other = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse) obj;
+
+      boolean result = true;
+      result = result && (hasId() == other.hasId());
+      if (hasId()) {
+        result = result && getId()
+            .equals(other.getId());
+      }
+      result = result && (hasContent() == other.hasContent());
+      if (hasContent()) {
+        result = result && getContent()
+            .equals(other.getContent());
+      }
+      result = result && unknownFields.equals(other.unknownFields);
+      return result;
+    }
+
+    @java.lang.Override
+    public int hashCode() {
+      if (memoizedHashCode != 0) {
+        return memoizedHashCode;
+      }
+      int hash = 41;
+      hash = (19 * hash) + getDescriptorForType().hashCode();
+      if (hasId()) {
+        hash = (37 * hash) + ID_FIELD_NUMBER;
+        hash = (53 * hash) + getId().hashCode();
+      }
+      if (hasContent()) {
+        hash = (37 * hash) + CONTENT_FIELD_NUMBER;
+        hash = (53 * hash) + getContent().hashCode();
+      }
+      hash = (29 * hash) + unknownFields.hashCode();
+      memoizedHashCode = hash;
+      return hash;
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input);
+    }
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return com.google.protobuf.GeneratedMessageV3
+          .parseWithIOException(PARSER, input, extensionRegistry);
+    }
+
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder() {
+      return DEFAULT_INSTANCE.toBuilder();
+    }
+    public static Builder newBuilder(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse prototype) {
+      return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() {
+      return this == DEFAULT_INSTANCE
+          ? new Builder() : new Builder().mergeFrom(this);
+    }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code toolresponse}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:toolresponse)
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolresponse_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolresponse_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.class, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder.class);
+      }
+
+      // Construct using com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessageV3
+                .alwaysUseFieldBuilders) {
+        }
+      }
+      public Builder clear() {
+        super.clear();
+        id_ = "";
+        bitField0_ = (bitField0_ & ~0x00000001);
+        content_ = "";
+        bitField0_ = (bitField0_ & ~0x00000002);
+        return this;
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.internal_static_toolresponse_descriptor;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse getDefaultInstanceForType() {
+        return com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.getDefaultInstance();
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse build() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse buildPartial() {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse result = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.id_ = id_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.content_ = content_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder clone() {
+        return (Builder) super.clone();
+      }
+      public Builder setField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.setField(field, value);
+      }
+      public Builder clearField(
+          com.google.protobuf.Descriptors.FieldDescriptor field) {
+        return (Builder) super.clearField(field);
+      }
+      public Builder clearOneof(
+          com.google.protobuf.Descriptors.OneofDescriptor oneof) {
+        return (Builder) super.clearOneof(oneof);
+      }
+      public Builder setRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          int index, Object value) {
+        return (Builder) super.setRepeatedField(field, index, value);
+      }
+      public Builder addRepeatedField(
+          com.google.protobuf.Descriptors.FieldDescriptor field,
+          Object value) {
+        return (Builder) super.addRepeatedField(field, value);
+      }
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse) {
+          return mergeFrom((com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse other) {
+        if (other == com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.getDefaultInstance()) return this;
+        if (other.hasId()) {
+          bitField0_ |= 0x00000001;
+          id_ = other.id_;
+          onChanged();
+        }
+        if (other.hasContent()) {
+          bitField0_ |= 0x00000002;
+          content_ = other.content_;
+          onChanged();
+        }
+        this.mergeUnknownFields(other.unknownFields);
+        onChanged();
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse) e.getUnfinishedMessage();
+          throw e.unwrapIOException();
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private java.lang.Object id_ = "";
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public boolean hasId() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public java.lang.String getId() {
+        java.lang.Object ref = id_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            id_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public com.google.protobuf.ByteString
+          getIdBytes() {
+        java.lang.Object ref = id_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          id_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public Builder setId(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        id_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public Builder clearId() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        id_ = getDefaultInstance().getId();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string id = 1;</code>
+       */
+      public Builder setIdBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        id_ = value;
+        onChanged();
+        return this;
+      }
+
+      private java.lang.Object content_ = "";
+      /**
+       * <code>optional string content = 2;</code>
+       */
+      public boolean hasContent() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>optional string content = 2;</code>
+       */
+      public java.lang.String getContent() {
+        java.lang.Object ref = content_;
+        if (!(ref instanceof java.lang.String)) {
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            content_ = s;
+          }
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
+      }
+      /**
+       * <code>optional string content = 2;</code>
+       */
+      public com.google.protobuf.ByteString
+          getContentBytes() {
+        java.lang.Object ref = content_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          content_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+      /**
+       * <code>optional string content = 2;</code>
+       */
+      public Builder setContent(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        content_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string content = 2;</code>
+       */
+      public Builder clearContent() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        content_ = getDefaultInstance().getContent();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>optional string content = 2;</code>
+       */
+      public Builder setContentBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000002;
+        content_ = value;
+        onChanged();
+        return this;
+      }
+      public final Builder setUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.setUnknownFields(unknownFields);
+      }
+
+      public final Builder mergeUnknownFields(
+          final com.google.protobuf.UnknownFieldSet unknownFields) {
+        return super.mergeUnknownFields(unknownFields);
+      }
+
+
+      // @@protoc_insertion_point(builder_scope:toolresponse)
+    }
+
+    // @@protoc_insertion_point(class_scope:toolresponse)
+    private static final com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse DEFAULT_INSTANCE;
+    static {
+      DEFAULT_INSTANCE = new com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse();
+    }
+
+    public static com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse getDefaultInstance() {
+      return DEFAULT_INSTANCE;
+    }
+
+    @java.lang.Deprecated public static final com.google.protobuf.Parser<toolresponse>
+        PARSER = new com.google.protobuf.AbstractParser<toolresponse>() {
+      public toolresponse parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+          return new toolresponse(input, extensionRegistry);
+      }
+    };
+
+    public static com.google.protobuf.Parser<toolresponse> parser() {
+      return PARSER;
+    }
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<toolresponse> getParserForType() {
+      return PARSER;
+    }
+
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse getDefaultInstanceForType() {
+      return DEFAULT_INSTANCE;
+    }
+
+  }
+
   public interface requestOrBuilder extends
       // @@protoc_insertion_point(interface_extends:request)
       com.google.protobuf.MessageOrBuilder {
@@ -1764,6 +5297,54 @@ public final class ChatBotToken {
      * <code>optional bool doimage = 20;</code>
      */
     boolean getDoimage();
+
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef> 
+        getToolsList();
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef getTools(int index);
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    int getToolsCount();
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder> 
+        getToolsOrBuilderList();
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder getToolsOrBuilder(
+        int index);
+
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse> 
+        getToolResponsesList();
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse getToolResponses(int index);
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    int getToolResponsesCount();
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder> 
+        getToolResponsesOrBuilderList();
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder getToolResponsesOrBuilder(
+        int index);
   }
   /**
    * Protobuf type {@code request}
@@ -1786,6 +5367,8 @@ public final class ChatBotToken {
       model_ = "";
       inputimage_ = com.google.protobuf.ByteString.EMPTY;
       doimage_ = false;
+      tools_ = java.util.Collections.emptyList();
+      toolResponses_ = java.util.Collections.emptyList();
     }
 
     @java.lang.Override
@@ -1880,6 +5463,24 @@ public final class ChatBotToken {
               doimage_ = input.readBool();
               break;
             }
+            case 242: {
+              if (!((mutable_bitField0_ & 0x00000400) == 0x00000400)) {
+                tools_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef>();
+                mutable_bitField0_ |= 0x00000400;
+              }
+              tools_.add(
+                  input.readMessage(com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.PARSER, extensionRegistry));
+              break;
+            }
+            case 250: {
+              if (!((mutable_bitField0_ & 0x00000800) == 0x00000800)) {
+                toolResponses_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse>();
+                mutable_bitField0_ |= 0x00000800;
+              }
+              toolResponses_.add(
+                  input.readMessage(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.PARSER, extensionRegistry));
+              break;
+            }
           }
         }
       } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -1888,6 +5489,12 @@ public final class ChatBotToken {
         throw new com.google.protobuf.InvalidProtocolBufferException(
             e).setUnfinishedMessage(this);
       } finally {
+        if (((mutable_bitField0_ & 0x00000400) == 0x00000400)) {
+          tools_ = java.util.Collections.unmodifiableList(tools_);
+        }
+        if (((mutable_bitField0_ & 0x00000800) == 0x00000800)) {
+          toolResponses_ = java.util.Collections.unmodifiableList(toolResponses_);
+        }
         this.unknownFields = unknownFields.build();
         makeExtensionsImmutable();
       }
@@ -2223,6 +5830,76 @@ public final class ChatBotToken {
       return doimage_;
     }
 
+    public static final int TOOLS_FIELD_NUMBER = 30;
+    private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef> tools_;
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef> getToolsList() {
+      return tools_;
+    }
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder> 
+        getToolsOrBuilderList() {
+      return tools_;
+    }
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    public int getToolsCount() {
+      return tools_.size();
+    }
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef getTools(int index) {
+      return tools_.get(index);
+    }
+    /**
+     * <code>repeated .tooldef tools = 30;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder getToolsOrBuilder(
+        int index) {
+      return tools_.get(index);
+    }
+
+    public static final int TOOL_RESPONSES_FIELD_NUMBER = 31;
+    private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse> toolResponses_;
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse> getToolResponsesList() {
+      return toolResponses_;
+    }
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder> 
+        getToolResponsesOrBuilderList() {
+      return toolResponses_;
+    }
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    public int getToolResponsesCount() {
+      return toolResponses_.size();
+    }
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse getToolResponses(int index) {
+      return toolResponses_.get(index);
+    }
+    /**
+     * <code>repeated .toolresponse tool_responses = 31;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder getToolResponsesOrBuilder(
+        int index) {
+      return toolResponses_.get(index);
+    }
+
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
@@ -2265,6 +5942,12 @@ public final class ChatBotToken {
       if (((bitField0_ & 0x00000200) == 0x00000200)) {
         output.writeBool(20, doimage_);
       }
+      for (int i = 0; i < tools_.size(); i++) {
+        output.writeMessage(30, tools_.get(i));
+      }
+      for (int i = 0; i < toolResponses_.size(); i++) {
+        output.writeMessage(31, toolResponses_.get(i));
+      }
       unknownFields.writeTo(output);
     }
 
@@ -2306,6 +5989,14 @@ public final class ChatBotToken {
       if (((bitField0_ & 0x00000200) == 0x00000200)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBoolSize(20, doimage_);
+      }
+      for (int i = 0; i < tools_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(30, tools_.get(i));
+      }
+      for (int i = 0; i < toolResponses_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(31, toolResponses_.get(i));
       }
       size += unknownFields.getSerializedSize();
       memoizedSize = size;
@@ -2374,6 +6065,10 @@ public final class ChatBotToken {
         result = result && (getDoimage()
             == other.getDoimage());
       }
+      result = result && getToolsList()
+          .equals(other.getToolsList());
+      result = result && getToolResponsesList()
+          .equals(other.getToolResponsesList());
       result = result && unknownFields.equals(other.unknownFields);
       return result;
     }
@@ -2426,6 +6121,14 @@ public final class ChatBotToken {
         hash = (37 * hash) + DOIMAGE_FIELD_NUMBER;
         hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
             getDoimage());
+      }
+      if (getToolsCount() > 0) {
+        hash = (37 * hash) + TOOLS_FIELD_NUMBER;
+        hash = (53 * hash) + getToolsList().hashCode();
+      }
+      if (getToolResponsesCount() > 0) {
+        hash = (37 * hash) + TOOL_RESPONSES_FIELD_NUMBER;
+        hash = (53 * hash) + getToolResponsesList().hashCode();
       }
       hash = (29 * hash) + unknownFields.hashCode();
       memoizedHashCode = hash;
@@ -2542,6 +6245,8 @@ public final class ChatBotToken {
         if (com.google.protobuf.GeneratedMessageV3
                 .alwaysUseFieldBuilders) {
           getTokenFieldBuilder();
+          getToolsFieldBuilder();
+          getToolResponsesFieldBuilder();
         }
       }
       public Builder clear() {
@@ -2570,6 +6275,18 @@ public final class ChatBotToken {
         bitField0_ = (bitField0_ & ~0x00000100);
         doimage_ = false;
         bitField0_ = (bitField0_ & ~0x00000200);
+        if (toolsBuilder_ == null) {
+          tools_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000400);
+        } else {
+          toolsBuilder_.clear();
+        }
+        if (toolResponsesBuilder_ == null) {
+          toolResponses_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000800);
+        } else {
+          toolResponsesBuilder_.clear();
+        }
         return this;
       }
 
@@ -2638,6 +6355,24 @@ public final class ChatBotToken {
           to_bitField0_ |= 0x00000200;
         }
         result.doimage_ = doimage_;
+        if (toolsBuilder_ == null) {
+          if (((bitField0_ & 0x00000400) == 0x00000400)) {
+            tools_ = java.util.Collections.unmodifiableList(tools_);
+            bitField0_ = (bitField0_ & ~0x00000400);
+          }
+          result.tools_ = tools_;
+        } else {
+          result.tools_ = toolsBuilder_.build();
+        }
+        if (toolResponsesBuilder_ == null) {
+          if (((bitField0_ & 0x00000800) == 0x00000800)) {
+            toolResponses_ = java.util.Collections.unmodifiableList(toolResponses_);
+            bitField0_ = (bitField0_ & ~0x00000800);
+          }
+          result.toolResponses_ = toolResponses_;
+        } else {
+          result.toolResponses_ = toolResponsesBuilder_.build();
+        }
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -2721,6 +6456,58 @@ public final class ChatBotToken {
         }
         if (other.hasDoimage()) {
           setDoimage(other.getDoimage());
+        }
+        if (toolsBuilder_ == null) {
+          if (!other.tools_.isEmpty()) {
+            if (tools_.isEmpty()) {
+              tools_ = other.tools_;
+              bitField0_ = (bitField0_ & ~0x00000400);
+            } else {
+              ensureToolsIsMutable();
+              tools_.addAll(other.tools_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.tools_.isEmpty()) {
+            if (toolsBuilder_.isEmpty()) {
+              toolsBuilder_.dispose();
+              toolsBuilder_ = null;
+              tools_ = other.tools_;
+              bitField0_ = (bitField0_ & ~0x00000400);
+              toolsBuilder_ = 
+                com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                   getToolsFieldBuilder() : null;
+            } else {
+              toolsBuilder_.addAllMessages(other.tools_);
+            }
+          }
+        }
+        if (toolResponsesBuilder_ == null) {
+          if (!other.toolResponses_.isEmpty()) {
+            if (toolResponses_.isEmpty()) {
+              toolResponses_ = other.toolResponses_;
+              bitField0_ = (bitField0_ & ~0x00000800);
+            } else {
+              ensureToolResponsesIsMutable();
+              toolResponses_.addAll(other.toolResponses_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.toolResponses_.isEmpty()) {
+            if (toolResponsesBuilder_.isEmpty()) {
+              toolResponsesBuilder_.dispose();
+              toolResponsesBuilder_ = null;
+              toolResponses_ = other.toolResponses_;
+              bitField0_ = (bitField0_ & ~0x00000800);
+              toolResponsesBuilder_ = 
+                com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                   getToolResponsesFieldBuilder() : null;
+            } else {
+              toolResponsesBuilder_.addAllMessages(other.toolResponses_);
+            }
+          }
         }
         this.mergeUnknownFields(other.unknownFields);
         onChanged();
@@ -3422,6 +7209,486 @@ public final class ChatBotToken {
         onChanged();
         return this;
       }
+
+      private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef> tools_ =
+        java.util.Collections.emptyList();
+      private void ensureToolsIsMutable() {
+        if (!((bitField0_ & 0x00000400) == 0x00000400)) {
+          tools_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef>(tools_);
+          bitField0_ |= 0x00000400;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder> toolsBuilder_;
+
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef> getToolsList() {
+        if (toolsBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(tools_);
+        } else {
+          return toolsBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public int getToolsCount() {
+        if (toolsBuilder_ == null) {
+          return tools_.size();
+        } else {
+          return toolsBuilder_.getCount();
+        }
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef getTools(int index) {
+        if (toolsBuilder_ == null) {
+          return tools_.get(index);
+        } else {
+          return toolsBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder setTools(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef value) {
+        if (toolsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolsIsMutable();
+          tools_.set(index, value);
+          onChanged();
+        } else {
+          toolsBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder setTools(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder builderForValue) {
+        if (toolsBuilder_ == null) {
+          ensureToolsIsMutable();
+          tools_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          toolsBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder addTools(com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef value) {
+        if (toolsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolsIsMutable();
+          tools_.add(value);
+          onChanged();
+        } else {
+          toolsBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder addTools(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef value) {
+        if (toolsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolsIsMutable();
+          tools_.add(index, value);
+          onChanged();
+        } else {
+          toolsBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder addTools(
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder builderForValue) {
+        if (toolsBuilder_ == null) {
+          ensureToolsIsMutable();
+          tools_.add(builderForValue.build());
+          onChanged();
+        } else {
+          toolsBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder addTools(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder builderForValue) {
+        if (toolsBuilder_ == null) {
+          ensureToolsIsMutable();
+          tools_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          toolsBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder addAllTools(
+          java.lang.Iterable<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef> values) {
+        if (toolsBuilder_ == null) {
+          ensureToolsIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, tools_);
+          onChanged();
+        } else {
+          toolsBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder clearTools() {
+        if (toolsBuilder_ == null) {
+          tools_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000400);
+          onChanged();
+        } else {
+          toolsBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public Builder removeTools(int index) {
+        if (toolsBuilder_ == null) {
+          ensureToolsIsMutable();
+          tools_.remove(index);
+          onChanged();
+        } else {
+          toolsBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder getToolsBuilder(
+          int index) {
+        return getToolsFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder getToolsOrBuilder(
+          int index) {
+        if (toolsBuilder_ == null) {
+          return tools_.get(index);  } else {
+          return toolsBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder> 
+           getToolsOrBuilderList() {
+        if (toolsBuilder_ != null) {
+          return toolsBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(tools_);
+        }
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder addToolsBuilder() {
+        return getToolsFieldBuilder().addBuilder(
+            com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder addToolsBuilder(
+          int index) {
+        return getToolsFieldBuilder().addBuilder(
+            index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .tooldef tools = 30;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder> 
+           getToolsBuilderList() {
+        return getToolsFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder> 
+          getToolsFieldBuilder() {
+        if (toolsBuilder_ == null) {
+          toolsBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldef.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.tooldefOrBuilder>(
+                  tools_,
+                  ((bitField0_ & 0x00000400) == 0x00000400),
+                  getParentForChildren(),
+                  isClean());
+          tools_ = null;
+        }
+        return toolsBuilder_;
+      }
+
+      private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse> toolResponses_ =
+        java.util.Collections.emptyList();
+      private void ensureToolResponsesIsMutable() {
+        if (!((bitField0_ & 0x00000800) == 0x00000800)) {
+          toolResponses_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse>(toolResponses_);
+          bitField0_ |= 0x00000800;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder> toolResponsesBuilder_;
+
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse> getToolResponsesList() {
+        if (toolResponsesBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(toolResponses_);
+        } else {
+          return toolResponsesBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public int getToolResponsesCount() {
+        if (toolResponsesBuilder_ == null) {
+          return toolResponses_.size();
+        } else {
+          return toolResponsesBuilder_.getCount();
+        }
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse getToolResponses(int index) {
+        if (toolResponsesBuilder_ == null) {
+          return toolResponses_.get(index);
+        } else {
+          return toolResponsesBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder setToolResponses(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse value) {
+        if (toolResponsesBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolResponsesIsMutable();
+          toolResponses_.set(index, value);
+          onChanged();
+        } else {
+          toolResponsesBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder setToolResponses(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder builderForValue) {
+        if (toolResponsesBuilder_ == null) {
+          ensureToolResponsesIsMutable();
+          toolResponses_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          toolResponsesBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder addToolResponses(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse value) {
+        if (toolResponsesBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolResponsesIsMutable();
+          toolResponses_.add(value);
+          onChanged();
+        } else {
+          toolResponsesBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder addToolResponses(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse value) {
+        if (toolResponsesBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolResponsesIsMutable();
+          toolResponses_.add(index, value);
+          onChanged();
+        } else {
+          toolResponsesBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder addToolResponses(
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder builderForValue) {
+        if (toolResponsesBuilder_ == null) {
+          ensureToolResponsesIsMutable();
+          toolResponses_.add(builderForValue.build());
+          onChanged();
+        } else {
+          toolResponsesBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder addToolResponses(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder builderForValue) {
+        if (toolResponsesBuilder_ == null) {
+          ensureToolResponsesIsMutable();
+          toolResponses_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          toolResponsesBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder addAllToolResponses(
+          java.lang.Iterable<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse> values) {
+        if (toolResponsesBuilder_ == null) {
+          ensureToolResponsesIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, toolResponses_);
+          onChanged();
+        } else {
+          toolResponsesBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder clearToolResponses() {
+        if (toolResponsesBuilder_ == null) {
+          toolResponses_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000800);
+          onChanged();
+        } else {
+          toolResponsesBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public Builder removeToolResponses(int index) {
+        if (toolResponsesBuilder_ == null) {
+          ensureToolResponsesIsMutable();
+          toolResponses_.remove(index);
+          onChanged();
+        } else {
+          toolResponsesBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder getToolResponsesBuilder(
+          int index) {
+        return getToolResponsesFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder getToolResponsesOrBuilder(
+          int index) {
+        if (toolResponsesBuilder_ == null) {
+          return toolResponses_.get(index);  } else {
+          return toolResponsesBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder> 
+           getToolResponsesOrBuilderList() {
+        if (toolResponsesBuilder_ != null) {
+          return toolResponsesBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(toolResponses_);
+        }
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder addToolResponsesBuilder() {
+        return getToolResponsesFieldBuilder().addBuilder(
+            com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder addToolResponsesBuilder(
+          int index) {
+        return getToolResponsesFieldBuilder().addBuilder(
+            index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .toolresponse tool_responses = 31;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder> 
+           getToolResponsesBuilderList() {
+        return getToolResponsesFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder> 
+          getToolResponsesFieldBuilder() {
+        if (toolResponsesBuilder_ == null) {
+          toolResponsesBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponse.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolresponseOrBuilder>(
+                  toolResponses_,
+                  ((bitField0_ & 0x00000800) == 0x00000800),
+                  getParentForChildren(),
+                  isClean());
+          toolResponses_ = null;
+        }
+        return toolResponsesBuilder_;
+      }
       public final Builder setUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
         return super.setUnknownFields(unknownFields);
@@ -3537,6 +7804,30 @@ public final class ChatBotToken {
      * <code>optional bytes outputimage = 5;</code>
      */
     com.google.protobuf.ByteString getOutputimage();
+
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall> 
+        getToolcallsList();
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall getToolcalls(int index);
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    int getToolcallsCount();
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder> 
+        getToolcallsOrBuilderList();
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder getToolcallsOrBuilder(
+        int index);
   }
   /**
    * Protobuf type {@code response}
@@ -3555,6 +7846,7 @@ public final class ChatBotToken {
       uuid_ = "";
       answer_ = "";
       outputimage_ = com.google.protobuf.ByteString.EMPTY;
+      toolcalls_ = java.util.Collections.emptyList();
     }
 
     @java.lang.Override
@@ -3612,6 +7904,15 @@ public final class ChatBotToken {
               outputimage_ = input.readBytes();
               break;
             }
+            case 50: {
+              if (!((mutable_bitField0_ & 0x00000020) == 0x00000020)) {
+                toolcalls_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall>();
+                mutable_bitField0_ |= 0x00000020;
+              }
+              toolcalls_.add(
+                  input.readMessage(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.PARSER, extensionRegistry));
+              break;
+            }
           }
         }
       } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -3620,6 +7921,9 @@ public final class ChatBotToken {
         throw new com.google.protobuf.InvalidProtocolBufferException(
             e).setUnfinishedMessage(this);
       } finally {
+        if (((mutable_bitField0_ & 0x00000020) == 0x00000020)) {
+          toolcalls_ = java.util.Collections.unmodifiableList(toolcalls_);
+        }
         this.unknownFields = unknownFields.build();
         makeExtensionsImmutable();
       }
@@ -3774,6 +8078,41 @@ public final class ChatBotToken {
       return outputimage_;
     }
 
+    public static final int TOOLCALLS_FIELD_NUMBER = 6;
+    private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall> toolcalls_;
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall> getToolcallsList() {
+      return toolcalls_;
+    }
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder> 
+        getToolcallsOrBuilderList() {
+      return toolcalls_;
+    }
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    public int getToolcallsCount() {
+      return toolcalls_.size();
+    }
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall getToolcalls(int index) {
+      return toolcalls_.get(index);
+    }
+    /**
+     * <code>repeated .toolcall toolcalls = 6;</code>
+     */
+    public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder getToolcallsOrBuilder(
+        int index) {
+      return toolcalls_.get(index);
+    }
+
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
@@ -3801,6 +8140,9 @@ public final class ChatBotToken {
       if (((bitField0_ & 0x00000010) == 0x00000010)) {
         output.writeBytes(5, outputimage_);
       }
+      for (int i = 0; i < toolcalls_.size(); i++) {
+        output.writeMessage(6, toolcalls_.get(i));
+      }
       unknownFields.writeTo(output);
     }
 
@@ -3826,6 +8168,10 @@ public final class ChatBotToken {
       if (((bitField0_ & 0x00000010) == 0x00000010)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBytesSize(5, outputimage_);
+      }
+      for (int i = 0; i < toolcalls_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(6, toolcalls_.get(i));
       }
       size += unknownFields.getSerializedSize();
       memoizedSize = size;
@@ -3869,6 +8215,8 @@ public final class ChatBotToken {
         result = result && getOutputimage()
             .equals(other.getOutputimage());
       }
+      result = result && getToolcallsList()
+          .equals(other.getToolcallsList());
       result = result && unknownFields.equals(other.unknownFields);
       return result;
     }
@@ -3901,6 +8249,10 @@ public final class ChatBotToken {
       if (hasOutputimage()) {
         hash = (37 * hash) + OUTPUTIMAGE_FIELD_NUMBER;
         hash = (53 * hash) + getOutputimage().hashCode();
+      }
+      if (getToolcallsCount() > 0) {
+        hash = (37 * hash) + TOOLCALLS_FIELD_NUMBER;
+        hash = (53 * hash) + getToolcallsList().hashCode();
       }
       hash = (29 * hash) + unknownFields.hashCode();
       memoizedHashCode = hash;
@@ -4016,6 +8368,7 @@ public final class ChatBotToken {
       private void maybeForceBuilderInitialization() {
         if (com.google.protobuf.GeneratedMessageV3
                 .alwaysUseFieldBuilders) {
+          getToolcallsFieldBuilder();
         }
       }
       public Builder clear() {
@@ -4030,6 +8383,12 @@ public final class ChatBotToken {
         bitField0_ = (bitField0_ & ~0x00000008);
         outputimage_ = com.google.protobuf.ByteString.EMPTY;
         bitField0_ = (bitField0_ & ~0x00000010);
+        if (toolcallsBuilder_ == null) {
+          toolcalls_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000020);
+        } else {
+          toolcallsBuilder_.clear();
+        }
         return this;
       }
 
@@ -4074,6 +8433,15 @@ public final class ChatBotToken {
           to_bitField0_ |= 0x00000010;
         }
         result.outputimage_ = outputimage_;
+        if (toolcallsBuilder_ == null) {
+          if (((bitField0_ & 0x00000020) == 0x00000020)) {
+            toolcalls_ = java.util.Collections.unmodifiableList(toolcalls_);
+            bitField0_ = (bitField0_ & ~0x00000020);
+          }
+          result.toolcalls_ = toolcalls_;
+        } else {
+          result.toolcalls_ = toolcallsBuilder_.build();
+        }
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -4134,6 +8502,32 @@ public final class ChatBotToken {
         }
         if (other.hasOutputimage()) {
           setOutputimage(other.getOutputimage());
+        }
+        if (toolcallsBuilder_ == null) {
+          if (!other.toolcalls_.isEmpty()) {
+            if (toolcalls_.isEmpty()) {
+              toolcalls_ = other.toolcalls_;
+              bitField0_ = (bitField0_ & ~0x00000020);
+            } else {
+              ensureToolcallsIsMutable();
+              toolcalls_.addAll(other.toolcalls_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.toolcalls_.isEmpty()) {
+            if (toolcallsBuilder_.isEmpty()) {
+              toolcallsBuilder_.dispose();
+              toolcallsBuilder_ = null;
+              toolcalls_ = other.toolcalls_;
+              bitField0_ = (bitField0_ & ~0x00000020);
+              toolcallsBuilder_ = 
+                com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                   getToolcallsFieldBuilder() : null;
+            } else {
+              toolcallsBuilder_.addAllMessages(other.toolcalls_);
+            }
+          }
         }
         this.mergeUnknownFields(other.unknownFields);
         onChanged();
@@ -4429,6 +8823,246 @@ public final class ChatBotToken {
         onChanged();
         return this;
       }
+
+      private java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall> toolcalls_ =
+        java.util.Collections.emptyList();
+      private void ensureToolcallsIsMutable() {
+        if (!((bitField0_ & 0x00000020) == 0x00000020)) {
+          toolcalls_ = new java.util.ArrayList<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall>(toolcalls_);
+          bitField0_ |= 0x00000020;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder> toolcallsBuilder_;
+
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall> getToolcallsList() {
+        if (toolcallsBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(toolcalls_);
+        } else {
+          return toolcallsBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public int getToolcallsCount() {
+        if (toolcallsBuilder_ == null) {
+          return toolcalls_.size();
+        } else {
+          return toolcallsBuilder_.getCount();
+        }
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall getToolcalls(int index) {
+        if (toolcallsBuilder_ == null) {
+          return toolcalls_.get(index);
+        } else {
+          return toolcallsBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder setToolcalls(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall value) {
+        if (toolcallsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolcallsIsMutable();
+          toolcalls_.set(index, value);
+          onChanged();
+        } else {
+          toolcallsBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder setToolcalls(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder builderForValue) {
+        if (toolcallsBuilder_ == null) {
+          ensureToolcallsIsMutable();
+          toolcalls_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          toolcallsBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder addToolcalls(com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall value) {
+        if (toolcallsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolcallsIsMutable();
+          toolcalls_.add(value);
+          onChanged();
+        } else {
+          toolcallsBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder addToolcalls(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall value) {
+        if (toolcallsBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureToolcallsIsMutable();
+          toolcalls_.add(index, value);
+          onChanged();
+        } else {
+          toolcallsBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder addToolcalls(
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder builderForValue) {
+        if (toolcallsBuilder_ == null) {
+          ensureToolcallsIsMutable();
+          toolcalls_.add(builderForValue.build());
+          onChanged();
+        } else {
+          toolcallsBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder addToolcalls(
+          int index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder builderForValue) {
+        if (toolcallsBuilder_ == null) {
+          ensureToolcallsIsMutable();
+          toolcalls_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          toolcallsBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder addAllToolcalls(
+          java.lang.Iterable<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall> values) {
+        if (toolcallsBuilder_ == null) {
+          ensureToolcallsIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, toolcalls_);
+          onChanged();
+        } else {
+          toolcallsBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder clearToolcalls() {
+        if (toolcallsBuilder_ == null) {
+          toolcalls_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000020);
+          onChanged();
+        } else {
+          toolcallsBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public Builder removeToolcalls(int index) {
+        if (toolcallsBuilder_ == null) {
+          ensureToolcallsIsMutable();
+          toolcalls_.remove(index);
+          onChanged();
+        } else {
+          toolcallsBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder getToolcallsBuilder(
+          int index) {
+        return getToolcallsFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder getToolcallsOrBuilder(
+          int index) {
+        if (toolcallsBuilder_ == null) {
+          return toolcalls_.get(index);  } else {
+          return toolcallsBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public java.util.List<? extends com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder> 
+           getToolcallsOrBuilderList() {
+        if (toolcallsBuilder_ != null) {
+          return toolcallsBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(toolcalls_);
+        }
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder addToolcallsBuilder() {
+        return getToolcallsFieldBuilder().addBuilder(
+            com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder addToolcallsBuilder(
+          int index) {
+        return getToolcallsFieldBuilder().addBuilder(
+            index, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .toolcall toolcalls = 6;</code>
+       */
+      public java.util.List<com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder> 
+           getToolcallsBuilderList() {
+        return getToolcallsFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder> 
+          getToolcallsFieldBuilder() {
+        if (toolcallsBuilder_ == null) {
+          toolcallsBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+              com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcall.Builder, com.google.appinventor.components.runtime.chatbot.ChatBotToken.toolcallOrBuilder>(
+                  toolcalls_,
+                  ((bitField0_ & 0x00000020) == 0x00000020),
+                  getParentForChildren(),
+                  isClean());
+          toolcalls_ = null;
+        }
+        return toolcallsBuilder_;
+      }
       public final Builder setUnknownFields(
           final com.google.protobuf.UnknownFieldSet unknownFields) {
         return super.setUnknownFields(unknownFields);
@@ -4489,6 +9123,26 @@ public final class ChatBotToken {
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_token_fieldAccessorTable;
   private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_toolargdef_descriptor;
+  private static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_toolargdef_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_tooldef_descriptor;
+  private static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_tooldef_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_toolcall_descriptor;
+  private static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_toolcall_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_toolresponse_descriptor;
+  private static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_toolresponse_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_request_descriptor;
   private static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
@@ -4511,16 +9165,25 @@ public final class ChatBotToken {
       "\022\n\007version\030\002 \001(\004:\0010\022\025\n\ngeneration\030\003 \001(\004:" +
       "\0010\"i\n\005token\022\022\n\007version\030\001 \001(\004:\0011\022\020\n\005keyid" +
       "\030\002 \001(\004:\0011\022\025\n\ngeneration\030\003 \001(\004:\0010\022\020\n\010unsi" +
-      "gned\030\004 \001(\014\022\021\n\tsignature\030\005 \001(\014\"\303\001\n\007reques" +
-      "t\022\022\n\007version\030\001 \001(\004:\0011\022\025\n\005token\030\002 \001(\0132\006.t" +
-      "oken\022\014\n\004uuid\030\003 \001(\t\022\020\n\010question\030\004 \001(\t\022\016\n\006" +
-      "system\030\005 \001(\t\022\016\n\006apikey\030\006 \001(\t\022\031\n\010provider" +
-      "\030\007 \001(\t:\007chatgpt\022\r\n\005model\030\010 \001(\t\022\022\n\ninputi" +
-      "mage\030\t \001(\014\022\017\n\007doimage\030\024 \001(\010\"d\n\010response\022",
-      "\022\n\007version\030\001 \001(\004:\0011\022\021\n\006status\030\002 \001(\004:\0010\022\014" +
-      "\n\004uuid\030\003 \001(\t\022\016\n\006answer\030\004 \001(\t\022\023\n\013outputim" +
-      "age\030\005 \001(\014BA\n1com.google.appinventor.comp" +
-      "onents.runtime.chatbotB\014ChatBotToken"
+      "gned\030\004 \001(\014\022\021\n\tsignature\030\005 \001(\014\"=\n\ntoolarg" +
+      "def\022\014\n\004name\030\001 \001(\t\022\014\n\004type\030\002 \001(\t\022\023\n\013descr" +
+      "iption\030\003 \001(\t\"G\n\007tooldef\022\014\n\004name\030\001 \001(\t\022\023\n" +
+      "\013description\030\002 \001(\t\022\031\n\004args\030\003 \003(\0132\013.toola" +
+      "rgdef\"2\n\010toolcall\022\n\n\002id\030\001 \001(\t\022\014\n\004name\030\002 " +
+      "\001(\t\022\014\n\004args\030\003 \001(\t\"+\n\014toolresponse\022\n\n\002id\030",
+      "\001 \001(\t\022\017\n\007content\030\002 \001(\t\"\203\002\n\007request\022\022\n\007ve" +
+      "rsion\030\001 \001(\004:\0011\022\025\n\005token\030\002 \001(\0132\006.token\022\014\n" +
+      "\004uuid\030\003 \001(\t\022\020\n\010question\030\004 \001(\t\022\016\n\006system\030" +
+      "\005 \001(\t\022\016\n\006apikey\030\006 \001(\t\022\031\n\010provider\030\007 \001(\t:" +
+      "\007chatgpt\022\r\n\005model\030\010 \001(\t\022\022\n\ninputimage\030\t " +
+      "\001(\014\022\017\n\007doimage\030\024 \001(\010\022\027\n\005tools\030\036 \003(\0132\010.to" +
+      "oldef\022%\n\016tool_responses\030\037 \003(\0132\r.toolresp" +
+      "onse\"\202\001\n\010response\022\022\n\007version\030\001 \001(\004:\0011\022\021\n" +
+      "\006status\030\002 \001(\004:\0010\022\014\n\004uuid\030\003 \001(\t\022\016\n\006answer" +
+      "\030\004 \001(\t\022\023\n\013outputimage\030\005 \001(\014\022\034\n\ttoolcalls",
+      "\030\006 \003(\0132\t.toolcallBA\n1com.google.appinven" +
+      "tor.components.runtime.chatbotB\014ChatBotT" +
+      "oken"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -4546,18 +9209,42 @@ public final class ChatBotToken {
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_token_descriptor,
         new java.lang.String[] { "Version", "Keyid", "Generation", "Unsigned", "Signature", });
-    internal_static_request_descriptor =
+    internal_static_toolargdef_descriptor =
       getDescriptor().getMessageTypes().get(2);
+    internal_static_toolargdef_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_toolargdef_descriptor,
+        new java.lang.String[] { "Name", "Type", "Description", });
+    internal_static_tooldef_descriptor =
+      getDescriptor().getMessageTypes().get(3);
+    internal_static_tooldef_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_tooldef_descriptor,
+        new java.lang.String[] { "Name", "Description", "Args", });
+    internal_static_toolcall_descriptor =
+      getDescriptor().getMessageTypes().get(4);
+    internal_static_toolcall_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_toolcall_descriptor,
+        new java.lang.String[] { "Id", "Name", "Args", });
+    internal_static_toolresponse_descriptor =
+      getDescriptor().getMessageTypes().get(5);
+    internal_static_toolresponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_toolresponse_descriptor,
+        new java.lang.String[] { "Id", "Content", });
+    internal_static_request_descriptor =
+      getDescriptor().getMessageTypes().get(6);
     internal_static_request_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_request_descriptor,
-        new java.lang.String[] { "Version", "Token", "Uuid", "Question", "System", "Apikey", "Provider", "Model", "Inputimage", "Doimage", });
+        new java.lang.String[] { "Version", "Token", "Uuid", "Question", "System", "Apikey", "Provider", "Model", "Inputimage", "Doimage", "Tools", "ToolResponses", });
     internal_static_response_descriptor =
-      getDescriptor().getMessageTypes().get(3);
+      getDescriptor().getMessageTypes().get(7);
     internal_static_response_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_response_descriptor,
-        new java.lang.String[] { "Version", "Status", "Uuid", "Answer", "Outputimage", });
+        new java.lang.String[] { "Version", "Status", "Uuid", "Answer", "Outputimage", "Toolcalls", });
   }
 
   // @@protoc_insertion_point(outer_class_scope)

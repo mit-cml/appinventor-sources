@@ -27,6 +27,29 @@ message token {
     optional bytes signature = 5;
 }
 
+message toolargdef {
+    optional string name = 1;
+    optional string type = 2;
+    optional string description = 3;
+}
+
+message tooldef {
+    optional string name = 1;
+    optional string description = 2;
+    repeated toolargdef args = 3;
+}
+
+message toolcall {
+    optional string id = 1;
+    optional string name = 2;
+    optional string args = 3;
+}
+
+message toolresponse {
+    optional string id = 1;
+    optional string content = 2;
+}
+
 message request {
     optional uint64 version = 1 [default = 1];
     optional token token = 2;
@@ -38,6 +61,8 @@ message request {
     optional string model = 8;
     optional bytes inputimage = 9;
     optional bool doimage = 20;
+    repeated tooldef tools = 30;
+    repeated toolresponse tool_responses = 31;
 }
 
 message response {
@@ -46,4 +71,5 @@ message response {
     optional string uuid = 3;
     optional string answer = 4;
     optional bytes outputimage = 5;
+    repeated toolcall toolcalls = 6;
 }

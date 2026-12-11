@@ -54,8 +54,10 @@ import java.io.IOException;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -97,6 +99,8 @@ public class ChatBot extends AndroidNonvisibleComponent {
   private String serviceURL = CHATBOT_SERVICE_URL;    // The service URL to use
   private String apiURL = CHATBOT_API_URL;    // The API URL to fetch models & providers list
 
+  private final Set<ChatBotToolCallListener> toolCallListeners = new HashSet<>();
+
   /**
    * Creates a new component.
    *
@@ -104,6 +108,53 @@ public class ChatBot extends AndroidNonvisibleComponent {
    */
   public ChatBot(ComponentContainer container) {
     super(container.$form());
+  }
+
+  void addToolCallListener(ChatBotToolCallListener listener) {
+    synchronized (toolCallListeners) {
+      toolCallListeners.add(listener);
+    }
+  }
+
+  void removeToolCallListener(ChatBotToolCallListener listener) {
+    synchronized (toolCallListeners) {
+      toolCallListeners.remove(listener);
+    }
+  }
+
+  void dispatchToolCall(final String callID, final String toolName, final String arguments) {
+    form.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        List<ChatBotToolCallListener> listeners;
+        synchronized (toolCallListeners) {
+          listeners = new ArrayList<>(toolCallListeners);
+        }
+        for (ChatBotToolCallListener listener : listeners) {
+          listener.onToolCall(callID, toolName, arguments);
+        }
+      }
+    });
+  }
+  private boolean first;
+  @SimpleFunction(description = "test add tool call")
+  public void TestToolCall() {
+    first = false;
+    dispatchToolCall("1", "Echo", "{\"text\":\"hello\"}");
+  }
+
+  void mockToolResult(String callID, String result) {
+    if (!first) {
+      first = true;
+      dispatchToolCall("2", "Test", "{\"text\":\"world\"}");
+      return;
+    }
+    GotResponse("Mock final answer using tool result: " + result);
+  }
+
+  // acutual foward to server
+  void sendToolResult(String callID, String result) {
+    return;
   }
 
   @SimpleFunction(description = "Reset the current conversation, Chat bot will forget " +
@@ -557,9 +608,14 @@ public class ChatBot extends AndroidNonvisibleComponent {
     } else if (doImage) { // If we asked for an image, but didn't get one, still
       // trigger "GotResponseWithImage, but provide an empty string for the image
       GotResponseWithImage(responseText, "");
-    } else {
+    } else if (response.getToolcallsCount() > 0) { // if there are still tool calls left to make
+      for (ChatBotToken.toolcall call : response.getToolcallsList()) {
+        dispatchToolCall(call.getId(), call.getName(), call.getArgs());
+      }
+      return;
+    }
+    else {
       GotResponse(responseText);
     }
   }
 }
-
