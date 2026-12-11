@@ -31,9 +31,13 @@ import com.google.gwt.user.client.ui.SimplePanel;
  */
 public class AboutCompanionAction implements Command {
   private static final String APP_STORE_URL = "https://apple.co/30kwvP2";
+  private static final String APP_STORE_BADGE_URL =
+      "https://appinventor.mit.edu/images/download_on_the_app_store.svg";
   private static final String GOOGLE_PLAY_URL =
       "https://play.google.com/store/apps/details?id=edu.mit.appinventor.aicompanion3"
           + "&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1";
+  private static final String GOOGLE_PLAY_BADGE_URL =
+      "https://appinventor.mit.edu/images/en_badge_web_generic.png";
   private static final String SIDELOAD_GUIDE_URL =
       "https://www.howtogeek.com/313433/how-to-sideload-apps-on-android/";
 
@@ -72,10 +76,10 @@ public class AboutCompanionAction implements Command {
     badgesPanel.getElement().getStyle().setProperty("flexWrap", "wrap");
     badgesPanel.getElement().getStyle().setProperty("justifyContent", "center");
     badgesPanel.getElement().getStyle().setProperty("gap", "10px");
-    badgesPanel.add(createBadgeLink(Ode.getImageBundle().appStoreBadge(),
-            MESSAGES.companionAppStoreBadgeAlt(), APP_STORE_URL));
-    badgesPanel.add(createBadgeLink(Ode.getImageBundle().googlePlayBadge(),
-            MESSAGES.companionGooglePlayBadgeAlt(), GOOGLE_PLAY_URL));
+    badgesPanel.add(createBadgeLink(APP_STORE_BADGE_URL,
+            MESSAGES.companionAppStoreBadgeAlt(), APP_STORE_URL, "144px"));
+    badgesPanel.add(createBadgeLink(GOOGLE_PLAY_BADGE_URL,
+            MESSAGES.companionGooglePlayBadgeAlt(), GOOGLE_PLAY_URL, "161px"));
     scrollBody.add(badgesPanel);
 
     HTML storeNames = createStoreNames();
@@ -142,14 +146,14 @@ public class AboutCompanionAction implements Command {
     return new HTML(html.toSafeHtml());
   }
 
-  private Anchor createBadgeLink(ImageResource resource, String altText, String url) {
+  private Anchor createBadgeLink(String imageUrl, String altText, String linkUrl, String width) {
     Anchor anchor = new Anchor();
-    anchor.setHref(url);
+    anchor.setHref(linkUrl);
     anchor.setTarget("_blank");
     anchor.getElement().setAttribute("rel", "noopener noreferrer");
-    Image badge = new Image(resource);
+    Image badge = new Image(imageUrl);
     badge.setHeight("48px");
-    badge.setWidth(Math.round(48.0 * resource.getWidth() / resource.getHeight()) + "px");
+    badge.setWidth(width);
     badge.setAltText(altText);
     anchor.getElement().appendChild(badge.getElement());
     return anchor;

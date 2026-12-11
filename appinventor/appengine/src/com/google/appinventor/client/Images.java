@@ -853,15 +853,4 @@ public interface Images extends Resources {
   @Source("com/google/appinventor/images/trendline.png")
   ImageResource trendline();
 
-  /**
-   * Apple App Store download badge for the About Companion dialog.
-   */
-  @Source("com/google/appinventor/images/app_store_badge.png")
-  ImageResource appStoreBadge();
-
-  /**
-   * Google Play Store download badge for the About Companion dialog.
-   */
-  @Source("com/google/appinventor/images/google_play_badge.png")
-  ImageResource googlePlayBadge();
 }
