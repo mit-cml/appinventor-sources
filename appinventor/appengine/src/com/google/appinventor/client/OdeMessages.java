@@ -786,17 +786,60 @@ public interface OdeMessages extends Messages, ComponentTranslations {
 
   // About Companion dialog
 
-  @DefaultMessage("About The Companion")
+  @DefaultMessage("About the Companion")
   @Description("Title of the About Companion dialog")
   String aboutCompanionDialogTitle();
-
-  @DefaultMessage("Download URL: {0}")
-  @Description("Download URL for the Companion")
-  String companionDownloadUrl(String url);
 
   @DefaultMessage("Companion Version {0}")
   @Description("Prefix appearing before the companion version number")
   String companionVersion(String version);
+
+  @DefaultMessage("Companion Version: {0} or {1}")
+  @Description("Displays the supported Companion versions including the u variant")
+  String companionVersions(String version, String altVersion);
+
+  @DefaultMessage("On your phone or tablet, open the App Store or Google Play and install "
+      + "the free Companion app, or use these buttons.")
+  @Description("Prompt asking the user to install the Companion app")
+  String companionInstallPrompt();
+
+  @DefaultMessage("Download on the App Store")
+  @Description("Alt text for the Apple App Store download badge")
+  String companionAppStoreBadgeAlt();
+
+  @DefaultMessage("Get it on Google Play")
+  @Description("Alt text for the Google Play Store download badge")
+  String companionGooglePlayBadgeAlt();
+
+  @DefaultMessage("Searching the store? The app is listed as MIT App Inventor on the App Store "
+      + "and MIT AI2 Companion on Google Play.")
+  @Description("Clarifies the exact app listing names on iOS and Android stores")
+  String companionStoreNames();
+
+  @DefaultMessage("On Android and can’t use Google Play? Scan ")
+  @Description("Text before the link to the Android Companion QR code")
+  String companionApkPrefix();
+
+  @DefaultMessage("this QR code")
+  @Description("Link text that opens a larger view of the Android Companion QR code")
+  String companionApkQrLinkText();
+
+  @DefaultMessage(" to download the app’s installer file (an .APK). You’ll need to ")
+  @Description("Text between the QR code link and sideloading link")
+  String companionApkMiddle();
+
+  @DefaultMessage("sideload")
+  @Description("Link text for instructions on installing an Android APK outside Google Play")
+  String companionSideloadLinkText();
+
+  @DefaultMessage(" it and update it yourself. iPhones and iPads can get the Companion only "
+      + "from the App Store.")
+  @Description("Text after sideload link and note that iOS uses the App Store")
+  String companionApkSuffix();
+
+  @DefaultMessage("Companion APK QR code")
+  @Description("Title of the enlarged Companion APK QR code dialog")
+  String companionApkQrDialogTitle();
 
   // Settings
 
