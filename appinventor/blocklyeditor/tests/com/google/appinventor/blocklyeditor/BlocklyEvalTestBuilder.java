@@ -65,6 +65,7 @@ public class BlocklyEvalTestBuilder {
     generateTest("globalLocalVars");
     generateTest("helloPurr");
     generateTest("makeQuiz");
+    generateTest("makeQuizJson");
     generateTest("mathsconvert");
     generateTest("moleMash");
     generateTest("paintPot");
