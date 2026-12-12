@@ -649,7 +649,9 @@ public class YaVersion {
   // - FORM_COMPONENT_VERSION was incremented to 33.
   // For YOUNG_ANDROID_VERSION 241:
   // - BLOCKS_LANGUAGE_VERSION was incremented to 42.
-  public static final int YOUNG_ANDROID_VERSION = 241;
+  // For YOUNG_ANDROID_VERSION 242:
+  // - BLOCKS_LANGUAGE_VERSION was incremented to 43.
+  public static final int YOUNG_ANDROID_VERSION = 242;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -758,7 +760,9 @@ public class YaVersion {
   // - Rename option list key from Shape to ButtonShape.
   // For BLOCKS_LANGUAGE_VERSION 42
   // - Persist component method shapes in block mutations.
-  public static final int BLOCKS_LANGUAGE_VERSION = 42;
+  // For BLOCKS_LANGUAGE_VERSION 43
+  // - Migrate Blockly serialization from XML to JSON.
+  public static final int BLOCKS_LANGUAGE_VERSION = 43;
 
   // ................................. Target SDK Version Number ..................................
 

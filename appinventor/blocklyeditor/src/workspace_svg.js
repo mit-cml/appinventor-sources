@@ -477,7 +477,7 @@ Blockly.WorkspaceSvg.prototype.populateComponentTypes = function(strComponentInf
  * Loads the contents of a blocks file into the workspace.
  *
  * @param {!string} formJson JSON string containing structure of the Form
- * @param {!string} blocksContent XML serialization of the blocks
+ * @param {!string} blocksContent JSON or XML serialization of the blocks
  * @returns {Blockly.WorkspaceSvg} The workspace for call chaining.
  */
 Blockly.WorkspaceSvg.prototype.loadBlocksFile = function(formJson, blocksContent) {
@@ -535,11 +535,11 @@ Blockly.WorkspaceSvg.prototype.verifyAllBlocks = function() {
 
 //noinspection JSUnusedGlobalSymbols Called from BlocklyPanel.java
 /**
- * Saves the workspace as an XML file and returns the contents as a
+ * Saves the workspace as a JSON file and returns the contents as a
  * string.
  *
  * @param {boolean} prettify Specify true if the resulting workspace should be pretty-printed.
- * @returns {string} XML serialization of the workspace's blocks.
+ * @returns {string} JSON serialization of the workspace's blocks.
  */
 Blockly.WorkspaceSvg.prototype.saveBlocksFile = function(prettify) {
   return Blockly.SaveFile.get(prettify, this);

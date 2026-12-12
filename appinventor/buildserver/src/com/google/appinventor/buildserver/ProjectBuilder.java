@@ -13,7 +13,7 @@ import static com.google.appinventor.common.constants.YoungAndroidStructureConst
 import static com.google.appinventor.common.constants.YoungAndroidStructureConstants.SRC_FOLDER;
 import static com.google.appinventor.common.constants.YoungAndroidStructureConstants.YAIL_FILE_EXTENSION;
 
-import com.google.appinventor.buildserver.FormPropertiesAnalyzer.BlockXmlAnalyzer;
+import com.google.appinventor.buildserver.FormPropertiesAnalyzer.BlockJsonAnalyzer;
 import com.google.appinventor.buildserver.FormPropertiesAnalyzer.ComponentBlocksExtractor;
 import com.google.appinventor.buildserver.FormPropertiesAnalyzer.PermissionBlockExtractor;
 import com.google.appinventor.buildserver.FormPropertiesAnalyzer.ScopeBlockExtractor;
@@ -301,7 +301,7 @@ public final class ProjectBuilder {
     return componentTypes;
   }
 
-  private static void analyzeBlockFiles(List<String> files, BlockXmlAnalyzer<?>... analyzers)
+  private static void analyzeBlockFiles(List<String> files, BlockJsonAnalyzer<?>... analyzers)
       throws IOException {
     for (String f : files) {
       if (f.endsWith(BLOCKLY_SOURCE_EXTENSION)) {

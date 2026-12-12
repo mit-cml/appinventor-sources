@@ -43,7 +43,7 @@ Blockly.Versioning.log = function log(string) { // Display feedback on upgrade i
  * [lyn, 2014/11/04] Simplified version of Halloween AI2 upgrading architecture.
  *
  * @param preUpgradeFormJsonString: JSON String from pre-upgrade Form associated with these blocks
- * @param blocksContent: String with XML representation of blocks for a screen
+ * @param blocksContent: String with JSON or XML representation of blocks for a screen
  * @param {Blockly.WorkspaceSvg=} opt_workspace Optional workspace that will be populated with the
  * blocks content. If not specified, Blockly.common.getMainWorkspace() is used.
  *
@@ -67,7 +67,8 @@ Blockly.Versioning.log = function log(string) { // Display feedback on upgrade i
 Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, opt_workspace) {
   opt_workspace = opt_workspace || Blockly.common.getMainWorkspace();
   var preUpgradeFormJsonObject = JSON.parse(preUpgradeFormJsonString);
-  var dom = Blockly.utils.xml.textToDom(blocksContent); // Initial blocks rep is dom for blocksContent
+  var isJson = blocksContent.trimStart().startsWith('{');
+  var blocksRep = isJson ? JSON.parse(blocksContent) : Blockly.utils.xml.textToDom(blocksContent); // Initial blocks rep is JSON or DOM for blocksContent
   var didUpgrade = false;
 
   /**
@@ -86,8 +87,11 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
     if (componentType == "Form") {
       componentType = "Screen"; // Treat Form as if it were Screen
     }
+    var repType = Blockly.Versioning.isDom(rep) ? "DOM" :
+        Blockly.Versioning.isWorkspace(rep) ? "workspace" :
+        Blockly.Versioning.isJson(rep) ? "JSON" : "unknown";
     Blockly.Versioning.log("In Blockly.Versioning.upgrade, upgradeComponentType("  + componentType + "," +
-        preUpgradeVersion + ","  + systemVersion + "," + rep + ")");
+        preUpgradeVersion + ","  + systemVersion + "," + repType + ")");
     if (preUpgradeVersion > systemVersion) {
       // What to do in this case? Currently, throw an exception, but might want to do something else:
       // JIS: We simply ignore this situation. It happens when someone imports a project that was
@@ -105,6 +109,9 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
       if (! upgradeMap) {
         throw "Blockly.Versioning.upgrade: no upgrade map for component type " + componentType;
       }
+      if (!upgradeMap.requireJsonAndXmlFromVersion) {
+        throw "Blockly.Versioning.upgrade: missing requireJsonAndXmlFromVersion for " + componentType;
+      }
       for (var version = preUpgradeVersion + 1; version <= systemVersion; version++) {
         var versionUpgrader = upgradeMap[version];
         if (! versionUpgrader) {
@@ -115,7 +122,8 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
         Blockly.Versioning.log("applying upgrader for upgrading component type " + componentType +
             " from version " + (version-1) + " to version " + version);
         // Apply upgrader, possibly mutating rep and changing its dynamic type.
-        rep = Blockly.Versioning.applyUpgrader(versionUpgrader, rep, opt_workspace);
+        var requireJsonAndXml = version >= upgradeMap.requireJsonAndXmlFromVersion;
+        rep = Blockly.Versioning.applyUpgrader(versionUpgrader, rep, opt_workspace, requireJsonAndXml);
       }
       didUpgrade = true;
     } // otherwise, preUpgradeVersion and systemVersion are equal and no updgrade is necessary
@@ -127,7 +135,7 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
 
   var systemLanguageVersion = top.BLOCKS_VERSION;
   var systemYoungAndroidVersion = top.YA_VERSION;
-  var versionTag = dom.getElementsByTagName('yacodeblocks')[0];
+  var versionTag = isJson ? blocksRep.yacodeblocks : blocksRep.getElementsByTagName('yacodeblocks')[0];
 
   // if there is no version in the file, then this is an early ai2 project, prior to
   // 10/21/13, when the blocks internal xml structure was overhauled
@@ -135,20 +143,19 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
 
   var preUpgradeYoungAndroidVersion;
   var preUpgradeLanguageVersion;
-  if (!versionTag) {
-    Blockly.Versioning.v17_blocksOverhaul(dom, opt_workspace);
+  if (!isJson && !versionTag) {
+    Blockly.Versioning.v17_blocksOverhaul(blocksRep, opt_workspace);
     preUpgradeLanguageVersion = 17;  // default for oldest ai2
   }
   else {
-    preUpgradeYoungAndroidVersion = parseInt(versionTag.getAttribute('ya-version'), 10);
+    preUpgradeYoungAndroidVersion = isJson ? versionTag['ya-version'] : parseInt(versionTag.getAttribute('ya-version'), 10);
     if (systemYoungAndroidVersion == preUpgradeYoungAndroidVersion) {
-      Blockly.Versioning.ensureWorkspace(dom, opt_workspace);
+      Blockly.Versioning.ensureWorkspace(blocksRep, opt_workspace);
       return;
     }
-    preUpgradeLanguageVersion = parseInt(versionTag.getAttribute('language-version'), 10);
+    preUpgradeLanguageVersion = isJson ? versionTag['language-version'] : parseInt(versionTag.getAttribute('language-version'), 10);
   }
 
-  var blocksRep = dom; // Initial blocks rep is dom
   blocksRep = upgradeComponentType("Language", preUpgradeLanguageVersion, systemLanguageVersion, blocksRep);
 
   if ((!versionTag || preUpgradeYoungAndroidVersion <= 217) &&
@@ -192,7 +199,7 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
 /**
  * [lyn, 2014/11/04]
  * Check that the given upgrader is a valid form for an upgrader. It must either be:
- * (1) a function
+ * (1) a function if requireJsonAndXml is false, otherwise {json: function, xml: function} or {workspace: function}
  * (2) an array of upgraders
  * (3) a special string (one of "noUpgrade" or "ai1CantDoUpgrade")
  *
@@ -200,7 +207,7 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
  * That check will be performed dynamically later when array elements are applied
  * by Blockly.Versioning.applyUpgrader.
  */
-Blockly.Versioning.checkUpgrader = function (upgrader) {
+Blockly.Versioning.checkUpgrader = function (upgrader, requireJsonAndXml) {
 
   var specialUpgradeStrings = ["noUpgrade", "ai1CantDoUpgrade"];
 
@@ -208,7 +215,15 @@ Blockly.Versioning.checkUpgrader = function (upgrader) {
     if (specialUpgradeStrings.indexOf(upgrader) == -1) {
       throw "Blockly.Versioning.checkUpgrader: upgrader is unrecognized special string: " + upgrader;
     }
-  } else if (! ((typeof(upgrader) == "function") || Array.isArray (upgrader))) {
+  } else if (Array.isArray(upgrader)) {
+    return;
+  } else if (requireJsonAndXml) {
+    if (typeof(upgrader.workspace) != "function" &&
+        !(typeof(upgrader.json) == "function" && typeof(upgrader.xml) == "function")) {
+      throw "Blockly.Versioning.checkUpgrader: upgrader is not {json: function, xml: function} or {workspace: function} -- "
+          + upgrader;
+    }
+  } else if (typeof(upgrader) != "function") {
     throw "Blockly.Versioning.checkUpgrader: upgrader is not a function, special string, or array of upgraders -- "
         + upgrader;
   }
@@ -249,6 +264,17 @@ Blockly.Versioning.isDom = function (blocksRep) {
 };
 
 /**
+ * Returns true if blocksRep is JSON; otherwise returns false
+ */
+Blockly.Versioning.isJson = function (blocksRep) {
+  if (blocksRep === null || typeof blocksRep !== 'object') {
+    return false;
+  }
+  var prototype = Object.getPrototypeOf(blocksRep);
+  return prototype === Object.prototype || prototype === null;
+};
+
+/**
  * If blocksRep is a dom, returns it; otherwise converts the workspace to a dom
  */
 Blockly.Versioning.ensureDom = function (blocksRep) {
@@ -259,6 +285,20 @@ Blockly.Versioning.ensureDom = function (blocksRep) {
     return Blockly.Xml.workspaceToDom(blocksRep);
   } else {
     throw "Blockly.Versioning.ensureDom: blocksRep is neither dom nor workspace -- " + blocksRep;
+  }
+};
+
+/**
+ * If blocksRep is JSON, returns it; otherwise converts the workspace to JSON
+ */
+Blockly.Versioning.ensureJson = function (blocksRep) {
+  if (Blockly.Versioning.isJson(blocksRep)) {
+    return blocksRep; // already JSON
+  } else if (Blockly.Versioning.isWorkspace(blocksRep)) {
+    Blockly.Versioning.log("Blockly.Versioning.ensureJson: converting workspace to JSON");
+    return Blockly.serialization.workspaces.save(blocksRep);
+  } else {
+    throw "Blockly.Versioning.ensureJson: blocksRep is neither JSON nor workspace -- " + blocksRep;
   }
 };
 
@@ -274,18 +314,23 @@ Blockly.Versioning.getBlockChildren = function (dom) {
 };
 
 /**
- * If blocksRep is a workspace, returns it; otherwise converts the workspace to a dom
+ * If blocksRep is a workspace, returns it; otherwise loads the XML or JSON into a workspace
  */
 Blockly.Versioning.ensureWorkspace = function (blocksRep, opt_workspace) {
   if (Blockly.Versioning.isWorkspace(blocksRep)) {
     return blocksRep; // already a workspace
-  } else if (Blockly.Versioning.isDom(blocksRep)) {
-    var workspace = opt_workspace || Blockly.common.getMainWorkspace();
+  }
+  var workspace = opt_workspace || Blockly.common.getMainWorkspace();
+  if (Blockly.Versioning.isDom(blocksRep)) {
     Blockly.Versioning.log("Blockly.Versioning.ensureWorkspace: converting dom to Blockly.common.getMainWorkspace()");
     Blockly.Xml.clearWorkspaceAndLoadFromXml(blocksRep, workspace);
     return workspace;
+  } else if (Blockly.Versioning.isJson(blocksRep)) {
+    Blockly.Versioning.log("Blockly.Versioning.ensureWorkspace: converting JSON to Blockly.common.getMainWorkspace()");
+    Blockly.serialization.workspaces.load(blocksRep, workspace);
+    return workspace;
   } else {
-    throw "Blockly.Versioning.ensureWorkspace: blocksRep is neither workspace nor dom -- " + blocksRep;
+    throw "Blockly.Versioning.ensureWorkspace: blocksRep is not workspace, dom or JSON -- " + blocksRep;
   }
 };
 
@@ -293,13 +338,14 @@ Blockly.Versioning.ensureWorkspace = function (blocksRep, opt_workspace) {
  * Apply an upgrder to a blocksRepresentation, possibly (1) changing it by side effect and
  * (2) changing its representation (dom or workspace). Returns the final representation.
  * @param upgrader
- * @param blocksRep: an instance of an XML dom tree or a Blockly.Workspace
+ * @param blocksRep: an instance of an XML dom tree, a JSON object or a Blockly.Workspace
  * @param opt_workspace: Optional workspace to be upgraded
+ * @param requireJsonAndXml: Whether the upgrader must support both JSON and XML
  */
-Blockly.Versioning.applyUpgrader = function (upgrader, blocksRep, opt_workspace) {
+Blockly.Versioning.applyUpgrader = function (upgrader, blocksRep, opt_workspace, requireJsonAndXml) {
   opt_workspace = opt_workspace || Blockly.common.getMainWorkspace();
   opt_workspace.getProcedureDatabase().clear();  // clear the proc database in case of multiple upgrades
-  Blockly.Versioning.checkUpgrader(upgrader); // ensure it has the correct form.
+  Blockly.Versioning.checkUpgrader(upgrader, requireJsonAndXml); // ensure it has the correct form.
   // Perform upgrade
   if (upgrader == "ai1CantDoUpgrade") {
     throw "Blockly.Versioning.applyUpgrader: cannot perform an AI Classic upgrade on " + blocksRep;
@@ -308,7 +354,12 @@ Blockly.Versioning.applyUpgrader = function (upgrader, blocksRep, opt_workspace)
   } else if (Array.isArray (upgrader)) {
     // Treat array as sequential composition of upgraders
     Blockly.Versioning.log("Blockly.Versioning.applyUpgrader: treating list as sequential composition of upgraders");
-    return (Blockly.Versioning.composeUpgraders(upgrader))(blocksRep, opt_workspace);
+    return (Blockly.Versioning.composeUpgraders(upgrader, opt_workspace, requireJsonAndXml))(blocksRep);
+  } else if (typeof(upgrader.workspace) == "function") {
+    return upgrader.workspace(blocksRep, opt_workspace);
+  } else if (upgrader.json && upgrader.xml) {
+    var upgrade = Blockly.Versioning.isJson(blocksRep) ? upgrader.json : upgrader.xml;
+    return upgrade(blocksRep, opt_workspace);
   } else { // otherwise, versionUpgrader is "noUpgrade", and nothing is done, so acts like identity
     return blocksRep;
   }
@@ -317,12 +368,14 @@ Blockly.Versioning.applyUpgrader = function (upgrader, blocksRep, opt_workspace)
 /**
  * Return a single upgrader that sequentially composes the upgraders in upgraderList
  * @param upgraderList
+ * @param opt_workspace: Optional workspace to be upgraded
+ * @param requireJsonAndXml: Whether the upgrader must support both JSON and XML
  */
-Blockly.Versioning.composeUpgraders = function (upgraderList, opt_workspace) {
+Blockly.Versioning.composeUpgraders = function (upgraderList, opt_workspace, requireJsonAndXml) {
   opt_workspace = opt_workspace || Blockly.common.getMainWorkspace();
   return function (blocksRep) {
     for (var i = 0, upgrader; upgrader = upgraderList[i]; i++) {
-      blocksRep = Blockly.Versioning.applyUpgrader(upgrader, blocksRep, opt_workspace); // Applying upgrader may convert blocks rep from dom to workspace or vice versa.
+      blocksRep = Blockly.Versioning.applyUpgrader(upgrader, blocksRep, opt_workspace, requireJsonAndXml); // Applying upgrader may convert blocks rep from dom to workspace or vice versa.
     }
     return blocksRep; // Return the final blocks rep
   }
@@ -1531,17 +1584,24 @@ Blockly.Versioning.xmlBlockTextToDom = function(xmlBlockText) {
  *
  * In the upgrade map for a particular component type, an entry labeled with version number n
  * specifies what needs to be done to upgrade components at version n-1 to version n.
+ * Each upgrade map must specify requireJsonAndXmlFromVersion, the first version
+ * for which upgraders must support both JSON and XML. This version remains fixed.
+ * Older projects may still be loaded from XML even after the switch to JSON.
+ * Upgrading functions from this version onward must be specified as {json: function,
+ * xml: function} or {workspace: function}.
+ *
  * Each entry maps to either:
- *   (1) an upgrading function,
+ *   (1) an upgrading function or an object containing upgrading functions,
  *   (2) an array of upgraders,
  *   (3) a special upgrading string.
  *
  * An upgrading function is a single-argument function that takes and returns a
  * blocks program representation, which is either:
- *   (1) a top-level XML DOM element ,or
- *   (2) a Blockly.Workspace object
+ *   (1) a top-level XML DOM element,
+ *   (2) a JSON object, or
+ *   (3) a Blockly.Workspace object
  * Modifications (by side effect) can be made to whichever of these representations is more convenient.
- * The utility functions Blockly.Versioning.ensureDom and Blockly.Versioning.ensureWorkspace
+ * The utility functions Blockly.Versioning.ensureDom, Blockly.Versioning.ensureJson and Blockly.Versioning.ensureWorkspace
  * can be used to ensure that the representation is of a certain type, converting it
  * if it is not of that type. The framework allows the representation to ping-pong
  * back and forth between these representation types, and guaranteees that the
@@ -1567,6 +1627,7 @@ Blockly.Versioning.AllUpgradeMaps =
 {
 
   "AccelerometerSensor": {
+    requireJsonAndXmlFromVersion: 7,
 
     // AI1: The AccelerometerSensor.MinimumInterval property was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -1588,6 +1649,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Accelerometer upgraders
 
   "ActivityStarter": {
+    requireJsonAndXmlFromVersion: 7,
 
     // AI1: The ActivityStarter.DataType, ActivityStarter.ResultType, and ActivityStarter.ResultUri
     // properties were added.
@@ -1621,12 +1683,14 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ActivityStarter upgraders
 
   "AnomalyDetection": {
+    requireJsonAndXmlFromVersion: 3,
     // AI2: The AnomalyDetection.DetectAnomaliesInChartData method was added.
     // No blocks need to be modified to upgrade to version 2.
     2: "noUpgrade"
   }, // End AnomalyDetection upgraders
 
   "Ball": {
+    requireJsonAndXmlFromVersion: 9,
 
     // AI1: The PointTowards method was added (for all sprites).
     // The Heading property was changed from int to double (for all srites).
@@ -1665,6 +1729,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ball upgraders
 
   "BarcodeScanner": {
+    requireJsonAndXmlFromVersion: 3,
 
     // AI1: No changes required
     // The UseExternalScanner property was added.
@@ -1673,6 +1738,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End BarcodeScanner upgraders
 
   "BluetoothClient": {
+    requireJsonAndXmlFromVersion: 9,
 
     // AI1: The BluetoothClient.Enabled property was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -1712,6 +1778,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End BluetoothClient upgraders
 
   "BluetoothServer": {
+    requireJsonAndXmlFromVersion: 6,
 
     // AI1: The BluetoothServer.Enabled property was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -1738,6 +1805,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End BluetoothServer upgraders
 
   "Button": {
+    requireJsonAndXmlFromVersion: 9,
 
     // A1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -1772,6 +1840,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End BarcodeScanner upgraders
 
   "Camcorder": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -1779,6 +1848,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Camcorder upgraders
 
   "Camera": {
+    requireJsonAndXmlFromVersion: 4,
 
     // AI2: The UseFront property was added.
     2: "noUpgrade",
@@ -1789,6 +1859,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Camera upgraders
 
   "Canvas": {
+    requireJsonAndXmlFromVersion: 16,
 
     // AI1: The LineWidth property was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -1872,6 +1943,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Canvas upgraders
 
   "Chart": {
+    requireJsonAndXmlFromVersion: 5,
     // AI2: The SetDomain and SetRange methods were added.
     2: "noUpgrade",
     // AI2: The ExtendDomainToInclude and ExtendRangeToInclude methods were added.
@@ -1882,11 +1954,13 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Chart upgraders
 
   "ChartData2D": {
+    requireJsonAndXmlFromVersion: 3,
     // - The property dataLabelColor and method setDataLabelColor were added.
     2: "noUpgrade"
   }, // End ChartData2D upgraders
 
   "ChatBot" : {
+    requireJsonAndXmlFromVersion: 7,
     //This is the initial version. Placeholder for future upgrades
     1: "noUpgrade",
 
@@ -1904,6 +1978,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ChatBot upgraders
 
   "CheckBox": {
+    requireJsonAndXmlFromVersion: 4,
 
     // AI2: The Value property was renamed to Checked.
     2: "noUpgrade",
@@ -1914,6 +1989,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End CheckBox upgraders
 
   "Clock": {
+    requireJsonAndXmlFromVersion: 5,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -1942,6 +2018,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Clock upgraders
 
   "CloudDB": {
+    requireJsonAndXmlFromVersion: 3,
 
     // This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -1951,6 +2028,7 @@ Blockly.Versioning.AllUpgradeMaps =
   },
 
   "ContactPicker": {
+    requireJsonAndXmlFromVersion: 8,
 
     // AI1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -1979,11 +2057,13 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ContactPicker upgraders
 
   "DataFile": {
+    requireJsonAndXmlFromVersion: 2
 
   }, // End DataFile upgraders
 
 
   "DatePicker": {
+    requireJsonAndXmlFromVersion: 6,
 
     // AI2: The datepicker dialog was updated to show the current date
     // instead of the last set date by default.
@@ -2005,6 +2085,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End DatePicker upgraders
 
   "EmailPicker": {
+    requireJsonAndXmlFromVersion: 9,
 
     // AI1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -2033,6 +2114,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End EmailPicker upgraders
 
   "FeatureCollection": {
+    requireJsonAndXmlFromVersion: 3,
 
     // AI2:
     // - The GeoJSONError event was renamed to LoadError
@@ -2048,6 +2130,7 @@ Blockly.Versioning.AllUpgradeMaps =
   },
 
   "File": {
+    requireJsonAndXmlFromVersion: 5,
 
     // AI2: The AfterFileSaved event was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -2066,6 +2149,7 @@ Blockly.Versioning.AllUpgradeMaps =
   // Form is renamed to Screen. See below.
 
   "FirebaseDB": {
+    requireJsonAndXmlFromVersion: 4,
 
     1: "noUpgrade",
     // AI2 Added AppendValue, RemoveFirst and FirstRemoved
@@ -2076,6 +2160,7 @@ Blockly.Versioning.AllUpgradeMaps =
   },
 
   "FusiontablesControl": {
+    requireJsonAndXmlFromVersion: 5,
 
     // AI1: No changes required
     // The ApiKey property and the SendQuery and ForgetLogin methods were added.
@@ -2093,6 +2178,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End FusiontablesControl upgraders
 
   "GameClient": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -2100,6 +2186,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End GameClient upgraders
 
   "GyroscopeSensor": {
+    requireJsonAndXmlFromVersion: 2,
 
     // This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -2107,6 +2194,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End GyroscopeSensor upgraders
 
   "HorizontalArrangement": {
+    requireJsonAndXmlFromVersion: 5,
 
     // AI1: The AlignHorizontal and AlignVertical properties were added.
     // No blocks need to be modified to upgrade to version 2.
@@ -2128,6 +2216,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End HorizontalArrangement upgraders
 
   "HorizontalScrollArrangement": {
+    requireJsonAndXmlFromVersion: 3,
 
     // This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2145,6 +2234,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End HorizontalScrollArrangement upgraders
 
   "Image": {
+    requireJsonAndXmlFromVersion: 9,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2176,6 +2266,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Image upgraders
 
   "ImageBot": {
+    requireJsonAndXmlFromVersion: 3,
     // This is the initial version. Placeholder for future upgrades
     1: "noUpgrade",
 
@@ -2184,6 +2275,7 @@ Blockly.Versioning.AllUpgradeMaps =
   },  // End ImageBot upgraders
 
   "ImagePicker": {
+    requireJsonAndXmlFromVersion: 7,
 
     // AI1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -2213,6 +2305,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ImagePicker upgraders
 
   "ImageSprite": {
+    requireJsonAndXmlFromVersion: 12,
 
     // AI1: The ImageSprite.Rotates property was added
     // No blocks need to be modified to upgrade to version 2.
@@ -2264,6 +2357,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ImageSprite upgraders
 
   "Label": {
+    requireJsonAndXmlFromVersion: 7,
 
     // AI1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -2290,6 +2384,7 @@ Blockly.Versioning.AllUpgradeMaps =
   // Special upgrading map for language version.
   // All dictionary keys except this one are component names.
   "Language": {
+    requireJsonAndXmlFromVersion: 44,
 
     // AI1: In BLOCKS_LANGUAGE_VERSION 2, we allow arguments of different procedures and events
     // to have the same names.
@@ -2470,11 +2565,15 @@ Blockly.Versioning.AllUpgradeMaps =
     41: Blockly.Versioning.renameOptionListKey('Shape', 'ButtonShape'),
 
     // AI2: Persist component method shapes in block mutations.
-    42: Blockly.Versioning.upgradeComponentMethods
+    42: Blockly.Versioning.upgradeComponentMethods,
+
+    // AI2: Migrate Blockly serialization from XML to JSON.
+    43: "noUpgrade"
   }, // End Language upgraders
 
 
   "ListPicker": {
+    requireJsonAndXmlFromVersion: 11,
 
     // AI1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -2512,6 +2611,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ListPicker upgraders
 
   "ListView": {
+    requireJsonAndXmlFromVersion: 13,
 
     // AI2: Added Elements property
     2: "noUpgrade",
@@ -2555,6 +2655,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ListView upgraders
 
   "LocationSensor": {
+    requireJsonAndXmlFromVersion: 6,
 
     // AI1: The TimeInterval and DistanceInterval properties were added.
     // No changes required.
@@ -2571,6 +2672,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End LocationSensor upgraders
 
   "Map": {
+    requireJsonAndXmlFromVersion: 9,
 
     // AI2:
     // - The Markers property was renamed to Features
@@ -2615,18 +2717,21 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Map upgraders
 
   "Circle": {
+    requireJsonAndXmlFromVersion: 3,
     // AI2:
     // - The FillOpacity and StrokeOpacity properties were added
     2: "noUpgrade"
   }, // End Circle upgraders
 
   "LineString": {
+    requireJsonAndXmlFromVersion: 3,
     // AI2:
     // - The StrokeOpacity property was added
     2: "noUpgrade"
   }, // End LineString upgraders
 
   "Marker": {
+    requireJsonAndXmlFromVersion: 5,
     // AI2:
     // - The ShowShadow property was removed
     2: "noUpgrade",
@@ -2648,18 +2753,21 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Marker upgraders
 
   "Polygon": {
+    requireJsonAndXmlFromVersion: 3,
     // AI2:
     // - The FillOpacity and StrokeOpacity properties were added
     2: "noUpgrade"
   }, // End Polygon upgraders
 
   "Rectangle": {
+    requireJsonAndXmlFromVersion: 3,
     // AI2:
     // - The FillOpacity and StrokeOpacity properties were added
     2: "noUpgrade"
   }, // End Rectangle upgraders
 
   "Navigation": {
+    requireJsonAndXmlFromVersion: 3,
     // This is an initial version. Placehoder for future upgrades.
     1: "noUpgrade",
 
@@ -2670,6 +2778,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Navigation upgraders.
 
   "NearField": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -2677,6 +2786,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NearField upgraders
 
   "Notifier": {
+    requireJsonAndXmlFromVersion: 8,
 
     // AI1:
     /* From BlockSaveFile.java:
@@ -2720,6 +2830,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Notifier upgraders
 
   "NxtColorSensor": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2730,6 +2841,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NxtColorSensor upgraders
 
   "NxtDirectCommands": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2774,6 +2886,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NxtDirectCommands upgraders
 
   "NxtDrive": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2785,6 +2898,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NxtDrive upgraders
 
   "NxtLightSensor": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2795,6 +2909,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NxtLightSensor upgraders
 
   "NxtSoundSensor": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2805,6 +2920,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NxtSoundSensor upgraders
 
   "NxtTouchSensor": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2815,6 +2931,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NxtTouchSensor upgraders
 
   "NxtUltrasonicSensor": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2825,6 +2942,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End NxtUltrasonicSensor upgraders
 
   "Ev3Motors": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2835,6 +2953,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3Motors upgraders
 
   "Ev3ColorSensor": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2856,6 +2975,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3ColorSensor upgraders
 
   "Ev3GyroSensor": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2875,6 +2995,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3GyroSensor upgraders
 
   "Ev3TouchSensor": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2885,6 +3006,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3TouchSensor upgraders
 
   "Ev3UltrasonicSensor": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2903,6 +3025,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3UltrasonicSensor upgraders
 
   "Ev3Sound": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -2910,6 +3033,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3Sound upgraders
 
   "Ev3UI": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -2917,6 +3041,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3UI upgraders
 
   "Ev3Commands": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -2924,6 +3049,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Ev3Commands upgraders
 
   "OrientationSensor": {
+    requireJsonAndXmlFromVersion: 3,
 
     // AI1: The Yaw property was renamed to Azimuth.
     // Blocks related to this component have now been upgraded to version 2.
@@ -2940,6 +3066,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End OrientationSensor upgraders
 
   "PasswordTextBox": {
+    requireJsonAndXmlFromVersion: 9,
 
     // AI1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -2972,6 +3099,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End PasswordTextBox upgraders
 
   "Pedometer": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -2986,6 +3114,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End PhoneCall upgraders
 
   "PhoneCall": {
+    requireJsonAndXmlFromVersion: 4,
 
     // AI2: - The PhoneCallStarted event was added.
     // - The PhoneCallEnded event was added.
@@ -2997,6 +3126,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End PhoneCall upgraders
 
   "PhoneNumberPicker": {
+    requireJsonAndXmlFromVersion: 5,
 
     // AI1: The Alignment property was renamed to TextAlignment.
     // Blocks related to this component have now been upgraded to version 2.
@@ -3015,6 +3145,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End PhoneNumberPicker upgraders
 
   "Player": {
+    requireJsonAndXmlFromVersion: 9,
 
     // AI1: The Player.PlayerError event was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -3055,6 +3186,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Player upgraders
 
   "ProximitySensor": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -3062,6 +3194,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End ProximitySensor upgraders
 
   "Regression": {
+    requireJsonAndXmlFromVersion: 3,
     2: [
       Blockly.Versioning.makeMethodUseHelper("Regression", "CalculateLineOfBestFitValue", 2,
         Blockly.Versioning.tryReplaceBlockWithHelper('LOBFValues'))
@@ -3070,6 +3203,7 @@ Blockly.Versioning.AllUpgradeMaps =
 
   // Screen is renamed from Form
   "Screen": {
+    requireJsonAndXmlFromVersion: 34,
 
     // AI1: The Screen.Scrollable property was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -3237,6 +3371,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Screen
 
   "Sharing": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3247,6 +3382,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Sharing upgraders
 
   "Slider": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3260,6 +3396,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Slider upgraders
 
   "Sound": {
+    requireJsonAndXmlFromVersion: 5,
 
     // AI1: The Sound.SoundError event was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -3282,6 +3419,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Sound upgraders
 
   "SoundRecorder": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3292,6 +3430,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End SoundRecorder upgraders
 
   "SpeechRecognizer": {
+    requireJsonAndXmlFromVersion: 5,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3308,6 +3447,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End SpeechRecognizer upgraders
 
   "Spinner": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3320,6 +3460,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Spinner upgraders
 
   "Spreadsheet": {
+    requireJsonAndXmlFromVersion: 5,
     2: [
       Blockly.Versioning.changeMethodName("Spreadsheet", "ReadCol", "ReadColumn"),
       Blockly.Versioning.changeMethodName("Spreadsheet", "WriteCol", "WriteColumn"),
@@ -3341,6 +3482,7 @@ Blockly.Versioning.AllUpgradeMaps =
   },
 
   "Switch": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3351,6 +3493,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Switch upgraders
 
   "TableArrangement": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3361,6 +3504,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End TableArrangementupgraders
 
   "TextBox": {
+    requireJsonAndXmlFromVersion: 16,
 
     // AI1: The TextBox.NumbersOnly property was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -3407,6 +3551,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End TextBox upgraders
 
   "Texting": {
+    requireJsonAndXmlFromVersion: 6,
 
     // AI1: No changes required
     // The GoogleVoiceEnabled property was added.
@@ -3428,6 +3573,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Texting
 
   "TextToSpeech": {
+    requireJsonAndXmlFromVersion: 7,
 
     // AI2:  added speech pitch and rate
     2: "noUpgrade",
@@ -3450,6 +3596,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End TextToSpeech upgraders
 
   "TimePicker": {
+    requireJsonAndXmlFromVersion: 6,
 
     // AI2: After feedback from the forum, the timepicker dialog was updated
     // to show the current time instead of the last set time by default.
@@ -3471,6 +3618,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End TimePicker upgraders
 
   "TinyDB": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3484,6 +3632,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End TinyDB upgraders
 
   "TinyWebDB": {
+    requireJsonAndXmlFromVersion: 3,
 
     // AI1: Look for TinyWebDB-ShowAlert method blocks for this component.
     /* From BlockSaveFile.java:
@@ -3502,6 +3651,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End TinyWebDB upgraders
 
   "Twitter": {
+    requireJsonAndXmlFromVersion: 5,
 
     // AI1: Change IsLoggedIn handlers to IsAuthorized. They are close enough
     // that this will probably work for most apps
@@ -3542,6 +3692,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Twitter upgraders
 
   "VerticalArrangement": {
+    requireJsonAndXmlFromVersion: 5,
 
     // AI1: The AlignHorizontal and AlignVertical properties were added. No blocks need to be modified
     // to upgrade to version 2.
@@ -3562,6 +3713,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End VerticalArrangement upgraders
 
   "VerticalScrollArrangement": {
+    requireJsonAndXmlFromVersion: 3,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3578,6 +3730,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End VerticalScrollArrangement upgraders
 
   "VideoPlayer": {
+    requireJsonAndXmlFromVersion: 9,
 
     // AI1: The VideoPlayer.VideoPlayerError event was added.
     // No blocks need to be modified to upgrade to version 2.
@@ -3613,6 +3766,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End VideoPlayer upgraders
 
   "Voting": {
+    requireJsonAndXmlFromVersion: 2,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
@@ -3620,6 +3774,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Voting upgraders
 
   "Web": {
+    requireJsonAndXmlFromVersion: 10,
 
     // AI1: The RequestHeaders and AllowCookies properties were added.
     // The BuildPostData and ClearCookies methods were added.
@@ -3669,6 +3824,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End Web upgraders
 
   "WebViewer": {
+    requireJsonAndXmlFromVersion: 12,
 
     // AI1: The CanGoForward and CanGoBack methods were added
     // nothing needs to be changed to upgrade to version 2
@@ -3705,6 +3861,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End WebViewer upgraders
 
   "YandexTranslate": {
+    requireJsonAndXmlFromVersion: 4,
 
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade",
@@ -3721,6 +3878,7 @@ Blockly.Versioning.AllUpgradeMaps =
   }, // End YandexTranslate upgraders
 
   "Translator": {
+    requireJsonAndXmlFromVersion: 2,
     //This is initial version. Placeholder for future upgrades
     1: "noUpgrade"
   }, // End Translate upgraders
