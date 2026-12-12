@@ -790,10 +790,6 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Title of the About Companion dialog")
   String aboutCompanionDialogTitle();
 
-  @DefaultMessage("Companion Version {0}")
-  @Description("Prefix appearing before the companion version number")
-  String companionVersion(String version);
-
   @DefaultMessage("Companion Version: {0} or {1}")
   @Description("Displays the supported Companion versions including the u variant")
   String companionVersions(String version, String altVersion);

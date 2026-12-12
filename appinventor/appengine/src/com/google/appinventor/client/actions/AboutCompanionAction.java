@@ -1,6 +1,6 @@
 // -*- mode: java; c-basic-offset: 2; -*-
 // Copyright 2009-2011 Google, All Rights reserved
-// Copyright 2011-2026 MIT, All Rights reserved
+// Copyright 2011-2024 MIT, All rights reserved
 // Released under the Apache License, Version 2.0
 // http://www.apache.org/licenses/LICENSE-2.0
 
@@ -34,8 +34,7 @@ public class AboutCompanionAction implements Command {
   private static final String APP_STORE_BADGE_URL =
       "https://appinventor.mit.edu/images/download_on_the_app_store.svg";
   private static final String GOOGLE_PLAY_URL =
-      "https://play.google.com/store/apps/details?id=edu.mit.appinventor.aicompanion3"
-          + "&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1";
+      "https://play.google.com/store/apps/details?id=edu.mit.appinventor.aicompanion3";
   private static final String GOOGLE_PLAY_BADGE_URL =
       "https://appinventor.mit.edu/images/en_badge_web_generic.png";
   private static final String SIDELOAD_GUIDE_URL =
