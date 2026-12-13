@@ -64,8 +64,10 @@ public final class YailNumberToString {
         return "+infinity";
       }
     }
-    // We will print integer values without a decimal point.
-    if (number == Math.rint(number)) {
+    // We will print integer values without a decimal point when they fit in a long.
+    // Note that (double) Long.MAX_VALUE rounds up to 2^63 (0x1.0p63), so the upper bound
+    // must be strict (<) to avoid saturating to Long.MAX_VALUE.
+    if (number == Math.rint(number) && number >= Long.MIN_VALUE && number < 0x1.0p63) {
       return String.valueOf((long) number);
     } else {
       double mag = Math.abs(number);
