@@ -120,10 +120,6 @@ function importProject(droppedItem) {
 }
 
 function uploadExtension(droppedItem) {
-  if (!top.HTML5DragDrop_isProjectEditorOpen()) {
-    top.HTML5DragDrop_reportError(1);
-    return;
-  }
   function doUploadExtension(blob) {
     var projectId = top.HTML5DragDrop_getOpenProjectId();
     var xhr = new XMLHttpRequest();
@@ -145,10 +141,6 @@ function uploadExtension(droppedItem) {
 }
 
 function uploadAsset(droppedItem) {
-  if (!top.HTML5DragDrop_isProjectEditorOpen()) {
-    top.HTML5DragDrop_reportError(1);
-    return;
-  }
   var projectId = top.HTML5DragDrop_getOpenProjectId();
   function doUploadAsset(blob) {
     var xhr = new XMLHttpRequest();
@@ -194,15 +186,20 @@ function uploadKeystore(droppedItem) {
 }
 
 function isProject(item) {
-  return item.name.endsWith('.aia');
+  return item.name.toLowerCase().endsWith('.aia');
 }
 
 function isExtension(item) {
-  return item.name.endsWith('.aix');
+  return item.name.toLowerCase().endsWith('.aix');
 }
 
 function isKeystore(item) {
-  return item.name.endsWith('android.keystore');
+  return item.name.toLowerCase().endsWith('android.keystore');
+}
+
+function isAndroidPackage(item) {
+  var name = item.name.toLowerCase();
+  return name.endsWith('.apk') || name.endsWith('.aab');
 }
 
 function checkValidDrag(e) {
@@ -225,21 +222,36 @@ function doUploadKeystore(item) {
   };
 }
 
-function checkValidDrop(e) {
+function checkValidDrop(e, droppedOnPalette) {
   e.preventDefault();
   function process(item) {
-    if (isProject(item)) {
-      importProject(item);
-    } else if (isKeystore(item)) {
-      top.HTML5DragDrop_confirmOverwriteKey(doUploadKeystore(item));
-    } else if (isExtension(item) && top.HTML5DragDrop_isProjectEditorOpen()) {
-      uploadExtension(item);
-    } else if (item.name.endsWith('.apk') || item.name.endsWith('.aab')) {
+    var isEditingProject = top.HTML5DragDrop_isProjectEditorOpen();
+    if (isAndroidPackage(item)) {
       top.HTML5DragDrop_reportError(2);
-    } else if (top.HTML5DragDrop_isProjectEditorOpen()) {
-      uploadAsset(item);
+      return;
+    }
+
+    if (isEditingProject) {
+      if (isProject(item) || isKeystore(item)) {
+        top.HTML5DragDrop_reportError(3);
+        return;
+      }
+
+      if (droppedOnPalette) {
+        if (isExtension(item)) uploadExtension(item);
+        else top.HTML5DragDrop_reportError(5);
+      } else {
+        if (isExtension(item)) top.HTML5DragDrop_reportError(4);
+        else uploadAsset(item);
+      }
     } else {
-      top.HTML5DragDrop_reportError(1);
+      if (isProject(item)) {
+        importProject(item);
+      } else if (isKeystore(item)) {
+        top.HTML5DragDrop_confirmOverwriteKey(doUploadKeystore(item));
+      } else {
+        top.HTML5DragDrop_reportError(1);
+      }
     }
   }
   if (e.dataTransfer.types.indexOf('Files') >= 0) {
@@ -371,13 +383,16 @@ function onDrop(e) {
 
       // noinspection UnnecessaryReturnStatementJS
       return;
-    } else if (!top.HTML5DragDrop_shouldShowDropTarget(e.target)) {
+    }
+    var dropTarget = top.HTML5DragDrop_shouldShowDropTarget(e.target);
+    if (!dropTarget) {
       // Don't let drop occur if there isn't a valid receive beneath
 
       // noinspection UnnecessaryReturnStatementJS
       return;
     } else if (!targetIsBlocksEditor(e.target) && !targetIsGwtDialogBox(e)) {  // blocks editor handles its own drop
-      checkValidDrop(e);
+      var droppedOnPalette = top.HTML5DragDrop_isPaletteDropTarget(dropTarget);
+      checkValidDrop(e, droppedOnPalette);
     }
   } finally {
     dropdiv.remove();
