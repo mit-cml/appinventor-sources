@@ -66,7 +66,8 @@ goog.provide('AI.Blockly.ExportBlocksImage');
     return css;
   }
 
-  out$.svgAsDataUri = function(el, optmetrics, options, cb) {
+  out$.svgAsDataUri = function(
+      el, rendererClass, themeClass, optmetrics, options, cb) {
     options = options || {};
     options.scale = options.scale || 1;
     var xmlns = "http://www.w3.org/2000/xmlns/";
@@ -118,7 +119,7 @@ goog.provide('AI.Blockly.ExportBlocksImage');
     clone.setAttribute("width", width);
     clone.setAttribute("height", height);
     clone.setAttribute("style", 'background-color: rgba(255, 255, 255, 0);');
-    clone.setAttribute("class", "geras2_renderer-renderer classic-theme");
+    clone.classList.add(rendererClass, themeClass);
     outer.appendChild(clone);
 
     var css = styles(el, options.selectorRemap);
@@ -172,9 +173,11 @@ goog.provide('AI.Blockly.ExportBlocksImage');
 
   }
 
-  out$.saveSvgAsPng = function(el, name, optmetrics, options) {
+  out$.saveSvgAsPng = function(
+      el, rendererClass, themeClass, name, optmetrics, options) {
     options = options || {};
-    out$.svgAsDataUri(el, optmetrics, options, function(uri) {
+    out$.svgAsDataUri(
+        el, rendererClass, themeClass, optmetrics, options, function(uri) {
         var image = new Image();
         image.src = uri;
         image.onload = function() {
@@ -218,7 +221,11 @@ goog.provide('AI.Blockly.ExportBlocksImage');
  *
  */
 AI.Blockly.ExportBlocksImage.onclickExportBlocks = function(metrics, opt_workspace) {
-  saveSvgAsPng((opt_workspace || Blockly.common.getMainWorkspace()).svgBlockCanvas_, "blocks.png", metrics);
+  var workspace = opt_workspace || Blockly.common.getMainWorkspace();
+  saveSvgAsPng(
+      workspace.svgBlockCanvas_,
+      workspace.getRenderer().getClassName(),
+      workspace.getTheme().getClassName(), "blocks.png", metrics);
 }
 
 
@@ -233,7 +240,10 @@ AI.Blockly.ExportBlocksImage.getUri = function(callback, opt_workspace) {
   if (metrics == null || metrics.viewHeight == 0) {
     return null;
   }
-  svgAsDataUri(workspace.svgBlockCanvas_, metrics, {},
+  svgAsDataUri(
+      workspace.svgBlockCanvas_,
+      workspace.getRenderer().getClassName(),
+      workspace.getTheme().getClassName(), metrics, {},
     function(uri) {
       var image = new Image();
       image.onload = function() {
@@ -462,7 +472,11 @@ Blockly.exportBlockAsPng = function(block) {
   var xml = document.createElement('xml');
   xml.appendChild(Blockly.Xml.blockToDom(block, true));
   var code = Blockly.Xml.domToText(xml);
-  svgAsDataUri(block.getSvgRoot(), block.workspace.getMetrics(), null, function(uri) {
+  svgAsDataUri(
+      block.getSvgRoot(),
+      block.workspace.getRenderer().getClassName(),
+      block.workspace.getTheme().getClassName(),
+      block.workspace.getMetrics(), null, function(uri) {
     var img = new Image();
     img.src = uri;
     img.onload = function() {
