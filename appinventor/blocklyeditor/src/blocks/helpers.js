@@ -309,6 +309,7 @@ Blockly.Blocks['helpers_assets'] = {
         return elem !== undefined;
       })
       if (values.length) {
+        values.unshift([Blockly.Msg.LANG_ASSET_NONE, '']); // Empty value clears the asset.
         return values;
       }
     }
