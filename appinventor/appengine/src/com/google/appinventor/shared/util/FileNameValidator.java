@@ -4,7 +4,7 @@ public final class FileNameValidator {
   private static final int MAX_BYTES = 255;
   private static final int MAX_FILENAME_SIZE = 100;
 
-  private static final String BLOCKED_CHARS = "/\\\\:'"
+  private static final String BLOCKED_CHARS = "/\\\\:'\"*?<>|"
       + "\\u0000-\\u001F\\u007F-\\u00A0\\u00AD\\u1680"
       + "\\u2000-\\u200F\\u2028-\\u202E"
       + "\\u205F-\\u2064\\u2066-\\u206F"

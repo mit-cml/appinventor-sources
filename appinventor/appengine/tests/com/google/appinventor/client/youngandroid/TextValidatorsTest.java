@@ -29,12 +29,13 @@ public class TextValidatorsTest extends TestCase {
 		  "123按_钮", "1按2钮 ", "1botón", "!botón2", "Clock`");
 
   private final List<String> legalFileNames = Arrays.asList("photo.jpg", "my photo.jpg",
-      "a+b.jpg", "song#1.mp3", "what?.png", "100%.jpg", "a%20b.jpg", "a&b=c.png",
+      "a+b.jpg", "song#1.mp3", "100%.jpg", "a%20b.jpg", "a&b=c.png",
       "img (1)[2].png", "my_file-v2.final.png", "café.jpg", "फोटो.jpg", "写真.png",
       "صورة.png", "😀.png");
   
   private final List<String> illegalFileNames = Arrays.asList("a/b.jpg", "../photo.jpg",
-      "a\\b.jpg", "a:b.jpg", "it's.jpg");
+      "a\\b.jpg", "a:b.jpg", "it's.jpg", "a\"b.jpg", "a*b.png", "what?.png",
+      "a<b.png", "a>b.png", "a|b.png");
 
 	private final List<String> invisibleCharacterNames = Arrays.asList("Label\u00091",   // tab
       "Label\u007F1",   // DEL
