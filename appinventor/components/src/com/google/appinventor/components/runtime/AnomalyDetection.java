@@ -143,7 +143,18 @@ public final class AnomalyDetection extends DataCollection<ComponentContainer, D
     if (xData.size() == 0 || yData.size() == 0) {
       throw new IllegalStateException("List must have at least one element");
     }
-    int index = (int) getAnomalyIndex(anomaly);
+
+    double anomalyIndex = getAnomalyIndex(anomaly);
+
+    if (!Double.isFinite(anomalyIndex)
+        || anomalyIndex != Math.floor(anomalyIndex)
+        || anomalyIndex < 1
+        || anomalyIndex > xData.size()) {
+      throw new IllegalArgumentException(
+          "Anomaly index must be a valid integer within the data range");
+    }
+
+    int index = (int) anomalyIndex;
 
     xData.remove(index - 1);
     yData.remove(index - 1);
@@ -152,7 +163,7 @@ public final class AnomalyDetection extends DataCollection<ComponentContainer, D
 
     if (xData.size() == yData.size()) {
       for (int i = 0; i < xData.size(); i++) {
-        cleanData.add(YailList.makeList(Arrays.asList(xData.get(i),yData.get(i))));
+        cleanData.add(YailList.makeList(Arrays.asList(xData.get(i), yData.get(i))));
       }
     }
     return cleanData;
@@ -161,17 +172,16 @@ public final class AnomalyDetection extends DataCollection<ComponentContainer, D
   /**
    * Given a single anomaly: [(anomaly index, anomaly value)] return the anomaly index.
    *
-   *
    * @param anomaly - a single YailList tuple of anomaly index and value
    * @return double anomaly index
    */
   public static double getAnomalyIndex(YailList anomaly) {
-    if (!anomaly.isEmpty()) {
+    if (anomaly.size() > 0) {
       LList anomalyValue = (LList) anomaly.getCdr();
       List<Double> anomalyNr = castToDouble(anomalyValue);
       return anomalyNr.get(0);
     } else {
-      throw new IllegalStateException("Must have equal X and Y data points");
+      throw new IllegalArgumentException("Anomaly must not be empty");
     }
   }
 

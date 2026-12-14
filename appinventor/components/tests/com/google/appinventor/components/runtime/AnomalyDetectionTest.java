@@ -67,4 +67,33 @@ public class AnomalyDetectionTest extends RobolectricTestBase {
     assertEquals(expectedList.size(), cleanData.size());
     assertEquals(expectedList, cleanData);
   }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void testCleanDataRejectsZeroIndex() {
+    anomalyDetection.CleanData(
+        YailList.makeList(Arrays.asList(0, 88.0)), xList, yList);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void testCleanDataRejectsNegativeIndex() {
+    anomalyDetection.CleanData(
+        YailList.makeList(Arrays.asList(-1, 88.0)), xList, yList);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void testCleanDataRejectsOutOfRangeIndex() {
+    anomalyDetection.CleanData(
+        YailList.makeList(Arrays.asList(7, 88.0)), xList, yList);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void testCleanDataRejectsFractionalIndex() {
+    anomalyDetection.CleanData(
+        YailList.makeList(Arrays.asList(2.7, 88.0)), xList, yList);
+  }
+
+  @Test(expected = IllegalArgumentException.class)
+  public void testGetAnomalyIndexRejectsEmptyList() {
+    AnomalyDetection.getAnomalyIndex(YailList.makeList(new ArrayList<>()));
+  }
 }
