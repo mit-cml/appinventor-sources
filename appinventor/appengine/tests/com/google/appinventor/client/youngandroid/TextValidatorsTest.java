@@ -28,6 +28,14 @@ public class TextValidatorsTest extends TestCase {
   private final List<String> illegalComponentIdentifierNames = Arrays.asList("", "!你好吗", "2你好吗",
 		  "123按_钮", "1按2钮 ", "1botón", "!botón2", "Clock`");
 
+  private final List<String> legalFileNames = Arrays.asList("photo.jpg", "my photo.jpg",
+      "a+b.jpg", "song#1.mp3", "what?.png", "100%.jpg", "a%20b.jpg", "a&b=c.png",
+      "img (1)[2].png", "my_file-v2.final.png", "café.jpg", "फोटो.jpg", "写真.png",
+      "صورة.png", "😀.png");
+  
+  private final List<String> illegalFileNames = Arrays.asList("a/b.jpg", "../photo.jpg",
+      "a\\b.jpg", "a:b.jpg", "it's.jpg");
+
 	private final List<String> invisibleCharacterNames = Arrays.asList("Label\u00091",   // tab
       "Label\u007F1",   // DEL
       "Label\u00A01",   // no-break space
@@ -70,6 +78,26 @@ public class TextValidatorsTest extends TestCase {
     for (String invisibleCharacter : invisibleCharacterNames) {
       assertFalse(TextValidators.isValidComponentIdentifier(invisibleCharacter));
     }
+  }
+
+  public void testFileNameFilter() {
+    for (String legalFileName : legalFileNames) {
+      assertTrue(TextValidators.isValidCharFilename(legalFileName));
+    }
+    for (String illegalFileName : illegalFileNames) {
+      assertFalse(TextValidators.isValidCharFilename(illegalFileName));
+    }
+    for (String invisibleCharacterName : invisibleCharacterNames) {
+      assertFalse(TextValidators.isValidCharFilename(invisibleCharacterName));
+    }
+  }
+
+  public void testFileNameLengthFilter() {
+    assertTrue(TextValidators.isValidLengthFilename("a".repeat(100)));
+    assertTrue(TextValidators.isValidLengthFilename("क".repeat(85)));
+    assertFalse(TextValidators.isValidLengthFilename("a".repeat(101)));
+    assertFalse(TextValidators.isValidLengthFilename("क".repeat(86)));
+    assertFalse(TextValidators.isValidLengthFilename(""));
   }
 
   public void testReservedNameFilter() {

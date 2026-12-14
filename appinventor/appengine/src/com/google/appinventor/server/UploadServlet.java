@@ -13,6 +13,7 @@ import com.google.appinventor.shared.rpc.ServerLayout;
 import com.google.appinventor.shared.rpc.UploadResponse;
 import com.google.appinventor.shared.rpc.component.Component;
 import com.google.appinventor.shared.rpc.project.UserProject;
+import com.google.appinventor.shared.util.FileNameValidator;
 
 import org.apache.commons.fileupload.FileItemStream;
 import org.apache.commons.fileupload.FileItemIterator;
@@ -139,12 +140,19 @@ public class UploadServlet extends OdeServlet {
           throw CrashReport.createAndLogError(LOG, req, null, e);
         }
 
-        try {
-          long modificationDate = fileImporter.importFile(userInfoProvider.getUserId(),
-              projectId, fileName, uploadedStream);
-          uploadResponse = new UploadResponse(UploadResponse.Status.SUCCESS, modificationDate);
-        } catch (FileImporterException e) {
-          uploadResponse = e.uploadResponse;
+        String name = fileName.substring(fileName.indexOf('/') + 1);
+        if (!FileNameValidator.isValidLengthFilename(name)) {
+          uploadResponse = new UploadResponse(UploadResponse.Status.FILENAME_BAD_SIZE);
+        } else if (!FileNameValidator.isValidCharFilename(name)) {
+          uploadResponse = new UploadResponse(UploadResponse.Status.MALFORMED_FILENAME);
+        } else {
+          try {
+            long modificationDate = fileImporter.importFile(userInfoProvider.getUserId(),
+                projectId, fileName, uploadedStream);
+            uploadResponse = new UploadResponse(UploadResponse.Status.SUCCESS, modificationDate);
+          } catch (FileImporterException e) {
+            uploadResponse = e.uploadResponse;
+          }
         }
       } else if (uploadKind.equals(ServerLayout.UPLOAD_USERFILE)) {
         uriComponents = uri.split("/", SPLIT_LIMIT_USERFILE);

@@ -24,6 +24,7 @@ import com.google.appinventor.shared.rpc.project.youngandroid.YoungAndroidAssets
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.FocusEvent;
+import com.google.gwt.http.client.URL;
 import com.google.gwt.uibinder.client.UiBinder;
 import com.google.gwt.uibinder.client.UiField;
 import com.google.gwt.uibinder.client.UiHandler;
@@ -135,7 +136,11 @@ public class FileUploadWizard {
     uploadDialog.hide();
     if (!uploadFilename.isEmpty()) {
       final String filename = makeValidFilename(uploadFilename);
-      if (!TextValidators.isValidLengthFilename(filename)) {
+      if (!TextValidators.isValidCharFilename(filename)) {
+        new FileUploadErrorDialog(MESSAGES.malformedFilenameTitle(), MESSAGES.malformedFilename(),
+            FileUploadErrorCode.MALFORMED_FILENAME, folderNode, acceptableTypes, fileUploadedCallback);
+        return;
+      } else if (!TextValidators.isValidLengthFilename(filename)) {
         new FileUploadErrorDialog(MESSAGES.filenameBadSizeTitle(), MESSAGES.filenameBadSize(),
             FileUploadErrorCode.FILENAME_BAD_SIZE, folderNode, acceptableTypes, fileUploadedCallback);
         return;
@@ -181,7 +186,7 @@ public class FileUploadWizard {
       // uploaded into that project and that folder in our back-end storage.
       String uploadUrl = ServerLayout.getModuleBaseURL() + ServerLayout.UPLOAD_SERVLET + "/" +
         ServerLayout.UPLOAD_FILE + "/" + folderNode.getProjectId() + "/" +
-        folderNode.getFileId() + "/" + filename;
+        folderNode.getFileId() + "/" + URL.encodePathSegment(filename);
       Uploader.getInstance().upload(upload, uploadUrl,
           new OdeAsyncCallback<UploadResponse>(MESSAGES.fileUploadError()) {
             @Override
