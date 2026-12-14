@@ -1,0 +1,80 @@
+/* -*- mode: java; c-basic-offset: 2; -
+* Copyright 2023-2026 MIT, All rights reserved
+* Released under the Apache License, Version 2.0
+* http://www.apache.org/licenses/LICENSE-2.0
+*/
+
+@def logo-image                         url('static/images/codi-logo.svg');
+@def background-image                   url('static/images/squairy_light.png');
+@def closed-backpack                    url('../blocklyeditor/media/backpack-closed-copy.png');
+/* Greens */
+@def selected-color                     #5b5bd6;
+@def bar-color                          #e9e9fd;
+@def tab-bar-background-color           #f4f5fa;
+
+/* Greys */
+@def v-white #ffffff;
+@def v-black #000000;
+@def v-black-shadow                     rgba(17, 20, 38, 0.04);
+@def container-shadow                   rgba(17, 20, 38, 0.12);
+@def button-shadow-color                rgba(17, 20, 38, 0.10);
+@def gray-200 #f1f2f7;
+@def gray-300 #e3e5ee;
+@def gray-400 #d2d5e1;
+@def gray-450 #b8bccb;
+@def gray-500 #9298ab;
+@def gray-550 #7b8196;
+@def gray-700 #4a5064;
+@def gray-800 #2c3142;
+@def gray-900 #1d2130;
+
+@def  blockly-indicator #5b5bd6;
+
+/* Colors */
+/* blue */
+@def explorer-border                    #eef0fb;
+@def simple-panel-border                #67A7E3;
+@def simple-panel-shadow                rgba(82, 168, 236, 0.8);
+@def project-color                      #112abb;
+
+@def phoneLandscape                      url('static/images/phoneLandscapeModern.png');
+@def phonePortrait                       url('static/images/phonePortraitModern.png');
+@def phoneLandscapeTablet                url('static/images/phoneLandscapeTablet.png');
+@def phonePortraitTablet                 url('static/images/phonePortraitTablet.png');
+@def phoneLandscapeMonitor               url('static/images/phoneLandscapeMonitor.png');
+@def phonePortraitMonitor                url('static/images/phonePortraitMonitor.png');
+
+@def navigationbarPortrait               url('static/images/navigationbarPortrait.png');
+@def navigationbarLandscape              url('static/images/navigationbarLandscape.png');
+
+
+@def clr-primary-75 #f5f5ff;
+@def clr-primary #5b5bd6;
+
+@def error   #ff6666;
+@def v-red   #ff0000;
+
+@def row-highlight  #ececfe;
+@def text-highlight #4b48c9;
+
+
+
+
+
+/* Modern ("Nova") theme tokens */
+@def nova-bg                    #eef0f6;
+@def nova-surface               #ffffff;
+@def nova-surface-2             #f6f7fb;
+@def nova-line                  #e3e5ee;
+@def nova-text                  #1b1f2b;
+@def nova-muted                 #6b7285;
+@def nova-accent                #5b5bd6;
+@def nova-accent-hover          #4b48c9;
+@def nova-accent-soft           #ececfe;
+@def nova-accent-text           #4038b8;
+@def nova-on-accent             #ffffff;
+@def nova-shadow                0 1px 3px rgba(17, 20, 38, 0.08);
+@def nova-shadow-lg             0 16px 40px rgba(17, 20, 38, 0.18);
+@def nova-focus                 rgba(91, 91, 214, 0.28);
+@def nova-danger                #e5484d;
+@def nova-topbar                rgba(255, 255, 255, 0.86);

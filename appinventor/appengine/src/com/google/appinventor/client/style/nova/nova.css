@@ -1,0 +1,536 @@
+/* -*- mode: css; css-indent-offset: 2; -*- */
+/*
+ * Copyright 2026 MIT, All rights reserved
+ * Released under the Apache License, Version 2.0
+ * http://www.apache.org/licenses/LICENSE-2.0
+ */
+
+/*
+ * "Modern" theme (internal name: nova).
+ *
+ * This file is loaded after neo.css and only overrides how things look.
+ * The page structure is the Neo layout, so every panel, menu and button
+ * stays where it is. Colors come from lightNova.css / darkNova.css.
+ */
+
+@external .*;
+
+/* ---------- Base ---------- */
+
+body {
+  background: nova-bg;
+  color: nova-text;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dyslexic * {
+  font-family: OpenDyslexic, system-ui, sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: gray-400 transparent;
+}
+
+.material-icons {
+  font-family: 'Material Symbols Rounded';
+}
+
+.dyslexic .material-icons {
+  font-family: 'Material Symbols Rounded';
+}
+
+/* ---------- Top bar ---------- */
+
+.ode-TopPanel {
+  min-height: 56px;
+  margin-bottom: 0;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1px solid nova-line;
+  border-radius: 0;
+  background-color: nova-topbar;
+  backdrop-filter: blur(12px);
+  box-shadow: nova-shadow;
+}
+
+.ode-TopToolbar {
+  padding-top: 0;
+}
+
+.ode-TopPanelButton,
+.ActionDropDown-Default,
+.ActionDropDown-Options {
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: transparent;
+  color: nova-text;
+  font-family: inherit;
+  font-weight: 500;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.ode-TopPanelButton:hover,
+.ActionDropDown-Default:hover,
+.ActionDropDown-Options:hover {
+  background-color: nova-accent-soft;
+  color: nova-accent-text;
+}
+
+.ode-TopPanelIconButton:hover,
+.ode-TopPanelIconButton:active {
+  filter: none;
+}
+
+.ode-TopPanelLinks .gwt-TitleLabel {
+  color: nova-muted;
+}
+
+.ode-TopPanelLinks .gwt-TitleLabel:hover {
+  color: nova-accent-text;
+  text-shadow: none;
+}
+
+.ode-TopPanelAccount a {
+  color: nova-accent-text;
+}
+
+/* ---------- Buttons ---------- */
+
+.gwt-Button,
+.ode-TextButton,
+.ode-ProjectListButton {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background-color: nova-accent;
+  background-image: none;
+  color: nova-on-accent;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.95em;
+  text-shadow: none;
+  box-shadow: nova-shadow;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.gwt-Button:hover,
+.ode-TextButton:hover,
+.ode-ProjectListButton:hover,
+.ode-DialogBox .gwt-Button:hover {
+  background-color: nova-accent-hover;
+  color: nova-on-accent;
+}
+
+.gwt-Button:focus,
+.ode-ProjectListButton:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px nova-focus;
+}
+
+.gwt-Button[disabled],
+.gwt-Button-up-disabled,
+.gwt-Button-down-disabled,
+.ode-TextButton-up-disabled,
+.ode-TextButton-down-disabled,
+.ode-ProjectListButton-up-disabled,
+.ode-ProjectListButton-down-disabled,
+.ode-ProjectListButton[disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.inline,
+.action {
+  background-color: nova-surface;
+  border-color: nova-line;
+  color: nova-text;
+  box-shadow: none;
+}
+
+.inline:hover,
+.action:hover {
+  background-color: nova-accent-soft;
+  border-color: transparent;
+  color: nova-accent-text;
+}
+
+.danger,
+.destructive-action {
+  background-color: nova-danger;
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.danger:hover,
+.destructive-action:hover {
+  background-color: nova-danger;
+  color: #ffffff;
+  opacity: 0.88;
+}
+
+.raised:after,
+.raised:disabled:after,
+.danger.raised:after {
+  display: none;
+}
+
+/* Segmented groups, such as Designer / Blocks */
+.bleft {
+  border-radius: 999px 0 0 999px;
+}
+
+.bright {
+  border-radius: 0 999px 999px 0;
+}
+
+.bcenter {
+  border-radius: 0;
+}
+
+/* In the project toolbar, the view that is open (Designer or Blocks) is the
+   disabled button of its group. Show it as the selected one. */
+.ya-Toolbar .primary {
+  background-color: nova-accent-soft;
+  color: nova-accent-text;
+  box-shadow: none;
+}
+
+.ya-Toolbar .primary:hover {
+  background-color: nova-accent-soft;
+  color: nova-accent-hover;
+}
+
+.ya-Toolbar .primary.ode-ProjectListButton-up-disabled {
+  background-color: nova-accent;
+  color: nova-on-accent;
+  opacity: 1;
+}
+
+.ya-Toolbar .inline.primary {
+  background-color: nova-surface;
+  color: nova-text;
+}
+
+.ya-Toolbar .inline.primary.ode-ProjectListButton-up-disabled {
+  background-color: nova-surface;
+  color: nova-text;
+  opacity: 0.45;
+}
+
+.ode-BlocksDesignerButton {
+  background-image: none;
+  background-color: nova-accent;
+  text-shadow: none;
+}
+
+/* ---------- Project toolbar and project list ---------- */
+
+.ya-Toolbar {
+  padding: 10px 18px;
+  background-color: nova-surface;
+  border-bottom: 1px solid nova-line;
+}
+
+.ya-Toolbar .ya-ProjectName {
+  color: nova-text;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 1.3em;
+  letter-spacing: -0.01em;
+}
+
+.ode-ProjectHeaderRow {
+  height: 42px;
+  border: 0;
+  border-bottom: 1px solid nova-line;
+  border-radius: 0;
+  background: transparent;
+  color: nova-muted;
+  font-weight: 600;
+  font-size: 0.82em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ode-ProjectRowUnHighlighted {
+  height: 40px;
+  border-radius: 10px;
+  background: transparent;
+  transition: background-color 0.12s;
+}
+
+.ode-ProjectRowUnHighlighted:hover {
+  background-color: nova-surface-2;
+}
+
+.ode-ProjectRowHighlighted,
+.ode-ComponentRowHighlighted {
+  border-radius: 10px;
+  background-color: nova-accent-soft !important;
+}
+
+.ode-ProjectNameLabel {
+  color: nova-text;
+  font-weight: 500;
+}
+
+.ode-ProjectListDate,
+.ode-ProjectFieldLabel {
+  color: nova-muted;
+}
+
+/* ---------- Work area: palette, viewer, components, properties ---------- */
+
+.ode-WorkColumns {
+  gap: 12px;
+  padding: 12px;
+  border-top: 0;
+  background-color: nova-bg;
+}
+
+.ode-WorkColumns > * {
+  border: 1px solid nova-line;
+  border-radius: 16px;
+  background-color: nova-surface;
+  box-shadow: nova-shadow;
+}
+
+.gwt-StackPanel .gwt-StackPanelItem {
+  padding: 11px 14px;
+  border-bottom: 1px solid nova-line;
+  background: transparent;
+  color: nova-muted;
+  font-weight: 600;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.gwt-StackPanelItem div,
+.gwt-StackPanelItem-selected div {
+  background: transparent;
+}
+
+.gwt-StackPanelItem-selected {
+  color: nova-accent-text;
+}
+
+.ode-SimplePaletteItem {
+  margin: 2px 6px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  background-color: transparent;
+  transition: background-color 0.12s;
+}
+
+.ode-SimplePaletteItem:hover {
+  background-color: nova-surface-2;
+}
+
+.ode-SimplePaletteItem-Selected {
+  background-color: nova-accent-soft !important;
+}
+
+.ode-SimplePaletteItem-icon {
+  height: 24px;
+  width: 24px;
+}
+
+.ode-SimplePaletteItem-caption {
+  color: nova-text;
+  font-size: 14px;
+}
+
+.ode-HeaderPanelTitleBar,
+.ode-CollapsiblePanelTitle,
+.ode-AssetsTitle,
+.ya-NonVisibleComponentsHeader {
+  background-color: transparent;
+  color: nova-muted;
+  font-weight: 600;
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.ode-PropertiesPanel {
+  background-color: transparent;
+}
+
+.ode-PropertiesPanel td,
+.ode-PropertyLabel {
+  color: nova-text;
+}
+
+.ode-PropertiesComponentName {
+  color: nova-text;
+  font-weight: 700;
+}
+
+.ode-PropertiesPanel .gwt-DisclosurePanel > tbody > tr > td > a {
+  border: 0;
+  border-radius: 8px;
+  background-color: nova-surface-2;
+}
+
+.gwt-Tree .gwt-TreeItem span {
+  border-radius: 6px;
+}
+
+.gwt-Tree .gwt-TreeItem-selected span,
+.gwt-Tree .gwt-TreeItem-selected span:hover {
+  background-color: nova-accent-soft !important;
+  color: nova-accent-text;
+}
+
+.gwt-TabBar .gwt-TabBarItem {
+  margin-right: 4px;
+  border: 1px solid nova-line;
+  border-radius: 999px;
+  background-color: nova-surface-2;
+  color: nova-muted;
+}
+
+.gwt-TabBar .gwt-TabBarItem-selected {
+  border-color: transparent;
+  background-color: nova-accent;
+  color: nova-on-accent;
+}
+
+/* ---------- Form fields ---------- */
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="email"],
+input[type="search"],
+textarea,
+select,
+.ode-ChoicePropertyEditor {
+  border: 1px solid nova-line;
+  border-radius: 8px;
+  background-color: nova-surface-2;
+  color: nova-text;
+  box-shadow: none;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="email"]:focus,
+input[type="search"]:focus,
+textarea:focus,
+select:focus,
+.ode-ChoicePropertyEditor:focus {
+  border-color: nova-accent;
+  outline: none;
+  box-shadow: 0 0 0 3px nova-focus;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: nova-accent;
+}
+
+/* ---------- Dialogs, popups and menus ---------- */
+
+.gwt-PopupPanelGlass {
+  background-color: rgba(10, 12, 20, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.ode-DialogBox {
+  border: 1px solid nova-line;
+  border-radius: 20px;
+  background-color: nova-surface;
+  box-shadow: nova-shadow-lg;
+}
+
+.ode-DialogBox .Caption,
+.ode-DialogBox .dialogTop {
+  background-color: nova-surface;
+}
+
+.ode-DialogBox .Caption {
+  padding: 18px 24px 8px;
+  border-bottom: 0;
+  color: nova-text;
+  font-family: inherit;
+  font-weight: 700;
+  text-align: left;
+}
+
+.ode-DialogBox .gwt-Label,
+.ode-DialogBox .dialogContent,
+.ode-DialogBox .dialogContent td {
+  color: nova-text;
+}
+
+.ode-DialogBox .buttonRow {
+  padding: 12px 20px 18px;
+  gap: 8px;
+}
+
+.ode-ContextMenu,
+.gwt-MenuBarPopup .gwt-MenuBar {
+  padding: 6px;
+  border: 1px solid nova-line;
+  border-radius: 14px;
+  background-color: nova-surface;
+  box-shadow: nova-shadow-lg;
+}
+
+.ode-ContextMenu .gwt-MenuItem,
+.ode-ContextMenuItem,
+.ode-ContextMenuItem-Red {
+  padding: 7px 12px;
+  border-radius: 8px;
+  color: nova-text;
+}
+
+.ode-ContextMenuItem-Red {
+  color: nova-danger;
+}
+
+.ode-ContextMenuItem-selected,
+.ode-ContextMenu .gwt-MenuItem-selected {
+  background: nova-accent-soft;
+  color: nova-accent-text;
+}
+
+.ode-ContextMenuItem-Red-selected {
+  background: nova-accent-soft;
+  color: nova-danger;
+}
+
+.ode-ContextMenuItemSeparator {
+  background-color: nova-line;
+  border-bottom: 0;
+}
+
+/* ---------- Blocks search box (Ctrl+Shift+F) ---------- */
+
+.nova .blockly-ws-search {
+  border: 1px solid nova-line;
+  border-radius: 12px;
+  background-color: nova-surface;
+  box-shadow: nova-shadow-lg;
+}
+
+.nova .blockly-ws-search input {
+  width: 240px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

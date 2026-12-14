@@ -1,0 +1,77 @@
+/* -*- mode: java; c-basic-offset: 2; -
+* Copyright 2023-2026 MIT, All rights reserved
+* Released under the Apache License, Version 2.0
+* http://www.apache.org/licenses/LICENSE-2.0
+*/
+
+@def logo-image                         url('static/images/codi-logo-dark.svg');
+@def background-image                   url('static/images/squairy_dark.jpg');
+/* Greens */
+@def selected-color                     #8b8cf8;
+@def tab-bar-background-color           #161924;
+@def bar-color                          #25284a;
+
+/* Greys */
+@def v-white #151821;
+@def v-white-shadow                     rgba(17, 17, 17, 0.025);
+@def v-black #e7e9f2;
+@def v-black-shadow                     rgba(0, 0, 0, 0.2);
+@def container-shadow                   rgba(0, 0, 0, 0.5);
+@def button-shadow-color                rgba(0, 0, 0, 0.3);
+@def gray-200 #1c2030;
+@def gray-300 #272c3c;
+@def gray-400 #33394b;
+@def gray-450 #5a6178;
+@def gray-500 #7a8198;
+@def gray-550 #8d94aa;
+@def gray-700 #c3c8d8;
+@def gray-800 #dfe2ec;
+@def gray-900 #eef0f6;
+
+@def  blockly-indicator #8b8cf8;
+
+/* Colors */
+/* blue */
+@def explorer-border                    #1c2030;
+@def simple-panel-border                #67A7E3;
+@def simple-panel-shadow                rgba(82, 168, 236, 0.8);
+@def project-color                      #112abb;
+
+@def phoneLandscape                      url('static/images/dark_mode_mockups/dark-mode-phoneLandscapeModern.png');
+@def phonePortrait                       url('static/images/dark_mode_mockups/dark-mode-phonePortraitModern.png');
+@def phoneLandscapeTablet                url('static/images/dark_mode_mockups/dark-mode-phoneLandscapeTablet.png');
+@def phonePortraitTablet                 url('static/images/dark_mode_mockups/dark-mode-phonePortraitTablet.png');
+@def phoneLandscapeMonitor               url('static/images/dark_mode_mockups/dark-mode-phoneLandscapeMonitor.png');
+@def phonePortraitMonitor                url('static/images/dark_mode_mockups/dark-mode-phonePortraitMonitor.png');
+
+@def navigationbarPortrait               url('static/images/navigationbarPortrait.png');
+@def navigationbarLandscape              url('static/images/navigationbarLandscape.png');
+
+
+@def clr-primary-75 #1d2036;
+@def clr-primary #6f70ee;
+
+@def error #ff6666;
+@def v-red   #ff0000;
+
+@def row-highlight  rgba(129, 131, 248, 0.18);
+@def text-highlight #a9aafc;
+/* rgb(121 2 80) or rgb(162 21 114 / 47%) instead of rgba(167, 36, 122, 0.21)*/
+
+/* Modern ("Nova") theme tokens */
+@def nova-bg                    #0b0d13;
+@def nova-surface               #151821;
+@def nova-surface-2             #1b1f2b;
+@def nova-line                  #272c3c;
+@def nova-text                  #e7e9f2;
+@def nova-muted                 #99a0b6;
+@def nova-accent                #7f80f5;
+@def nova-accent-hover          #9c9dfa;
+@def nova-accent-soft           rgba(129, 131, 248, 0.16);
+@def nova-accent-text           #b4b5ff;
+@def nova-on-accent             #ffffff;
+@def nova-shadow                0 1px 3px rgba(0, 0, 0, 0.4);
+@def nova-shadow-lg             0 16px 40px rgba(0, 0, 0, 0.6);
+@def nova-focus                 rgba(127, 128, 245, 0.35);
+@def nova-danger                #f2555a;
+@def nova-topbar                rgba(21, 24, 33, 0.86);

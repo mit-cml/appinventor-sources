@@ -25,7 +25,8 @@
   font-family: 'Material Icons';
   font-style: normal;
   font-weight: 400;
-  src: url('../fonts/MaterialSymbolsSharp%5BFILL,GRAD,opsz,wght%5D.ttf') format('truetype');
+  font-display: block;
+  src: url('../fonts/MaterialSymbolsSharp.woff2') format('woff2');
 }
 
 .material-icons {
@@ -49,4 +50,13 @@
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'liga';
   padding-right: 3px;
+}
+
+/* Rounded icon set used by the Modern theme. Loaded only when that theme asks for it. */
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../fonts/MaterialSymbolsRounded.woff2') format('woff2');
 }

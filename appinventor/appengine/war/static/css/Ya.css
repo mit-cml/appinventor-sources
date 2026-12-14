@@ -3804,12 +3804,13 @@ div.dropdiv p {
 }
 
 .ode-UserSettingsDialog .dialogContent {
-  width: 768px;
+  width: 840px;
 }
 
 .image-radio-group {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   width: 100%;
 }
 
@@ -3834,7 +3835,8 @@ div.dropdiv p {
 
 .image-label img {
   box-sizing: border-box;
-  width: 360px;
+  width: 260px;
+  aspect-ratio: 750 / 339;
   object-fit: cover;
   border: 3px solid transparent;
   border-radius: 5px;
@@ -3858,7 +3860,7 @@ div.dropdiv p {
   align-content: flex-end;
 }
 
-@media(max-width: 768px) {
+@media(max-width: 860px) {
   .ode-UserSettingsDialog .dialogContent {
     width: 100%;
     max-width: 360px;

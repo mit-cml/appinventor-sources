@@ -38,8 +38,10 @@ public class UISettingsWizard {
   @UiField protected Button bottomInvisible;
   @UiField protected InputElement classicRadioButton;
   @UiField protected InputElement modernRadioButton;
+  @UiField protected InputElement novaRadioButton;
   @UiField protected ListBox themeSelector;
   boolean userLayoutPreference;
+  boolean userModernThemePreference;
   boolean firstUIChoice = false;
   private HandlerRegistration resizeHandler;
 
@@ -54,7 +56,10 @@ public class UISettingsWizard {
     bindUI();
     firstUIChoice = intro;
     userLayoutPreference = Ode.getUserNewLayout();
-    if (intro || userLayoutPreference) {
+    userModernThemePreference = Ode.getUserModernTheme();
+    if (!intro && userLayoutPreference && userModernThemePreference) {
+      novaRadioButton.setChecked(true);
+    } else if (intro || userLayoutPreference) {
       modernRadioButton.setChecked(true);
     } else {
       classicRadioButton.setChecked(true);
@@ -90,6 +95,7 @@ public class UISettingsWizard {
   @UiHandler("cancelButton")
   protected void cancelAdd(ClickEvent e) {
     Ode.setUserNewLayout(userLayoutPreference);
+    Ode.setUserModernTheme(userModernThemePreference);
     hide();
   }
 
@@ -99,7 +105,8 @@ public class UISettingsWizard {
     if (firstUIChoice) {
       Ode.setShowUIPicker(false);
     }
-    Ode.setUserNewLayout(modernRadioButton.isChecked());
+    Ode.setUserNewLayout(modernRadioButton.isChecked() || novaRadioButton.isChecked());
+    Ode.setUserModernTheme(novaRadioButton.isChecked());
     Ode.setUserDarkThemeEnabled("dark".equals(themeSelector.getSelectedValue()));
     Ode.saveUserDesignSettings();
     hide();

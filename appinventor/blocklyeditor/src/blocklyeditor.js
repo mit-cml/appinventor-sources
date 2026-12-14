@@ -1019,6 +1019,9 @@ Blockly.BlocklyEditor['create'] = function(container, formName, useDarkTheme, re
   lexicalVariablesPlugin.init(workspace);
   var searchPlugin = new WorkspaceSearch(workspace);
   searchPlugin.init();
+  searchPlugin.setSearchPlaceholder(
+      Blockly.Msg['WORKSPACE_SEARCH_PLACEHOLDER'] || 'Search blocks');
+  workspace.searchPlugin_ = searchPlugin;
   const scrollOptions = new ScrollOptions(workspace);
   // Make autoscrolling be based purely on the mouse position ands slow it down a bit.
   scrollOptions.init({
@@ -1216,3 +1219,49 @@ top.document.addEventListener('mousedown', function(e) {
     Blockly.hideChaff();
   }
 }, false);
+
+/**
+ * Returns the blocks workspace that is on screen, or null when the user is
+ * in the Designer or the project list.
+ * @return {?Blockly.WorkspaceSvg}
+ */
+AI.Blockly.getVisibleWorkspace_ = function() {
+  for (var name in Blockly.allWorkspaces) {
+    var ws = Blockly.allWorkspaces[name];
+    if (!ws || ws.isFlyout || !ws.searchPlugin_) {
+      continue;
+    }
+    if (typeof ws.isVisible === 'function' && !ws.isVisible()) {
+      continue;
+    }
+    var svg = ws.getParentSvg && ws.getParentSvg();
+    if (svg) {
+      var rect = svg.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        return ws;
+      }
+    }
+  }
+  return null;
+};
+
+/**
+ * Ctrl+Shift+F (Cmd+Shift+F on a Mac) opens the block search box on the
+ * workspace that is on screen, from anywhere on the page. It does nothing
+ * while the Designer is showing, so the browser keeps the key there.
+ */
+top.document.addEventListener('keydown', function(e) {
+  if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey) {
+    return;
+  }
+  if (e.code !== 'KeyF' && e.key !== 'F' && e.key !== 'f') {
+    return;
+  }
+  var ws = AI.Blockly.getVisibleWorkspace_();
+  if (!ws) {
+    return;
+  }
+  e.preventDefault();
+  e.stopPropagation();
+  ws.searchPlugin_.open();
+}, true);

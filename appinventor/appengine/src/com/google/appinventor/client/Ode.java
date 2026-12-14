@@ -46,6 +46,8 @@ import com.google.appinventor.client.settings.Settings;
 import com.google.appinventor.client.settings.user.UserSettings;
 import com.google.appinventor.client.style.neo.ImagesNeo;
 import com.google.appinventor.client.style.neo.DarkModeImagesNeo;
+import com.google.appinventor.client.style.nova.DarkModeImagesNova;
+import com.google.appinventor.client.style.nova.ImagesNova;
 import com.google.appinventor.client.style.neo.UiFactoryNeo;
 import com.google.appinventor.client.tracking.Tracking;
 import com.google.appinventor.client.utils.HTML5DragDrop;
@@ -150,6 +152,7 @@ public class Ode implements EntryPoint {
   // Application level image bundle
   private static Images IMAGES;
   private static boolean useNeoStyle = false;
+  private static boolean useModernTheme = false;
   private static boolean useDarkMode = false;
 
   // ProjectEditor registry
@@ -985,6 +988,7 @@ public class Ode implements EntryPoint {
   private Promise<Void> handleUiPreference() {
     return new Promise<>((ResolveCallback<Void> res, RejectCallback rej) -> {
       useNeoStyle = Ode.getUserNewLayout();
+      useModernTheme = useNeoStyle && Ode.getUserModernTheme();
       useDarkMode = Ode.getUserDarkThemeEnabled();
       if (useNeoStyle) {
         GWT.runAsync(new RunAsyncCallback() {
@@ -995,7 +999,14 @@ public class Ode implements EntryPoint {
 
           @Override
           public void onSuccess() {
-            if (useDarkMode) {
+            if (useModernTheme) {
+              if (useDarkMode) {
+                IMAGES = GWT.create(DarkModeImagesNova.class);
+              } else {
+                IMAGES = GWT.create(ImagesNova.class);
+              }
+              RootPanel.get().addStyleName("nova");
+            } else if (useDarkMode) {
               IMAGES = GWT.create(DarkModeImagesNeo.class);
             } else {
               IMAGES = GWT.create(ImagesNeo.class);
@@ -1072,7 +1083,13 @@ public class Ode implements EntryPoint {
     String layout;
     if (Ode.getUserNewLayout()) {
       layout = "modern";
-      if (Ode.getUserDarkThemeEnabled()) {
+      if (Ode.getUserModernTheme()) {
+        if (Ode.getUserDarkThemeEnabled()) {
+          style = Resources.INSTANCE.styleNovaDark();
+        } else {
+          style = Resources.INSTANCE.styleNovaLight();
+        }
+      } else if (Ode.getUserDarkThemeEnabled()) {
         style = Resources.INSTANCE.stylemodernDark();
       } else {
         style = Resources.INSTANCE.stylemodernLight();
@@ -1506,7 +1523,7 @@ public class Ode implements EntryPoint {
     String override = Window.Location.getParameter("ui");
     if (override != null && override.contains("classic")) {
       return false;
-    } else if (override != null && override.contains("neo")) {
+    } else if (override != null && (override.contains("neo") || override.contains("nova"))) {
       return true;
     }
     String value = userSettings.getSettings(SettingsConstants.USER_GENERAL_SETTINGS)
@@ -1526,6 +1543,37 @@ public class Ode implements EntryPoint {
     userSettings.getSettings(SettingsConstants.USER_GENERAL_SETTINGS)
             .changePropertyValue(SettingsConstants.USER_NEW_LAYOUT,
                     "" + newLayout);
+  }
+
+  /**
+   * Returns whether the user picked the Modern theme. The Modern theme uses
+   * the Neo layout with its own colors, buttons and icons.
+   *
+   * @return true if the Modern theme should be used, false otherwise
+   */
+  public static boolean getUserModernTheme() {
+    String override = Window.Location.getParameter("ui");
+    if (override != null) {
+      if (override.contains("nova")) {
+        return true;
+      } else if (override.contains("neo") || override.contains("classic")) {
+        return false;
+      }
+    }
+    String value = userSettings.getSettings(SettingsConstants.USER_GENERAL_SETTINGS)
+            .getPropertyValue(SettingsConstants.USER_MODERN_THEME);
+    return value != null && Boolean.parseBoolean(value);
+  }
+
+  /**
+   * Set whether the user wants the Modern theme.
+   *
+   * @param modernTheme new value for the user's theme preference
+   */
+  public static void setUserModernTheme(boolean modernTheme) {
+    userSettings.getSettings(SettingsConstants.USER_GENERAL_SETTINGS)
+            .changePropertyValue(SettingsConstants.USER_MODERN_THEME,
+                    "" + modernTheme);
   }
 
   public static void setShowUIPicker(boolean value) {
@@ -3021,6 +3069,20 @@ public class Ode implements EntryPoint {
       "com/google/appinventor/client/style/neo/neo.css"
     })
     Style stylemodernDark();
+
+    @Source({
+      "com/google/appinventor/client/style/nova/lightNova.css",
+      "com/google/appinventor/client/style/neo/neo.css",
+      "com/google/appinventor/client/style/nova/nova.css"
+    })
+    Style styleNovaLight();
+
+    @Source({
+      "com/google/appinventor/client/style/nova/darkNova.css",
+      "com/google/appinventor/client/style/neo/neo.css",
+      "com/google/appinventor/client/style/nova/nova.css"
+    })
+    Style styleNovaDark();
 
     public interface Style extends CssResource {
     }

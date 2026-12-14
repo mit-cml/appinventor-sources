@@ -832,6 +832,10 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Switch to disable new layouts")
   String disableNewLayout();
 
+  @DefaultMessage("Modern")
+  @Description("Switch to the Modern theme, which uses the Neo layout with a new look")
+  String enableModernTheme();
+
   @DefaultMessage("Select Theme")
   @Description("Select light or dark theme")
   String selectTheme();
