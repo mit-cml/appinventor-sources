@@ -35,7 +35,7 @@ import com.google.appinventor.components.runtime.util.NougatUtil;
  * specified directly to read from storage. The default behaviour is to share files from the private
  * data directory associated with your app. If the file path starts with a slash (`/`), then the file
  * relative to `/` is shared.
- * 
+ *
  * Be aware that different devices treat storage differently, so a few things to try if, for
  * instance, you have a file called `arrow.gif` in the folder `Appinventor/assets`, would be:
  *
@@ -46,7 +46,7 @@ import com.google.appinventor.components.runtime.util.NougatUtil;
  * and fixed file support.
  */
 @DesignerComponent(version = YaVersion.SHARING_COMPONENT_VERSION,
-    description ="Sharing is a non-visible component that enables sharing files and/or " +
+    description = "Sharing is a non-visible component that enables sharing files and/or " +
         "messages between your app and other apps installed on a device. The component " +
         "will display a list of the installed apps that can handle the information provided, " +
         "and will allow the user to choose one to share the content with, for instance a " +
@@ -54,7 +54,7 @@ import com.google.appinventor.components.runtime.util.NougatUtil;
         "The file path can be taken directly from other components such as the Camera or the " +
         "ImagePicker, but can also be specified directly to read from storage. The default " +
         "behaviour is to share files from the private data directory associated with your app. " +
-        "If the file path starts with a slash (/), the the file relative to / is shared.<br>" +
+        "If the file path starts with a slash (/), the file relative to / is shared.<br>" +
         "Be aware that different devices treat storage differently, so a few things to try if, " +
         "for instance, you have a file called arrow.gif in the folder " +
         "<code>Appinventor/assets</code>, would be: <ul>" +
@@ -107,6 +107,7 @@ public class Sharing extends AndroidNonvisibleComponent {
   }
 
 
+
   /**
    * Shares a file using Android' built-in sharing.
    * @suppressdoc
@@ -115,7 +116,7 @@ public class Sharing extends AndroidNonvisibleComponent {
       + "installed on the phone by displaying a list of the available apps and allowing the " +
       "user to choose one from the list. The selected app will open with the file inserted on it.")
   public void ShareFile(String file) {
-    ShareFileWithMessage(file, "");
+    shareFile(file, "", "ShareFile");
   }
 
   /**
@@ -126,6 +127,10 @@ public class Sharing extends AndroidNonvisibleComponent {
       + "installed on the phone by displaying a list of available apps and allowing the user to " +
       " choose one from the list. The selected app will open with the file and message inserted on it.")
   public void ShareFileWithMessage(String file, String message) {
+    shareFile(file, message, "ShareFileWithMessage");
+  }
+
+  private void shareFile(String file, String message, String methodName) {
     if (!file.startsWith("file://")) {
       if (!file.startsWith("/")) {
         // Files specified using a relative path should be resolved based on the form's default
@@ -160,10 +165,7 @@ public class Sharing extends AndroidNonvisibleComponent {
       this.form.startActivity(shareIntent);
     }
     else {
-      String eventName = "ShareFile";
-      if (message.equals(""))
-        eventName = "ShareFileWithMessage";
-      form.dispatchErrorOccurredEvent(Sharing.this, eventName,
+      form.dispatchErrorOccurredEvent(Sharing.this, methodName,
           ErrorMessages.ERROR_FILE_NOT_FOUND_FOR_SHARING, file);
     }
   }
