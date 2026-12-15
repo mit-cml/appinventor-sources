@@ -28,7 +28,25 @@ goog.provide('AI.Blockly.ExportBlocksImage');
     return url && url.lastIndexOf('http',0) == 0 && url.lastIndexOf(window.location.host) == -1;
   }
 
-  function styles(el, selectorRemap) {
+  /**
+   * Returns the smallest box containing both boxes. A box with no area, such
+   * as the bounding box of an empty layer, is ignored.
+   */
+  function unionBoxes(a, b) {
+    if (b.width === 0 && b.height === 0) {
+      return a;
+    }
+    if (!a) {
+      return {x: b.x, y: b.y, width: b.width, height: b.height};
+    }
+    var left = Math.min(a.x, b.x);
+    var top = Math.min(a.y, b.y);
+    var right = Math.max(a.x + a.width, b.x + b.width);
+    var bottom = Math.max(a.y + a.height, b.y + b.height);
+    return {x: left, y: top, width: right - left, height: bottom - top};
+  }
+
+  function styles(els, selectorRemap) {
     var css = "";
     var sheets = document.styleSheets;
     for (var i = 0; i < sheets.length; i++) {
@@ -49,7 +67,9 @@ goog.provide('AI.Blockly.ExportBlocksImage');
           if (typeof(rule.style) != "undefined") {
             var match = null;
             try {
-              match = el.querySelector(rule.selectorText);
+              for (var k = 0; k < els.length && !match; k++) {
+                match = els[k].querySelector(rule.selectorText);
+              }
             } catch(err) {
               console.warn('Invalid CSS selector "' + rule.selectorText + '"', err);
             }
@@ -66,10 +86,18 @@ goog.provide('AI.Blockly.ExportBlocksImage');
     return css;
   }
 
+  /**
+   * Converts an SVG element to an SVG data URI.
+   *
+   * When el is a group rather than an <svg>, options.extraLayers may list
+   * sibling groups that share its transform, such as the workspace's bubble
+   * canvas. They are drawn on top of el in the same image.
+   */
   out$.svgAsDataUri = function(
       el, rendererClass, themeClass, optmetrics, options, cb) {
     options = options || {};
     options.scale = options.scale || 1;
+    var layers = [el].concat(options.extraLayers || []);
     var xmlns = "http://www.w3.org/2000/xmlns/";
     var outer = document.createElement("div");
 
@@ -99,17 +127,23 @@ goog.provide('AI.Blockly.ExportBlocksImage');
       clone.setAttribute("viewBox", left + " " + top + " " + right + " " + bottom);
     } else {
       var matrix = el.getScreenCTM();
-      clone.setAttribute('transform', clone.getAttribute('transform').replace(/translate\(.*?\)/, '')
-                         .replace(/scale\(.*?\)/, '').trim());
-      var box = el.getBBox();
+      var svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      var box = null;
+      for (var l = 0; l < layers.length; l++) {
+        var layerClone = l === 0 ? clone : layers[l].cloneNode(true);
+        // Drop the layer's own translate and scale so the viewBox frames it.
+        layerClone.setAttribute('transform', (layerClone.getAttribute('transform') || '')
+                                .replace(/translate\(.*?\)/, '')
+                                .replace(/scale\(.*?\)/, '').trim());
+        svg.appendChild(layerClone);
+        box = unionBoxes(box, layers[l].getBBox());
+      }
+      box = box || el.getBBox();
       //width = (box.x + box.width)/matrix.a;
       //height = (box.y + box.height)/matrix.a;
       width = box.width;
       height = box.height;
-
-      var svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
-      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      svg.appendChild(clone)
       clone = svg;
       clone.setAttribute('viewBox', box.x + " " + box.y + " " + width + " " + height);
     }
@@ -122,7 +156,7 @@ goog.provide('AI.Blockly.ExportBlocksImage');
     clone.classList.add(rendererClass, themeClass);
     outer.appendChild(clone);
 
-    var css = styles(el, options.selectorRemap);
+    var css = styles(layers, options.selectorRemap);
     var s = document.createElement('style');
     s.setAttribute('type', 'text/css');
     s.innerHTML = "<![CDATA[\n" + css + "\n]]>";
@@ -225,7 +259,8 @@ AI.Blockly.ExportBlocksImage.onclickExportBlocks = function(metrics, opt_workspa
   saveSvgAsPng(
       workspace.svgBlockCanvas_,
       workspace.getRenderer().getClassName(),
-      workspace.getTheme().getClassName(), "blocks.png", metrics);
+      workspace.getTheme().getClassName(), "blocks.png", metrics,
+      {extraLayers: [workspace.getBubbleCanvas()]});
 }
 
 
@@ -243,7 +278,8 @@ AI.Blockly.ExportBlocksImage.getUri = function(callback, opt_workspace) {
   svgAsDataUri(
       workspace.svgBlockCanvas_,
       workspace.getRenderer().getClassName(),
-      workspace.getTheme().getClassName(), metrics, {},
+      workspace.getTheme().getClassName(), metrics,
+      {extraLayers: [workspace.getBubbleCanvas()]},
     function(uri) {
       var image = new Image();
       image.onload = function() {
