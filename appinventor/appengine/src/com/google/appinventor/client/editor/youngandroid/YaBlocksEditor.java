@@ -10,6 +10,7 @@ import static com.google.appinventor.common.constants.YoungAndroidStructureConst
 import static com.google.appinventor.common.constants.YoungAndroidStructureConstants.YAIL_FILE_EXTENSION;
 
 import com.google.appinventor.client.Ode;
+import com.google.appinventor.client.editor.blocks.Block;
 import com.google.appinventor.client.editor.blocks.BlocklyPanel;
 import com.google.appinventor.client.editor.blocks.BlocksCategory;
 import com.google.appinventor.client.editor.blocks.BlocksCodeGenerationException;
@@ -152,12 +153,8 @@ public final class YaBlocksEditor extends BlocksEditor<YoungAndroidBlocksNode, Y
 
   public Set<String> getBlockTypeSet() {
     Set<String> blockTypes = new HashSet<String>();
-    String xmlString = blocksArea.getBlocksContent();
-    Document blockDoc = XMLParser.parse(xmlString);
-    NodeList blockElements = blockDoc.getElementsByTagName("block");
-    for (int i = 0; i < blockElements.getLength(); ++i) {
-      Element blockElem = (Element) blockElements.item(i);
-      blockTypes.add(blockElem.getAttribute("type"));
+    for (Block block : blocksArea.getWorkspace().getAllBlocks()) {
+      blockTypes.add(block.type);
     }
     return blockTypes;
   }
