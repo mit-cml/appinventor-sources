@@ -48,6 +48,25 @@ public func getInterpreterForTesting() throws -> SCMInterpreter {
 
 class RuntimeTests: XCTestCase {
 
+  func testMatrixSetCellTakesValueBeforeIndices() throws {
+    let interpreter = try getInterpreterForTesting()
+    interpreter.evalForm("(define m (make-yail-matrix 2 2 1 2 3 4))")
+    interpreter.evalForm("(yail-matrix-set-cell! m 777 1 2)")
+    XCTAssertNil(interpreter.exception)
+    XCTAssertEqual("#t", interpreter.evalForm("(= (yail-matrix-get-cell m 1 2) 777)"))
+    XCTAssertEqual("#t", interpreter.evalForm("(= (yail-matrix-get-cell m 2 1) 3)"))
+  }
+
+  func testMatrixDimensionsAreRowsThenColumns() throws {
+    let interpreter = try getInterpreterForTesting()
+    interpreter.evalForm("(define m (make-yail-matrix 2 3 1 2 3 4 5 6))")
+    interpreter.evalForm("(define dims (yail-matrix-get-dims m))")
+    XCTAssertNil(interpreter.exception)
+    XCTAssertEqual("2", interpreter.evalForm("(yail-list-length dims)"))
+    XCTAssertEqual("2", interpreter.evalForm("(yail-list-get-item dims 1)"))
+    XCTAssertEqual("3", interpreter.evalForm("(yail-list-get-item dims 2)"))
+  }
+
   func testAndroidCompatibleDefaultColors() {
     let form = Form()
 
