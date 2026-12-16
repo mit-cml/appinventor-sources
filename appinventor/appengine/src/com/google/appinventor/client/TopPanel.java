@@ -130,7 +130,8 @@ public class TopPanel extends Composite {
 
     if (ode.isAnonUser()) {
       final String returnCode = AccountUtil.accountToCode(ode.getUser().getUserEmail());
-      accountButton.addItem(new DropDownItem("ReturnCode", MESSAGES.anonymousReturnCode(returnCode),
+      accountButton.addItem(0, new DropDownItem("ReturnCode", MESSAGES.anonymousReturnCode(returnCode)
+          + "&nbsp;<span class=\"material-icons\" style=\"font-size: 10pt\">content_copy</span>",
           () -> copyReturnCode(returnCode, MESSAGES.copyReturnCodePrompt())));
     }
 

@@ -361,6 +361,33 @@ public class DropDownButton extends TextButton {
     }
   }
 
+  public void addItem(int index, DropDownItem item) {
+    if (item == null) {
+      allItems.add(index, menu.addSeparator());
+    } else {
+      String content = item.caption;
+      if (item.icon != null) {
+        content = "<img src=\"" + item.icon.getUrl() + "\">&nbsp;" + content;
+      }
+      MenuItem menuItem = menu.insertItem(index, content, true, item.command, item.styleName);
+      if (item.dependentStyleName != null) {
+        menuItem.addStyleDependentName(item.dependentStyleName);
+      }
+      if (item.beta) {
+        SpanElement el = Document.get().createSpanElement();
+        el.setInnerText("BETA");
+        el.setAttribute("class", "ode-BetaLabel");
+        menuItem.getElement().appendChild(el);
+      }
+      if (!item.getVisible()) {
+        menuItem.setVisible(false);
+      }
+      itemsById.put(item.getName(), menuItem);
+      items.add(menuItem);
+      allItems.add(menuItem);
+    }
+  }
+
   /**
    * Removes a menu item identified by {@code id} if it exists.
    *

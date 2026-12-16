@@ -904,7 +904,7 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Label of the link to delete your account")
   String deleteAccountLink();
 
-  @DefaultMessage("Return code: {0} (click to copy)")
+  @DefaultMessage("Return code: {0}")
   @Description("Anonymous user menu item showing the four word return code and copying it on click")
   String anonymousReturnCode(String code);
 
