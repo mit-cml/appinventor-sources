@@ -37,10 +37,6 @@ import com.google.appinventor.shared.rpc.project.youngandroid.YoungAndroidFormNo
 import com.google.appinventor.shared.rpc.project.youngandroid.YoungAndroidProjectNode;
 import com.google.appinventor.shared.rpc.project.youngandroid.YoungAndroidSourceNode;
 import com.google.gwt.core.client.JavaScriptObject;
-import com.google.gwt.xml.client.Document;
-import com.google.gwt.xml.client.Element;
-import com.google.gwt.xml.client.NodeList;
-import com.google.gwt.xml.client.XMLParser;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -163,32 +159,24 @@ public final class YaBlocksEditor extends BlocksEditor<YoungAndroidBlocksNode, Y
   // component blocks (events, methods, and properties) that are used in the current project.
   // The method takes the a hash of sets as an input so that it may be called multiple times
   // for separate screens, creating the set of component blocks used through the entire project.
-  // TODO: Examine refactor with XPATH
   public HashMap<String, Set<String>> getComponentBlockTypeSet(HashMap<String, Set<String>> componentBlocks) {
-    String xmlString = blocksArea.getBlocksContent();
-    Document blockDoc = XMLParser.parse(xmlString);
-    NodeList blockElements = blockDoc.getElementsByTagName("block");
-    for (int i = 0; i < blockElements.getLength(); ++i) {
-      Element blockElem = (Element) blockElements.item(i);
-      String blockType = blockElem.getAttribute("type");
+    for (Block block : blocksArea.getWorkspace().getAllBlocks()) {
+      String blockType = block.type;
       if ("component_event".equals(blockType)) {
-        Element mutElem = (Element) blockElem.getElementsByTagName("mutation").item(0);
-        String component_type = mutElem.getAttribute("component_type");
-        String event_name = mutElem.getAttribute("event_name");
+        String component_type = block.getStringProperty("typeName");
+        String event_name = block.getStringProperty("eventName");
         Set<String> blockTypes = componentBlocks.get(component_type) == null ? new HashSet<String>() : componentBlocks.get(component_type);
         blockTypes.add(event_name);
         componentBlocks.put(component_type, blockTypes);
       } else if ("component_method".equals(blockType)) {
-        Element mutElem = (Element) blockElem.getElementsByTagName("mutation").item(0);
-        String component_type = mutElem.getAttribute("component_type");
-        String method_name = mutElem.getAttribute("method_name");
+        String component_type = block.getStringProperty("typeName");
+        String method_name = block.getStringProperty("methodName");
         Set<String> blockTypes = componentBlocks.get(component_type) == null ? new HashSet<String>() : componentBlocks.get(component_type);
         blockTypes.add(method_name);
         componentBlocks.put(component_type, blockTypes);
       } else if ("component_set_get".equals(blockType)) {
-        Element mutElem = (Element) blockElem.getElementsByTagName("mutation").item(0);
-        String component_type = mutElem.getAttribute("component_type");
-        String property_name = mutElem.getAttribute("property_name");
+        String component_type = block.getStringProperty("typeName");
+        String property_name = block.getStringProperty("propertyName");
         Set<String> blockTypes = componentBlocks.get(component_type) == null ? new HashSet<String>() : componentBlocks.get(component_type);
         blockTypes.add(property_name);
         componentBlocks.put(component_type, blockTypes);
