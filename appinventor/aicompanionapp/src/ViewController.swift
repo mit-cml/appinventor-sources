@@ -108,9 +108,8 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
   @IBOutlet weak var connectButton: UIButton?
   @IBOutlet weak var barcodeButton: UIButton?
   @IBOutlet weak var libraryButton: UIButton?
-  // Retain the same checkbox while navigating between Home and Settings.
   private let legacyCheckbox = CheckBoxView()
-  private lazy var companionSettings = CompanionSettingsViewController(legacyCheckbox: legacyCheckbox)
+  private let ipLabel = UILabel()
   @objc var barcodeScanner: BarcodeScanner?
   @objc var phoneStatus: PhoneStatus!
   @objc var notifier1: Notifier!
@@ -246,8 +245,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
         background: CompanionPalette.scanBackground, text: CompanionPalette.scanText)
       styleHomeButton(libraryButton, title: "My Saved Apps",
         background: CompanionPalette.libraryBackground, text: CompanionPalette.libraryText)
-      legacyCheckbox.Text = "Use Legacy Connection"
-      configureHomeTutorial()
+      configureHomeContent()
       connectCode?.delegate = self
       connectButton?.addTarget(self, action: #selector(connect(_:)), for: UIControl.Event.primaryActionTriggered)
       barcodeButton?.addTarget(self, action: #selector(showBarcodeScanner(_:)), for: UIControl.Event.primaryActionTriggered)
@@ -257,6 +255,9 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       form.updateNavbar()
       form.Initialize()
       showHelpButton()
+    }
+    if topViewController === form {
+      ipLabel.text = "Your IP Address Is: \(PhoneStatus.GetWifiIpAddress())"
     }
   }
   
@@ -277,16 +278,6 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     } else {
       helpMenuButton = UIBarButtonItem(title: "?", style: .plain, target: self, action: #selector(goBackToOnboarding(caller:)))
     }
-    let settingsButton: UIBarButtonItem
-    if #available(iOS 13.0, *),
-       let icon = UIImage(systemName: "gearshape") ?? UIImage(systemName: "gear") {
-      settingsButton = UIBarButtonItem(image: icon,
-        style: .plain, target: self, action: #selector(showCompanionSettings))
-    } else {
-      settingsButton = UIBarButtonItem(title: "Settings", style: .plain,
-        target: self, action: #selector(showCompanionSettings))
-    }
-    settingsButton.accessibilityLabel = "Settings"
     if #available(iOS 16.0, *) {
       item.style = .browser
       let appearance = UINavigationBarAppearance(barAppearance: navigationBar.standardAppearance)
@@ -306,15 +297,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       item.titleView = UIView()
       item.leftBarButtonItem = UIBarButtonItem(customView: heading)
     }
-    item.rightBarButtonItems = [settingsButton, helpMenuButton]
-  }
-
-  @objc private func showCompanionSettings() {
-    guard topViewController === form else {
-      return
-    }
-    form.view.endEditing(true)
-    pushViewController(companionSettings, animated: true)
+    item.rightBarButtonItems = [helpMenuButton]
   }
 
   /// Lays out the connection instructions inside the Home header.
@@ -368,10 +351,16 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     button.clipsToBounds = true
   }
 
-  private func configureHomeTutorial() {
-    guard let content = form.view.viewWithTag(8), let libraryButton = libraryButton else {
+  private func configureHomeContent() {
+    guard let content = form.view.viewWithTag(8), let scrollView = content.superview as? UIScrollView,
+          let barcodeButton = barcodeButton, let libraryButton = libraryButton else {
       return
     }
+    legacyCheckbox.Text = "Use Legacy Connection"
+    // Fit the checkbox to its label when the control's intrinsic width is larger.
+    legacyCheckbox.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    content.addSubview(legacyCheckbox)
+
     let address = "https://appinventor.mit.edu/get-started"
     let text = "New to MIT App Inventor?\nTry our beginner tutorials\nby opening\n\(address)\non your computer"
     let paragraph = NSMutableParagraphStyle()
@@ -401,11 +390,37 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       .underlineStyle: NSUnderlineStyle.single.rawValue
     ]
     content.addSubview(tutorial)
+
+    let versionLabel = UILabel()
+    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
+    versionLabel.text = "Version: \(version)"
+    for label in [versionLabel, ipLabel] {
+      label.font = .systemFont(ofSize: 14)
+      label.textColor = CompanionPalette.bodyText
+      label.textAlignment = .center
+      label.numberOfLines = 0
+    }
+    let footer = UIStackView(arrangedSubviews: [versionLabel, ipLabel])
+    footer.axis = .vertical
+    footer.spacing = 4
+    footer.translatesAutoresizingMaskIntoConstraints = false
+    content.addSubview(footer)
+
+    let fitViewport = content.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+    fitViewport.priority = .defaultLow
     NSLayoutConstraint.activate([
+      legacyCheckbox.topAnchor.constraint(equalTo: barcodeButton.bottomAnchor, constant: 3),
+      legacyCheckbox.bottomAnchor.constraint(equalTo: libraryButton.topAnchor, constant: -3),
+      legacyCheckbox.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+      legacyCheckbox.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor, constant: -48),
       tutorial.topAnchor.constraint(equalTo: libraryButton.bottomAnchor, constant: 32),
       tutorial.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
       tutorial.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
-      tutorial.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20)
+      footer.topAnchor.constraint(greaterThanOrEqualTo: tutorial.bottomAnchor, constant: 16),
+      footer.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
+      footer.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
+      footer.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
+      fitViewport
     ])
   }
 
@@ -771,90 +786,5 @@ extension ViewController: WebRTCConnectionDelegate {
     connectProgressDialog?.dismiss(animated: true)
     connectProgressView = nil
     connectProgressDialog = nil
-  }
-}
-
-private final class CompanionSettingsViewController: UIViewController {
-  private let legacyCheckbox: CheckBoxView
-  private let versionLabel = UILabel()
-  private let ipLabel = UILabel()
-
-  init(legacyCheckbox: CheckBoxView) {
-    self.legacyCheckbox = legacyCheckbox
-    super.init(nibName: nil, bundle: nil)
-  }
-
-  required init?(coder: NSCoder) {
-    fatalError("init(coder:) has not been implemented")
-  }
-
-  override func viewDidLoad() {
-    super.viewDidLoad()
-    let textColor: UIColor
-    if #available(iOS 13.0, *) {
-      view.backgroundColor = .systemBackground
-      textColor = .label
-    } else {
-      view.backgroundColor = .white
-      textColor = .black
-    }
-    if let background = UIImage(named: "Mooning") {
-      view.backgroundColor = UIColor(patternImage: background)
-    }
-
-    // Use the same native Home back button and navigation appearance as Saved Apps.
-    navigationItem.hidesBackButton = false
-
-    let heading = UILabel()
-    heading.text = "Settings"
-    heading.font = .systemFont(ofSize: 20)
-    heading.textColor = textColor
-    heading.textAlignment = .center
-    heading.accessibilityTraits = .header
-
-    let scrollView = UIScrollView()
-    scrollView.translatesAutoresizingMaskIntoConstraints = false
-    let content = UIStackView(arrangedSubviews: [heading, legacyCheckbox])
-    content.axis = .vertical
-    content.alignment = .center
-    content.spacing = 12
-    content.translatesAutoresizingMaskIntoConstraints = false
-    scrollView.addSubview(content)
-    view.addSubview(scrollView)
-
-    for label in [versionLabel, ipLabel] {
-      label.font = .systemFont(ofSize: 14)
-      label.textColor = textColor
-      label.textAlignment = .center
-      label.numberOfLines = 0
-    }
-    let footer = UIStackView(arrangedSubviews: [versionLabel, ipLabel])
-    footer.axis = .vertical
-    footer.spacing = 4
-    footer.translatesAutoresizingMaskIntoConstraints = false
-    view.addSubview(footer)
-
-    NSLayoutConstraint.activate([
-      scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
-      scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-      scrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-      scrollView.bottomAnchor.constraint(equalTo: footer.topAnchor, constant: -16),
-      content.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
-      content.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
-      content.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
-      content.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-      content.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
-      legacyCheckbox.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor),
-      footer.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-      footer.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-      footer.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20)
-    ])
-  }
-
-  override func viewWillAppear(_ animated: Bool) {
-    super.viewWillAppear(animated)
-    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
-    versionLabel.text = "Version: \(version)"
-    ipLabel.text = "Your IP Address Is: \(PhoneStatus.GetWifiIpAddress())"
   }
 }

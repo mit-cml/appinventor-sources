@@ -76,7 +76,7 @@
                                             <constraint firstItem="QmI-n4-yhD" firstAttribute="centerX" secondItem="home-scroll-content" secondAttribute="centerX" id="V6J-uB-GXA"/>
                                             <constraint firstItem="QmI-n4-yhD" firstAttribute="width" secondItem="home-scroll-content" secondAttribute="width" multiplier="3:4" id="hB5-sc-W30"/>
                                             <constraint firstItem="gxM-wq-OQv" firstAttribute="leading" secondItem="home-scroll-content" secondAttribute="leading" constant="32.0" id="Z08-jF-MP0"/>
-                                            <constraint firstItem="aRs-fg-c7M" firstAttribute="top" secondItem="QmI-n4-yhD" secondAttribute="bottom" constant="50" id="anh-LN-6Uc"/>
+                                            <constraint firstItem="aRs-fg-c7M" firstAttribute="top" secondItem="QmI-n4-yhD" secondAttribute="bottom" constant="60" id="anh-LN-6Uc"/>
                                         </constraints>
                                     </view>
                                 </subviews>
