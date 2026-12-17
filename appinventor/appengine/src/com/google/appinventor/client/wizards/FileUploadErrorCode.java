@@ -28,5 +28,11 @@ enum FileUploadErrorCode {
   /**
    * Error raised when the filename is too large for the server.
    */
-  FILENAME_BAD_SIZE
+  FILENAME_BAD_SIZE,
+
+  /**
+   * Error raised when the user attempts to upload invalid media file as an asset.
+   * Invalid media files are .aix, .apk, .aab and android.keystore
+   */
+  INVALID_MEDIA,
 }

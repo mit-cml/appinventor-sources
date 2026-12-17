@@ -52,6 +52,7 @@ public class FileUploadErrorDialog {
       case NO_FILE_SELECTED:
       case MALFORMED_FILENAME:
       case FILENAME_BAD_SIZE:
+      case INVALID_MEDIA:
       default:
         break;
     }

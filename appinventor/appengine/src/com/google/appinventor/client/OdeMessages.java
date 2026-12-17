@@ -2165,6 +2165,14 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Confirmation message shown when conflicting files are about to be deleted.")
   String confirmOverwrite(String newFile, String existingFile);
 
+  @DefaultMessage("Error: Invalid Media File")
+  @Description("Error title when user tries to upload invalid media file as an asset")
+  String invalidMediaTitle();
+
+  @DefaultMessage("You can''t upload {0} file as an asset.")
+  @Description("Error message when user tries to upload invalid media file as an asset")
+  String invalidMedia(String fileEnd);
+
   // Used in wizards/KeystoreUploadWizard.java
 
   @DefaultMessage("Upload Keystore...")
