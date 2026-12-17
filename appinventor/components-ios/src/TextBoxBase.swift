@@ -314,6 +314,10 @@ open class TextBoxBase: ViewComponent, UITextViewDelegate, AccessibleComponent {
     _delegate.responder.resignFirstResponder()
   }
 
+  @objc open func ShowKeyboard() {
+    RequestFocus(); // Brings up the keyboard as well.
+  }
+
   // MARK: TextboxBase Events
   @objc open func GotFocus() {
     EventDispatcher.dispatchEvent(of: self, called: "GotFocus")

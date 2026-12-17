@@ -16,10 +16,8 @@ import com.google.appinventor.components.common.ComponentCategory;
 import com.google.appinventor.components.common.PropertyTypeConstants;
 import com.google.appinventor.components.common.YaVersion;
 
-import android.content.Context;
 import android.text.InputType;
 import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
 /**
@@ -169,19 +167,6 @@ public final class TextBox extends TextBoxBase {
       view.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
     }
     this.acceptsNumbersOnly = acceptsNumbersOnly;
-  }
-
-  /**
-   * Hide the keyboard. Only multiline text boxes need this. Single line text boxes close the
-   * keyboard when the users presses the Done key.
-   */
-  @SimpleFunction(
-      description = "Hide the keyboard.  Only multiline text boxes need this. " +
-      "Single line text boxes close the keyboard when the users presses the Done key.")
-  public void HideKeyboard() {
-    InputMethodManager imm =
-      (InputMethodManager) container.$context().getSystemService(Context.INPUT_METHOD_SERVICE);
-    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
   }
 
   /**
