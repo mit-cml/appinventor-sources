@@ -140,6 +140,10 @@ public final class PasswordTextBox extends TextBoxBase {
     } else if(!acceptsNumbersOnly && !passwordVisible) {
       view.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
     }
+    // setInputType only clears the password transformation for text input
+    // types, so manage it explicitly to unmask numeric passwords as well.
+    view.setTransformationMethod(passwordVisible
+        ? null : PasswordTransformationMethod.getInstance());
     TextViewUtil.setFontTypeface(container.$form(), view, this.FontTypeface(), this.FontBold(), this.FontItalic());
   }
 
