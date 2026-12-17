@@ -97,3 +97,28 @@ AI.Yail.forBlock['color_split_color'] = function(block, generator) {
       + AI.Yail.YAIL_DOUBLE_QUOTE + AI.Yail.YAIL_CLOSE_COMBINATION;
   return [ code, AI.Yail.ORDER_ATOMIC ];
 };
+
+/**
+ * Returns the default color of the property that the given color_default block
+ * is plugged into, as defined by its designer property, or the Default color
+ * (Component.COLOR_DEFAULT, 0) when it is not plugged into a color property setter.
+ * The value is resolved when the code is generated (see #1104).
+ * @param {!Blockly.Block} block the color_default block
+ * @return {number} the color as a signed 32-bit ARGB integer
+ */
+AI.Yail.defaultColorFor = function(block) {
+  var parent = block.getParent();
+  if (parent && parent.type === 'component_set_get' && parent.setOrGet === 'set') {
+    var property = block.workspace.getComponentDatabase()
+        .getPropertyForType(parent.typeName, parent.propertyName);
+    var defaultValue = property && property['editorType'] === 'color' && property['defaultValue'];
+    if (defaultValue && /^&H[0-9A-Fa-f]{8}$/.test(defaultValue)) {
+      return window.parseInt(defaultValue.substr(2), 16) | 0;
+    }
+  }
+  return 0;
+};
+
+AI.Yail.forBlock['color_default'] = function(block, generator) {
+  return [AI.Yail.defaultColorFor(block), AI.Yail.ORDER_ATOMIC];
+};

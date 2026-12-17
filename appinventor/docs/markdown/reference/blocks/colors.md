@@ -8,6 +8,7 @@ There are three main types of color blocks:
 * [a color box](#basic)
 * [make color](#make)
 * [split color](#split)
+* [default color](#default)
 
 ### How do colors work in App Inventor?
 
@@ -36,3 +37,12 @@ Each basic color block that you drag from the Colors drawer to the Blocks Editor
 ![](images/colors/splitcolor.png)
 
 `split color`{:.color.block} does the opposite of `make color`{:.color.block}. It takes in a color: a color block, variable holding a color, or property from one of the components representing a color and returns a list of the RGB values in that color's RGB code.
+
+### default color   {#default}
+
+`default color`{:.color.block} is the color that a property has by default in the Designer. Plug it
+into a `set`{:.setter.block} block for a color property to restore that property's original color,
+for example `set Label1.TextColor to default color` makes the text black again, and
+`set Label1.BackgroundColor to default color` removes the background color. The value is looked up
+when the app is built from the property the block is plugged into. Anywhere else, the block is the
+Default color, which components treat as their theme's color.
