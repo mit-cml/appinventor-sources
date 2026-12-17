@@ -9,42 +9,13 @@ import AVKit
 import Zip
 
 private enum CompanionPalette {
-  // Instruction header on the home screen.
-  static let headerBackground = CompanionPalette.rgb(0x505050)
-  static let headerText = UIColor.white
-
-  // Home buttons.
-  static let connectBackground = CompanionPalette.rgb(0xC78500)
-  static let connectText = UIColor.white
-  static let scanBackground = CompanionPalette.rgb(0x0E7490)
-  static let scanText = UIColor.white
-  static let libraryBackground = CompanionPalette.rgb(0x92257B)
-  static let libraryText = UIColor.white
-
-  static let bodyText = CompanionPalette.dynamic(
-    light: UIColor.black, dark: UIColor.white)
-  static let link = CompanionPalette.dynamic(
-    light: CompanionPalette.rgb(0x0A3A8C), dark: CompanionPalette.rgb(0x8AB4F8))
-
-  static let placeholder = CompanionPalette.dynamic(
-    light: CompanionPalette.rgb(0x595959), dark: CompanionPalette.rgb(0xB3B3B3))
-
-  static func rgb(_ hex: UInt32) -> UIColor {
-    return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255.0,
-                   green: CGFloat((hex >> 8) & 0xFF) / 255.0,
-                   blue: CGFloat(hex & 0xFF) / 255.0,
-                   alpha: 1.0)
-  }
-
-  /// Returns a colour that is `dark` in dark mode (iOS 13 and later) and `light` otherwise.
-  static func dynamic(light: UIColor, dark: UIColor) -> UIColor {
-    if #available(iOS 13.0, *) {
-      return UIColor { traits in
-        return traits.userInterfaceStyle == .dark ? dark : light
-      }
-    }
-    return light
-  }
+  static let headerBackground = UIColor(named: "CompanionHeaderBackground")!
+  static let connectBackground = UIColor(named: "CompanionConnectBackground")!
+  static let scanBackground = UIColor(named: "CompanionScanBackground")!
+  static let libraryBackground = UIColor(named: "CompanionLibraryBackground")!
+  static let bodyText = UIColor(named: "CompanionBodyText")!
+  static let link = UIColor(named: "CompanionTutorialLink")!
+  static let placeholder = UIColor(named: "CompanionCodePlaceholder")!
 }
 
 /**
@@ -226,10 +197,9 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       phoneStatus = form.environment["PhoneStatus1"] as? PhoneStatus
       notifier1 = form.environment["Notifier1"] as? Notifier
       connectCode = form.view.viewWithTag(3) as! UITextField?
-      // Apply rounded corners to the Companion home screen.
-      connectCode?.layer.cornerRadius = 8
-      connectCode?.clipsToBounds = true
       if let codeField = connectCode {
+        codeField.layer.cornerRadius = 8
+        codeField.clipsToBounds = true
         codeField.attributedPlaceholder = NSAttributedString(
           string: codeField.placeholder ?? "6-Character Code",
           attributes: [.foregroundColor: CompanionPalette.placeholder])
@@ -240,11 +210,11 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       barcodeButton = form.view.viewWithTag(5) as! UIButton?
       libraryButton = form.view.viewWithTag(7) as! UIButton?
       styleHomeButton(connectButton, title: "Connect with Code",
-        background: CompanionPalette.connectBackground, text: CompanionPalette.connectText)
+        background: CompanionPalette.connectBackground)
       styleHomeButton(barcodeButton, title: "Scan QR Code",
-        background: CompanionPalette.scanBackground, text: CompanionPalette.scanText)
+        background: CompanionPalette.scanBackground)
       styleHomeButton(libraryButton, title: "My Saved Apps",
-        background: CompanionPalette.libraryBackground, text: CompanionPalette.libraryText)
+        background: CompanionPalette.libraryBackground)
       configureHomeContent()
       connectCode?.delegate = self
       connectButton?.addTarget(self, action: #selector(connect(_:)), for: UIControl.Event.primaryActionTriggered)
@@ -279,6 +249,8 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       helpMenuButton = UIBarButtonItem(title: "?", style: .plain, target: self, action: #selector(goBackToOnboarding(caller:)))
     }
     if #available(iOS 16.0, *) {
+      // Browser style places the Home title at the leading edge. Use black for each
+      // navigation bar appearance to keep the title readable on the green background.
       item.style = .browser
       let appearance = UINavigationBarAppearance(barAppearance: navigationBar.standardAppearance)
       appearance.titleTextAttributes[.foregroundColor] = UIColor.black
@@ -287,6 +259,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       item.compactAppearance = appearance
       item.compactScrollEdgeAppearance = appearance
     } else {
+      // iOS 15 needs a custom label to put the Home title at the leading edge.
       let heading = UILabel()
       heading.text = item.title
       heading.textColor = .black
@@ -312,7 +285,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       let label = UILabel()
       label.text = line
       label.font = UIFont.systemFont(ofSize: 16)
-      label.textColor = CompanionPalette.headerText
+      label.textColor = .white
       label.textAlignment = .center
       label.numberOfLines = 0
       return label
@@ -333,13 +306,13 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
   }
 
   /// Gives a home button its title and colours. Sizes come from the storyboard.
-  private func styleHomeButton(_ button: UIButton?, title: String, background: UIColor, text: UIColor) {
+  private func styleHomeButton(_ button: UIButton?, title: String, background: UIColor) {
     guard let button = button else {
       return
     }
     button.setImage(nil, for: .normal)
     button.setTitle(title, for: .normal)
-    button.setTitleColor(text, for: .normal)
+    button.setTitleColor(.white, for: .normal)
     // The lettering in the original button images was this size. It also has to stay at 24 pt
     // or more, because the Connect button's colours only pass WCAG AA as large text.
     button.titleLabel?.font = UIFont.systemFont(ofSize: 30)
@@ -362,7 +335,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     content.addSubview(legacyCheckbox)
 
     let address = "https://appinventor.mit.edu/get-started"
-    let text = "New to MIT App Inventor?\nTry our beginner tutorials\nby opening\n\(address)\non your computer"
+    let text = "New to App Inventor?\nTry our beginner tutorials\nby opening\n\(address)\non your computer"
     let paragraph = NSMutableParagraphStyle()
     paragraph.alignment = .center
     let attributedText = NSMutableAttributedString(string: text, attributes: [

@@ -525,7 +525,7 @@ $Source $Yail
   (set-and-coerce-property! 'WelcomeLabel 'HasMargins #f 'boolean)
   (set-and-coerce-property! 'WelcomeLabel 'Width -2 'number)
   (set-and-coerce-property! 'WelcomeLabel 'TextAlignment 1 'number)
-  (set-and-coerce-property! 'WelcomeLabel 'Text "New to MIT App Inventor?\nTry our beginner tutorials\nby opening" 'text)
+  (set-and-coerce-property! 'WelcomeLabel 'Text "New to App Inventor?\nTry our beginner tutorials\nby opening" 'text)
 )
 
 ;;; TutorialLink
