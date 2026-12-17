@@ -1130,6 +1130,10 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Title Bar on ListData property editor")
   String listDataAddDataTitle();
 
+  @DefaultMessage("Add Parameters to the Tool")
+  @Description("Title bar on the Tool parameter editor")
+  String toolAddParameterTitle();
+
   @DefaultMessage("Main Text")
   @Description("Column header for main text on ListData property editor")
   String listDataMainTextHeader();

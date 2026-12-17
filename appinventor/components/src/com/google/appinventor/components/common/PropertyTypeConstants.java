@@ -453,4 +453,6 @@ public class PropertyTypeConstants {
    * Dynamic Android minimum SDK selector.
    */
   public static final String PROPERTY_TYPE_ANDROID_MIN_SDK = "android_min_sdk";
+
+  public static final String PROPERTY_TYPE_TOOL_ADD_PARAMETER = "ToolAddParameter";
 }

@@ -54,8 +54,12 @@ import java.io.IOException;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -97,6 +101,8 @@ public class ChatBot extends AndroidNonvisibleComponent {
   private String serviceURL = CHATBOT_SERVICE_URL;    // The service URL to use
   private String apiURL = CHATBOT_API_URL;    // The API URL to fetch models & providers list
 
+  private final Set<ChatBotToolCallListener> toolCallListeners = new HashSet<>();
+
   /**
    * Creates a new component.
    *
@@ -104,6 +110,61 @@ public class ChatBot extends AndroidNonvisibleComponent {
    */
   public ChatBot(ComponentContainer container) {
     super(container.$form());
+  }
+
+  void addToolCallListener(ChatBotToolCallListener listener) {
+    synchronized (toolCallListeners) {
+      toolCallListeners.add(listener);
+    }
+  }
+
+  void removeToolCallListener(ChatBotToolCallListener listener) {
+    synchronized (toolCallListeners) {
+      toolCallListeners.remove(listener);
+    }
+  }
+
+  void dispatchToolCalls(final List<ChatBotToken.toolcall> calls) {
+    form.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        List<ChatBotToolCallListener> listeners;
+        synchronized (toolCallListeners) {
+          listeners = new ArrayList<>(toolCallListeners);
+        }
+        for (ChatBotToolCallListener listener : listeners) {
+          listener.onToolCalls(calls);
+        }
+      }
+    });
+  }
+
+  // private boolean first;
+  // @SimpleFunction(description = "test add tool call")
+  // public void TestToolCall() {
+  //   first = false;
+  //   dispatchToolCall("1", "WaterPlantTool", "{\"duration\":2000}");
+  // }
+
+  // void mockToolResult(String callID, String result) {
+  //   if (!first) {
+  //     first = true;
+  //     dispatchToolCall("2", "LightPlantTool", "{\"duration\":2000}");
+  //     return;
+  //   }
+  //   GotResponse("Plant watered and light turned on successfully");
+  // }
+
+  // acutual foward back to server
+  void sendToolResults(Map<String, String> results) {
+    final Map<String, String> resultsCopy = new HashMap<>(results);
+    final String requestUuid = uuid;
+    AsynchUtil.runAsynchronously(new Runnable() {
+      @Override
+      public void run() {
+        performToolCallRequest(requestUuid, resultsCopy);
+      }
+    });
   }
 
   @SimpleFunction(description = "Reset the current conversation, Chat bot will forget " +
@@ -223,6 +284,15 @@ public class ChatBot extends AndroidNonvisibleComponent {
         .setDoimage(doImage)
         .setProvider(provider)
         .setQuestion(question);
+
+      List<ChatBotToolCallListener> listeners;
+      synchronized (toolCallListeners) {
+        listeners = new ArrayList<>(toolCallListeners);
+      }
+      for (ChatBotToolCallListener listener : listeners) {
+        builder.addAllTools(listener.getToolDefinitions());
+      }
+
       if (!system.equals("") && uuid.equals("")) {
         builder = builder.setSystem(system);
       }
@@ -248,6 +318,71 @@ public class ChatBot extends AndroidNonvisibleComponent {
             ChatBotToken.response response = ChatBotToken.response.parseFrom(content);
             ChatBot.this.uuid = response.getUuid();
             parseResponse(response, doImage);
+          } catch (Exception e) {
+            Log.e(LOG_TAG, "Error parsing response from ChatBot", e);
+            ErrorOccurred(responseCode, "Error parsing response from ChatBot");
+          }
+        }
+      });
+    } catch (Exception e) {
+      ErrorOccurred(responseCode, "Error talking to ChatBot proxy");
+    }
+  }
+
+  private void performToolCallRequest(String uuid, Map<String, String> results) {
+    String iToken;
+    int responseCode = -1;   // A reasonable default
+    try {
+      // Log.d(LOG_TAG, "performRequest: apiKey = " + apiKey);
+      if (!token.equals("") && token.substring(0, 1).equals("%")) {
+        iToken = token.substring(1);
+      } else {
+        iToken = token;
+      }
+      byte [] decodedToken = Base58Util.decode(iToken);
+      ChatBotToken.token token = ChatBotToken.token.parseFrom(decodedToken);
+      ChatBotToken.request.Builder builder = ChatBotToken.request.newBuilder()
+        .setToken(token)
+        .setUuid(uuid)
+        .setProvider(provider);
+      for (Map.Entry<String, String> result : results.entrySet()) {
+        builder.addToolResponses(ChatBotToken.toolresponse.newBuilder()
+            .setId(result.getKey())
+            .setContent(result.getValue())
+            .build());
+      }
+      if (!system.equals("") && uuid.equals("")) {
+        builder = builder.setSystem(system);
+      }
+      if (apiKey != null && !apiKey.equals("")) {
+        builder = builder.setApikey(apiKey);
+      }
+      if (!model.isEmpty()) {
+        builder.setModel(model);
+      }
+
+      // is it necessary to send tools every time?
+      List<ChatBotToolCallListener> listeners;
+      synchronized (toolCallListeners) {
+        listeners = new ArrayList<>(toolCallListeners);
+      }
+      for (ChatBotToolCallListener listener : listeners) {
+        builder.addAllTools(listener.getToolDefinitions());
+      }
+
+      ChatBotToken.request request = builder.build();
+
+      HttpUtil.post(LOG_TAG, serviceURL, request.toByteArray(), new HttpUtil.HttpCallback() {
+        @Override
+        public void onResponse(int responseCode, byte[] content, String error) {
+          if (error != null) {
+            ErrorOccurred(responseCode, error);
+            return;
+          }
+          try {
+            ChatBotToken.response response = ChatBotToken.response.parseFrom(content);
+            ChatBot.this.uuid = response.getUuid();
+            parseResponse(response, false);
           } catch (Exception e) {
             Log.e(LOG_TAG, "Error parsing response from ChatBot", e);
             ErrorOccurred(responseCode, "Error parsing response from ChatBot");
@@ -537,7 +672,11 @@ public class ChatBot extends AndroidNonvisibleComponent {
     if (DEBUG) {
       Log.d(LOG_TAG, "parseResponse: responseImage = " + responseImage);
     }
-    if (responseImage != null && responseImage.length > 0) { // doImage == true implied here
+    if (response.getToolcallsCount() > 0) { // if there are still tool calls left to make
+      dispatchToolCalls(response.getToolcallsList());
+      return;
+    }
+    else if (responseImage != null && responseImage.length > 0) { // doImage == true implied here
       try {
         File outFile = FileUtil.getOutputFile("ChatBotImage");
         FileOutputStream out = new FileOutputStream(outFile);
@@ -557,9 +696,9 @@ public class ChatBot extends AndroidNonvisibleComponent {
     } else if (doImage) { // If we asked for an image, but didn't get one, still
       // trigger "GotResponseWithImage, but provide an empty string for the image
       GotResponseWithImage(responseText, "");
-    } else {
+    }
+    else {
       GotResponse(responseText);
     }
   }
 }
-
