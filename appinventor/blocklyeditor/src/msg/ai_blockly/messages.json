@@ -930,6 +930,8 @@
 	"Blockly.Msg.REPL_COMPANION_VERSION_CHECK": "Companion Version Check",
 	"Blockly.Msg.REPL_COMPANION_OUT_OF_DATE": "Your Companion App is out of date. Click 'OK' to start the update. Watch your ",
 	"Blockly.Msg.REPL_COMPANION_OUT_OF_DATE2": "Your Companion App is out of date. Restart the Companion and use it to scan the QRCode below in order to update",
+	"Blockly.Msg.REPL_COMPANION_UPDATE_ANDROID": "Your Companion App is out of date, so blocks that changed recently may not work.<br/><br/>If you installed the MIT AI2 Companion from Google Play, update it in Google Play. Otherwise, restart the Companion and use it to scan the QR code below to install the update.<br/><br/>Then connect again.",
+	"Blockly.Msg.REPL_COMPANION_UPDATE_IOS": "Your Companion App is out of date, so blocks that changed recently may not work.<br/><br/>Open the App Store and update MIT App Inventor, then connect again.",
 	"Blockly.Msg.REPL_EMULATORS": "emulator's",
 	"Blockly.Msg.REPL_DEVICES": "device's",
 	"Blockly.Msg.REPL_APPROVE_UPDATE": " screen because you will be asked to approve the update.",

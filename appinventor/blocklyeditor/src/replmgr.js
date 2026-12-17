@@ -1672,9 +1672,12 @@ Blockly.ReplMgr.rendezvousDone = function() {
         if (!rs.version || (rs.android && !Blockly.ReplMgr.acceptableVersion(rs.version))) {
             if (top.COMPANION_UPDATE_URL1 && !rs.isUSB) {
                 var url = top.location.origin + top.COMPANION_UPDATE_URL1;
+                var message = rs.android ?
+                    Blockly.Msg.REPL_COMPANION_UPDATE_ANDROID + '<br/>' +
+                    Blockly.ReplMgr.makeqrcode(url) :
+                    Blockly.Msg.REPL_COMPANION_UPDATE_IOS;
                 var dialog = new Blockly.Util.Dialog(Blockly.Msg.REPL_COMPANION_VERSION_CHECK,
-                                                     Blockly.Msg.REPL_COMPANION_OUT_OF_DATE2 + '<br/>' +
-                                                     Blockly.ReplMgr.makeqrcode(url),
+                                                     message,
                                                      Blockly.Msg.REPL_OK, false,
                                                      Blockly.Msg.REPL_NOT_NOW, 0,
                                                      function(response) {
