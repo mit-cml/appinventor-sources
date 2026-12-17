@@ -1065,6 +1065,10 @@ public final class YoungAndroidFormUpgrader {
       // TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
       srcCompVersion = 8;
     }
+    if (srcCompVersion < 9) {
+      // ShowKeyboard and HideKeyboard was added (via TextBoxBase)
+      srcCompVersion = 9;
+    }
     return srcCompVersion;
   }
 
@@ -1739,6 +1743,10 @@ public final class YoungAndroidFormUpgrader {
       // TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
       srcCompVersion = 8;
     }
+    if (srcCompVersion < 9) {
+      // ShowKeyboard and HideKeyboard was added (via TextBoxBase)
+      srcCompVersion = 9;
+    }
     return srcCompVersion;
   }
 
@@ -2170,6 +2178,11 @@ public final class YoungAndroidFormUpgrader {
     if (srcCompVersion < 15) {
       // TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
       srcCompVersion = 15;
+    }
+    if (srcCompVersion < 16) {
+      // ShowKeyboard was added (via TextBoxBase)
+      // HideKeyboard moved to TextBoxBase
+      srcCompVersion = 16;
     }
     return srcCompVersion;
   }
