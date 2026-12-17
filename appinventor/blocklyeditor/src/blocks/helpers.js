@@ -314,7 +314,7 @@ Blockly.Blocks['helpers_assets'] = {
       }
     }
 
-    return [['', '']]
+    return [[Blockly.Msg.LANG_ASSET_NONE, '']];
   },
 
   typeblock: function() {
