@@ -19,10 +19,14 @@ Please check off the part of the system that is affected by the bug.
 - [ ] Designer
 - [ ] Blocks editor
 - [ ] Projects Explorer
-- [ ] Android Companion
-- [ ] iOS Companion
-- [ ] Android Compiled APK/AAB
-- [ ] iOS Compiled IPA
+- [ ] Platform: Android
+    - [ ] Companion
+    - [ ] Compiled App (APK)
+    - [ ] Compiled app (AAB)
+- [ ] Platform: iOS
+    - [ ] Companion
+    - [ ] Compiled App
+- [ ] Platform: Web
 - [ ] Buildserver
 - [ ] Debugging
 - [ ] Other... (please describe)
