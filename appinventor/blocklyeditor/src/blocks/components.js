@@ -443,15 +443,43 @@ Blockly.Blocks.component_event = {
     }
     return params;
   },
+  // logic here
   getDefaultParameters_: function () {
     var eventType = this.getEventTypeObject();
+    var eventParameters = (eventType && eventType.parameters) || [];
+    var componentType = String(this.typeName || '').split('.').pop();
+    var instanceName = this.instanceName || this.getFieldValue('COMPONENT_SELECTOR');
+    if (!this.isGeneric && componentType === 'Tool' && this.eventName === 'ToolRequested' &&
+        instanceName && top.BlocklyPanel_getComponentInstancePropertyValue) {
+      var configuredParameters = top.BlocklyPanel_getComponentInstancePropertyValue(
+          instanceName, 'ToolInputParameters');
+      if (configuredParameters) {
+        try {
+          var definitions = JSON.parse(configuredParameters);
+          if (Array.isArray(definitions) && definitions.length > 0 &&
+              definitions.every(function (definition) {
+                return definition && typeof definition.name === 'string' &&
+                    definition.name.trim().length > 0;
+              })) {
+            return definitions.map(function (definition) {
+              return {
+                name: definition.name,
+                type: definition.type || 'any'
+              };
+            });
+          }
+        } catch (e) {
+          console.warn('Unable to parse ToolInputParameters for ' + instanceName, e);
+        }
+      }
+    }
     if (this.isGeneric) {
       return [
           {name:'component', type:'component'},
           {name:'notAlreadyHandled', type: 'boolean'}
-        ].concat((eventType && eventType.parameters) || []);
+        ].concat(eventParameters);
     }
-    return (eventType && eventType.parameters) || [];
+    return eventParameters;
   },
   getExplicitParameterNames_: function () {
     return this.parameterNames;
@@ -624,7 +652,7 @@ Blockly.Blocks.component_event = {
       }
       // check parameters
       var varList = this.getVars();
-      var params = event.parameters;
+      var params = this.getDefaultParameters_();
       if (this.isGeneric) {
         varList.splice(0, 2);  // remove component and wasDefined parameters
                                // since we know they are well-defined
