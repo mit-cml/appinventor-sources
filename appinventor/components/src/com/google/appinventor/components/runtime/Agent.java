@@ -51,11 +51,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -92,8 +95,9 @@ public class Agent extends AndroidNonvisibleComponent implements ChatBotToolCall
 
   private ChatBot chatbot = null;
   private Agent agent = null;
-  private Tool pendingTool;
-  private String pendingToolCallID;
+  private final Set<String> pendingToolCallIDs = new HashSet<>();
+  private final Map<String, String> resultsByCallID = new HashMap<>();
+
 
   /**
    * Creates a new component.
@@ -121,6 +125,16 @@ public class Agent extends AndroidNonvisibleComponent implements ChatBotToolCall
   public void GotResponse(final String responseText) {
   }
 
+  // converts tools into protobuf defintions
+  @Override
+  public List<ChatBotToken.tooldef> getToolDefinitions() {
+  List<ChatBotToken.tooldef> definitions = new ArrayList<>();
+  for (Tool tool : tools) {
+    definitions.add(tool.getToolDefinition());
+  }
+  return definitions;
+  }
+
   private final List<Tool> tools = new ArrayList<>();
 
   void registerTool(Tool tool) {
@@ -134,17 +148,23 @@ public class Agent extends AndroidNonvisibleComponent implements ChatBotToolCall
   }
 
   @Override
-  public void onToolCall(final String callID, final String toolName, final String arguments) {
-    // test
-    // ToolCallReceived(toolName, arguments);
+  public void onToolCalls(List<ChatBotToken.toolcall> calls) {
+    pendingToolCallIDs.clear();
+    resultsByCallID.clear();
+    for (ChatBotToken.toolcall call : calls) {
+      pendingToolCallIDs.add(call.getId());
+      resultsByCallID.put(call.getId(), null);
+    }
 
-    for (Tool tool : tools) {
-      if (toolName.equals(tool.getToolName())) {
-        pendingTool = tool;
-        pendingToolCallID = callID;
-        tool.dispatchToolRequest(arguments);
-        return;
+    for (ChatBotToken.toolcall call : calls) {
+      Tool matchingTool = null;
+      for (Tool tool : tools) {
+        if (call.getName().equals(tool.getToolName())) {
+          matchingTool = tool;
+          break;
+        }
       }
+      matchingTool.dispatchToolRequest(call.getId(), call.getArgs());
     }
   }
 
@@ -153,12 +173,14 @@ public class Agent extends AndroidNonvisibleComponent implements ChatBotToolCall
     EventDispatcher.dispatchEvent(this, "ToolCallReceived", toolName, arguments);
   }
 
-  void reportToolResult(Tool tool, String result) {
-    String callID = pendingToolCallID;
-    pendingTool = null;
-    pendingToolCallID = null;
-    chatbot.mockToolResult(callID, result);
-    // chatbot.sendToolRequest(callID, result);
+  void reportToolResult(Tool tool, String callID, String result) {
+    pendingToolCallIDs.remove(callID);
+    resultsByCallID.put(callID, result);
+
+    if (pendingToolCallIDs.isEmpty()) {
+      chatbot.sendToolResults(resultsByCallID);
+      resultsByCallID.clear();
+    }
   }
   // @DesignerProperty(editorType = PropertyTypeConstants.PROPERTY_TYPE_TEXTAREA,
   //   defaultValue = "")

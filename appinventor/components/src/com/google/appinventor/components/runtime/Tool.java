@@ -94,6 +94,8 @@ public class Tool extends AndroidNonvisibleComponent {
 
   private Agent agent;
   private String description = "";
+  private String activeCallID;
+
   /**
    * Creates a new component.
    *
@@ -131,9 +133,31 @@ public class Tool extends AndroidNonvisibleComponent {
     return componentName;
   }
 
+  ChatBotToken.tooldef getToolDefinition() {
+  ChatBotToken.tooldef.Builder definition = ChatBotToken.tooldef.newBuilder()
+      .setName(getToolName());
+
+  if (!description.isEmpty()) {
+    definition.setDescription(description);
+  }
+
+  for (YailDictionary parameter : toolParameters) {
+    // assume user filled in all fields and all params required
+    ChatBotToken.toolargdef.Builder argument =
+        ChatBotToken.toolargdef.newBuilder()
+          .setName((String) parameter.get(PARAM_NAME))
+          .setType((String) parameter.get(PARAM_TYPE))
+          .setDescription((String) parameter.get(PARAM_DESCRIPTION));
+    definition.addArgs(argument.build());
+  }
+
+  return definition.build();
+}
+
   @SimpleFunction(description = "test")
   public void ReportToolResult(final String result) {
-    agent.reportToolResult(this, result);
+    agent.reportToolResult(this, activeCallID, result);
+    activeCallID = null;
   }
 
   @SimpleEvent(description="")
@@ -143,12 +167,23 @@ public class Tool extends AndroidNonvisibleComponent {
 
   @SimpleEvent(description = "Event fired when the tool is requested.")
   public void ToolRequested(YailDictionary parameters) {
-    EventDispatcher.dispatchEvent(this, "ToolRequested", parameters);
+    if (toolParameters.isEmpty()) {
+      EventDispatcher.dispatchEvent(this, "ToolRequested", parameters);
+      return;
+    }
+
+    Object[] eventParameters = new Object[toolParameters.size()];
+    for (int i = 0; i < toolParameters.size(); i++) {
+      String name = (String) toolParameters.get(i).get(PARAM_NAME);
+      eventParameters[i] = parameters.get(name);
+    }
+    EventDispatcher.dispatchEvent(this, "ToolRequested", eventParameters);
   }
 
-  void dispatchToolRequest(String arguments) {
+  void dispatchToolRequest(String callID, String arguments) {
+    activeCallID = callID;
     try {
-      // json is values passed into tool (hardcoded atm)
+      // json is values passed into tool
       // what about if toolParameters is empty? doesnt handle that mismatch yet
       JSONObject json = new JSONObject(arguments);
       YailDictionary parameters = new YailDictionary();
@@ -165,18 +200,14 @@ public class Tool extends AndroidNonvisibleComponent {
         continue;
         }
 
-        // need ot handle type errors but type is a string
-        // if ((json.get(name)) instanceof type) {
-        //   throw new JSONException("parameter value " + name + "is wrong type");
-        // }
+        // need to handle type errors but type is a string
+
         parameters.put(name, json.get(name));
       }
       ToolRequested(parameters);
 
     } catch (JSONException e) {
       Log.e(LOG_TAG, "Invalid tool arguments", e);
-      // form.dispatchErrorOccurredEvent(this, "ToolRequested",
-      //   ErrorMessages.ERROR_DEFAULT, e.getMessage());
       ToolRequestError(e.getMessage());
     }
   }
