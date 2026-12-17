@@ -16,6 +16,7 @@ import com.google.appinventor.client.widgets.DropDownItem;
 import com.google.appinventor.client.widgets.TextButton;
 
 import com.google.appinventor.shared.rpc.user.Config;
+import com.google.appinventor.shared.util.AccountUtil;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
@@ -127,6 +128,13 @@ public class TopPanel extends Composite {
       viewTrash.removeFromParent();
     }
 
+    if (ode.isAnonUser()) {
+      final String returnCode = AccountUtil.accountToCode(ode.getUser().getUserEmail());
+      accountButton.addItem(0, new DropDownItem("ReturnCode", MESSAGES.anonymousReturnCode(returnCode)
+          + "&nbsp;<span class=\"material-icons\" style=\"font-size: 10pt\">content_copy</span>",
+          () -> copyReturnCode(returnCode, MESSAGES.copyReturnCodePrompt())));
+    }
+
     // Language
     List<DropDownItem> languageItems = Lists.newArrayList();
     for (String localeName : LocaleInfo.getAvailableLocaleNames()) {
@@ -170,6 +178,38 @@ public class TopPanel extends Composite {
   public void showUserEmail(String email) {
     accountButton.setCaption(email);
   }
+
+  private static native void copyReturnCode(String code, String prompt) /*-{
+    var fallback = $entry(function() {
+      var input = $doc.createElement('textarea');
+      input.value = code;
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      $doc.body.appendChild(input);
+      var previousFocus = $doc.activeElement;
+      var copied = false;
+      try {
+        input.focus();
+        input.select();
+        copied = $doc.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      } finally {
+        $doc.body.removeChild(input);
+        if (previousFocus) {
+          previousFocus.focus();
+        }
+      }
+      if (!copied) {
+        $wnd.prompt(prompt, code);
+      }
+    });
+    if ($wnd.navigator.clipboard && $wnd.navigator.clipboard.writeText) {
+      $wnd.navigator.clipboard.writeText(code)['catch'](fallback);
+    } else {
+      fallback();
+    }
+  }-*/;
 
   private static class WindowOpenClickHandler implements ClickHandler {
     private final String url;

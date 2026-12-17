@@ -112,6 +112,30 @@ public final class ContextMenu {
     return menuItem;
   }
 
+  public MenuItem insertItem(int index, String text, boolean asHtml, final Command command, final String style) {
+    MenuItem menuItem = new MenuItem(text, asHtml, new Command() {
+      @Override
+      public void execute() {
+        hide();
+        if (command != null) {
+          command.execute();
+        }
+      }
+    });
+    if (command == null) {
+      menuItem.setEnabled(false);
+    }
+    if (style != null) {
+      menuItem.setStylePrimaryName(style);
+    } else {
+      menuItem.setStylePrimaryName("ode-ContextMenuItem");
+    }
+    Roles.getMenuitemRole().set(menuItem.getElement());
+    menuBar.insertItem(menuItem, index);
+    menuItems.add(index, menuItem); // Track for type-ahead
+    return menuItem;
+  }
+
   /**
    * Removes a menu item from the context menu.
    *
