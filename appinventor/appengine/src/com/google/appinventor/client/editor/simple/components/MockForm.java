@@ -1099,7 +1099,6 @@ public final class MockForm extends MockDesignerRoot implements DesignerRootComp
     } else {
       formWidget.setStylePrimaryName("ode-SimpleMockForm");
     }
-    MockComponentsUtil.resetWidgetBackgroundColor(rootPanel);
 
     // Resetting the MockForm with new preview styles
     if (idxPhonePreviewStyle == 0) {
