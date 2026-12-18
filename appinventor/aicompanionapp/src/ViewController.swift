@@ -9,12 +9,10 @@ import AVKit
 import Zip
 
 private enum CompanionPalette {
-  static let headerBackground = UIColor(named: "CompanionHeaderBackground")!
   static let connectBackground = UIColor(named: "CompanionConnectBackground")!
   static let scanBackground = UIColor(named: "CompanionScanBackground")!
   static let libraryBackground = UIColor(named: "CompanionLibraryBackground")!
   static let bodyText = UIColor(named: "CompanionBodyText")!
-  static let link = UIColor(named: "CompanionTutorialLink")!
   static let placeholder = UIColor(named: "CompanionCodePlaceholder")!
 }
 
@@ -205,7 +203,6 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
           attributes: [.foregroundColor: CompanionPalette.placeholder])
       }
 
-      configureInstructionHeader()
       connectButton = form.view.viewWithTag(4) as! UIButton?
       barcodeButton = form.view.viewWithTag(5) as! UIButton?
       libraryButton = form.view.viewWithTag(7) as! UIButton?
@@ -273,38 +270,6 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     item.rightBarButtonItems = [helpMenuButton]
   }
 
-  /// Lays out the connection instructions inside the Home header.
-  private func configureInstructionHeader() {
-    guard let header = form.view.viewWithTag(9), header.subviews.isEmpty else {
-      return
-    }
-    header.backgroundColor = CompanionPalette.headerBackground
-    header.isUserInteractionEnabled = false
-    let lines = ["Type in the 6-Character Code", "OR", "Scan the QR Code"]
-    let labels: [UILabel] = lines.map { line in
-      let label = UILabel()
-      label.text = line
-      label.font = UIFont.systemFont(ofSize: 16)
-      label.textColor = .white
-      label.textAlignment = .center
-      label.numberOfLines = 0
-      return label
-    }
-    labels.first?.accessibilityTraits = .header
-    let stack = UIStackView(arrangedSubviews: labels)
-    stack.axis = .vertical
-    stack.alignment = .fill
-    stack.spacing = 4
-    stack.translatesAutoresizingMaskIntoConstraints = false
-    header.addSubview(stack)
-    NSLayoutConstraint.activate([
-      stack.topAnchor.constraint(equalTo: header.topAnchor, constant: 12),
-      stack.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: 16),
-      stack.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: -16),
-      stack.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -12)
-    ])
-  }
-
   /// Gives a home button its title and colours. Sizes come from the storyboard.
   private func styleHomeButton(_ button: UIButton?, title: String, background: UIColor) {
     guard let button = button else {
@@ -326,6 +291,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
 
   private func configureHomeContent() {
     guard let content = form.view.viewWithTag(8), let scrollView = content.superview as? UIScrollView,
+          let brandingTutorial = content.viewWithTag(10),
           let barcodeButton = barcodeButton, let libraryButton = libraryButton else {
       return
     }
@@ -333,36 +299,6 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     // Fit the checkbox to its label when the control's intrinsic width is larger.
     legacyCheckbox.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     content.addSubview(legacyCheckbox)
-
-    let address = "https://appinventor.mit.edu/get-started"
-    let text = "New to App Inventor?\nTry our beginner tutorials\nby opening\n\(address)\non your computer"
-    let paragraph = NSMutableParagraphStyle()
-    paragraph.alignment = .center
-    let attributedText = NSMutableAttributedString(string: text, attributes: [
-      .font: UIFont.systemFont(ofSize: 16),
-      .foregroundColor: CompanionPalette.bodyText,
-      .paragraphStyle: paragraph
-    ])
-    // The address is the only bold text on the home screen.
-    let addressRange = (text as NSString).range(of: address)
-    attributedText.addAttribute(.link, value: address, range: addressRange)
-    attributedText.addAttribute(.font, value: UIFont.boldSystemFont(ofSize: 16), range: addressRange)
-
-    let tutorial = UITextView()
-    tutorial.translatesAutoresizingMaskIntoConstraints = false
-    tutorial.backgroundColor = .clear
-    tutorial.isEditable = false
-    tutorial.isSelectable = true
-    tutorial.isScrollEnabled = false
-    tutorial.textContainerInset = .zero
-    tutorial.textContainer.lineFragmentPadding = 0
-    tutorial.attributedText = attributedText
-    tutorial.linkTextAttributes = [
-      .foregroundColor: CompanionPalette.link,
-      .font: UIFont.boldSystemFont(ofSize: 16),
-      .underlineStyle: NSUnderlineStyle.single.rawValue
-    ]
-    content.addSubview(tutorial)
 
     let versionLabel = UILabel()
     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
@@ -386,10 +322,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       legacyCheckbox.bottomAnchor.constraint(equalTo: libraryButton.topAnchor, constant: -3),
       legacyCheckbox.centerXAnchor.constraint(equalTo: content.centerXAnchor),
       legacyCheckbox.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor, constant: -48),
-      tutorial.topAnchor.constraint(equalTo: libraryButton.bottomAnchor, constant: 32),
-      tutorial.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
-      tutorial.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
-      footer.topAnchor.constraint(greaterThanOrEqualTo: tutorial.bottomAnchor, constant: 16),
+      footer.topAnchor.constraint(greaterThanOrEqualTo: brandingTutorial.bottomAnchor, constant: 16),
       footer.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
       footer.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
       footer.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
@@ -403,6 +336,11 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     }
     if #available(iOS 16.0, *) {
       item.style = .navigator
+      // Clear the Home overrides so the project's PrimaryColor and Theme control the bar.
+      item.standardAppearance = nil
+      item.scrollEdgeAppearance = nil
+      item.compactAppearance = nil
+      item.compactScrollEdgeAppearance = nil
     } else {
       item.titleView = nil
       item.leftBarButtonItem = nil

@@ -4,6 +4,7 @@
     <dependencies>
         <deployment identifier="iOS"/>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23721"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -26,11 +27,43 @@
                                     <view tag="8" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="home-scroll-content">
                                         <rect key="frame" x="0.0" y="0.0" width="414" height="600"/>
                                         <subviews>
-                                            <view userInteractionEnabled="NO" tag="9" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="fs4-4D-vvR" userLabel="Instruction Header">
+                                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="fs4-4D-vvR" userLabel="Instruction Header">
                                                 <rect key="frame" x="0.0" y="0.0" width="414" height="90"/>
-                                                <color key="backgroundColor" red="0.31372549019607843" green="0.31372549019607843" blue="0.31372549019607843" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <subviews>
+                                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="home-instructions-stack">
+                                                        <rect key="frame" x="16" y="12" width="382" height="66"/>
+                                                        <subviews>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Type in the 6-Character Code" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="home-instructions-code">
+                                                                <rect key="frame" x="0.0" y="0.0" width="382" height="19.333333333333332"/>
+                                                                <accessibility key="accessibilityConfiguration">
+                                                                    <accessibilityTraits key="traits" header="YES"/>
+                                                                </accessibility>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <nil key="highlightedColor"/>
+                                                            </label>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="OR" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="home-instructions-or">
+                                                                <rect key="frame" x="0.0" y="23.333333333333332" width="382" height="19.333333333333332"/>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <nil key="highlightedColor"/>
+                                                            </label>
+                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="Scan the QR Code" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="home-instructions-qr">
+                                                                <rect key="frame" x="0.0" y="46.666666666666664" width="382" height="19.333333333333332"/>
+                                                                <fontDescription key="fontDescription" type="system" pointSize="16"/>
+                                                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                <nil key="highlightedColor"/>
+                                                            </label>
+                                                        </subviews>
+                                                    </stackView>
+                                                </subviews>
+                                                <color key="backgroundColor" name="CompanionHeaderBackground"/>
                                                 <constraints>
                                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="80" id="gH7-ya-JMI"/>
+                                                    <constraint firstItem="home-instructions-stack" firstAttribute="top" secondItem="fs4-4D-vvR" secondAttribute="top" constant="12" id="home-instructions-top"/>
+                                                    <constraint firstItem="home-instructions-stack" firstAttribute="leading" secondItem="fs4-4D-vvR" secondAttribute="leading" constant="16" id="home-instructions-leading"/>
+                                                    <constraint firstAttribute="trailing" secondItem="home-instructions-stack" secondAttribute="trailing" constant="16" id="home-instructions-trailing"/>
+                                                    <constraint firstAttribute="bottom" secondItem="home-instructions-stack" secondAttribute="bottom" constant="12" id="home-instructions-bottom"/>
                                                 </constraints>
                                             </view>
                                             <textField opaque="NO" clipsSubviews="YES" tag="3" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="6-Character Code" textAlignment="center" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="gxM-wq-OQv">
@@ -60,6 +93,23 @@
                                                 </constraints>
                                                 <state key="normal" title="My Saved Apps"/>
                                             </button>
+                                            <view tag="10" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="tYG-vD-XkI" userLabel="Branding Tutorial">
+                                                <rect key="frame" x="24" y="377.33333333333331" width="366" height="0.0"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" textAlignment="center" lineBreakMode="wordWrap" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="AjB-36-hkl">
+                                                        <rect key="frame" x="0.0" y="0.0" width="366" height="0.0"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                                        <nil key="textColor"/>
+                                                        <nil key="highlightedColor"/>
+                                                    </label>
+                                                </subviews>
+                                                <constraints>
+                                                    <constraint firstItem="AjB-36-hkl" firstAttribute="top" secondItem="tYG-vD-XkI" secondAttribute="top" id="home-tutorial-label-top"/>
+                                                    <constraint firstItem="AjB-36-hkl" firstAttribute="leading" secondItem="tYG-vD-XkI" secondAttribute="leading" id="home-tutorial-label-leading"/>
+                                                    <constraint firstItem="AjB-36-hkl" firstAttribute="trailing" secondItem="tYG-vD-XkI" secondAttribute="trailing" id="home-tutorial-label-trailing"/>
+                                                    <constraint firstItem="AjB-36-hkl" firstAttribute="bottom" secondItem="tYG-vD-XkI" secondAttribute="bottom" id="home-tutorial-label-bottom"/>
+                                                </constraints>
+                                            </view>
                                         </subviews>
                                         <constraints>
                                             <constraint firstAttribute="trailing" secondItem="gxM-wq-OQv" secondAttribute="trailing" constant="32.0" id="9MB-fn-p3n"/>
@@ -77,6 +127,9 @@
                                             <constraint firstItem="QmI-n4-yhD" firstAttribute="width" secondItem="home-scroll-content" secondAttribute="width" multiplier="3:4" id="hB5-sc-W30"/>
                                             <constraint firstItem="gxM-wq-OQv" firstAttribute="leading" secondItem="home-scroll-content" secondAttribute="leading" constant="32.0" id="Z08-jF-MP0"/>
                                             <constraint firstItem="aRs-fg-c7M" firstAttribute="top" secondItem="QmI-n4-yhD" secondAttribute="bottom" constant="60" id="anh-LN-6Uc"/>
+                                            <constraint firstItem="tYG-vD-XkI" firstAttribute="top" secondItem="aRs-fg-c7M" secondAttribute="bottom" constant="32" id="home-tutorial-top"/>
+                                            <constraint firstItem="tYG-vD-XkI" firstAttribute="leading" secondItem="home-scroll-content" secondAttribute="leading" constant="24" id="home-tutorial-leading"/>
+                                            <constraint firstItem="home-scroll-content" firstAttribute="trailing" secondItem="tYG-vD-XkI" secondAttribute="trailing" constant="24" id="home-tutorial-trailing"/>
                                         </constraints>
                                     </view>
                                 </subviews>
@@ -286,6 +339,9 @@
     </scenes>
     <resources>
         <image name="sortBtn" width="80" height="32"/>
+        <namedColor name="CompanionHeaderBackground">
+            <color red="0.313725" green="0.313725" blue="0.313725" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
