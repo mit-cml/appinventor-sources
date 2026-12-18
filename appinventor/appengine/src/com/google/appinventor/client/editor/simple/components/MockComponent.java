@@ -814,6 +814,10 @@ public abstract class MockComponent extends Composite implements PropertyChangeL
    */
   protected void setContainer(MockContainer container) {
     this.container = container;
+    if (this instanceof MockVisibleComponent) {
+      ((MockVisibleComponent) this).setCoordPropertiesVisible(
+          container instanceof MockAbsoluteArrangement);
+    }
   }
 
   /**
