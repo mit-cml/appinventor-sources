@@ -914,6 +914,7 @@
 	"Blockly.Msg.LANG_COMPONENT_BLOCK_EVERY_COMPONENT_TITLE_EVERY": "every",
 	"Blockly.Msg.LANG_SCREENS_TITLE": "Screen Name: ",
 	"Blockly.Msg.LANG_NO_ASSETS": "No available assets",
+	"Blockly.Msg.LANG_ASSET_NONE": "None",
 	"Blockly.Msg.LANG_NO_PROVIDERMODEL": "No known models",
 	"Blockly.Msg.LANG_CHATBOTPROVIDER_TITLE": "ChatBot Provider",
 	"Blockly.Msg.LANG_CHATBOTMODEL_TITLE": "ChatBot Model",
