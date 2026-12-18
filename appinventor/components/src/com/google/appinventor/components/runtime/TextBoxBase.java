@@ -6,6 +6,7 @@
 
 package com.google.appinventor.components.runtime;
 
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.widget.TextView;
@@ -32,6 +33,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.View.OnFocusChangeListener;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
 /**
@@ -534,6 +536,18 @@ public abstract class TextBoxBase extends AndroidViewComponent
     }
   }
 
+  /**
+   * Hides the keyboard. Single line text boxes also close
+   * it when the user presses the Done key.
+   */
+  @SimpleFunction(description = "Hides the keyboard. Single line text boxes also close "
+      + "it when the user presses the Done key.")
+  public void HideKeyboard() {
+    InputMethodManager imm =
+        (InputMethodManager) container.$context().getSystemService(Context.INPUT_METHOD_SERVICE);
+    imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+  }
+
   @SimpleFunction(description = "Repositions the cursor of the %type% before the character at the given"
       + " 1-indexed position. If the given position is larger than the length of the %type%, the cursor will be moved"
       + " to the end of the text; and if the given position is smaller or equal to 1, the cursor will be moved to the start.")
@@ -559,12 +573,27 @@ public abstract class TextBoxBase extends AndroidViewComponent
   }
 
   /**
-   * Request focus to current `%type%`.
+   * Sets the `%type%` active. On iOS this also shows the keyboard.
    */
-  @SimpleFunction(
-    description = "Sets the %type% active.")
+  @SimpleFunction(description = "Sets the %type% active. On iOS this also shows the keyboard.")
   public void RequestFocus() {
     view.requestFocus();
+  }
+
+  /**
+   * Sets the `%type%` active and shows the keyboard.
+   */
+  @SimpleFunction(description = "Sets the %type% active and shows the keyboard.")
+  public void ShowKeyboard() {
+    view.requestFocus();
+    view.post(new Runnable() {
+      @Override
+      public void run() {
+        InputMethodManager imm = (InputMethodManager) container.$context()
+            .getSystemService(Context.INPUT_METHOD_SERVICE);
+        imm.showSoftInput(view, InputMethodManager.SHOW_IMPLICIT);
+      }
+    });
   }
 
   // TextWatcher implementation

@@ -1240,6 +1240,10 @@ Users enter passwords in a password text box component, which hides the text tha
 
 {:.methods}
 
+{:id="PasswordTextBox.HideKeyboard" class="method"} <i/> HideKeyboard()
+: Hides the keyboard. Single line text boxes also close
+ it when the user presses the Done key.
+
 {:id="PasswordTextBox.MoveCursorTo" class="method"} <i/> MoveCursorTo(*position*{:.number})
 : Repositions the cursor of the PasswordTextBox before the character at the given 1-indexed position. If the given position is larger than the length of the PasswordTextBox, the cursor will be moved to the end of the text; and if the given position is smaller or equal to 1, the cursor will be moved to the start.
 
@@ -1250,7 +1254,10 @@ Users enter passwords in a password text box component, which hides the text tha
 : Repositions the cursor to the start of the PasswordTextBox's text.
 
 {:id="PasswordTextBox.RequestFocus" class="method"} <i/> RequestFocus()
-: Request focus to current `PasswordTextBox`.
+: Sets the `PasswordTextBox` active. On iOS this also shows the keyboard.
+
+{:id="PasswordTextBox.ShowKeyboard" class="method"} <i/> ShowKeyboard()
+: Sets the `PasswordTextBox` active and shows the keyboard.
 
 ## Screen  {#Screen}
 
@@ -1944,8 +1951,8 @@ Users enter text in a text box component.
 {:.methods}
 
 {:id="TextBox.HideKeyboard" class="method"} <i/> HideKeyboard()
-: Hide the keyboard. Only multiline text boxes need this. Single line text boxes close the
- keyboard when the users presses the Done key.
+: Hides the keyboard. Single line text boxes also close
+ it when the user presses the Done key.
 
 {:id="TextBox.MoveCursorTo" class="method"} <i/> MoveCursorTo(*position*{:.number})
 : Repositions the cursor of the TextBox before the character at the given 1-indexed position. If the given position is larger than the length of the TextBox, the cursor will be moved to the end of the text; and if the given position is smaller or equal to 1, the cursor will be moved to the start.
@@ -1957,7 +1964,10 @@ Users enter text in a text box component.
 : Repositions the cursor to the start of the TextBox's text.
 
 {:id="TextBox.RequestFocus" class="method"} <i/> RequestFocus()
-: Request focus to current `TextBox`.
+: Sets the `TextBox` active. On iOS this also shows the keyboard.
+
+{:id="TextBox.ShowKeyboard" class="method"} <i/> ShowKeyboard()
+: Sets the `TextBox` active and shows the keyboard.
 
 ## TimePicker  {#TimePicker}
 

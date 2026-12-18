@@ -289,6 +289,10 @@ An `EmailPicker` is a kind of text box. If the user begins entering the name or 
 
 {:.methods}
 
+{:id="EmailPicker.HideKeyboard" class="method"} <i/> HideKeyboard()
+: Hides the keyboard. Single line text boxes also close
+ it when the user presses the Done key.
+
 {:id="EmailPicker.MoveCursorTo" class="method"} <i/> MoveCursorTo(*position*{:.number})
 : Repositions the cursor of the EmailPicker before the character at the given 1-indexed position. If the given position is larger than the length of the EmailPicker, the cursor will be moved to the end of the text; and if the given position is smaller or equal to 1, the cursor will be moved to the start.
 
@@ -299,7 +303,10 @@ An `EmailPicker` is a kind of text box. If the user begins entering the name or 
 : Repositions the cursor to the start of the EmailPicker's text.
 
 {:id="EmailPicker.RequestFocus" class="method"} <i/> RequestFocus()
-: Request focus to current `EmailPicker`.
+: Sets the `EmailPicker` active. On iOS this also shows the keyboard.
+
+{:id="EmailPicker.ShowKeyboard" class="method"} <i/> ShowKeyboard()
+: Sets the `EmailPicker` active and shows the keyboard.
 
 ## PhoneCall  {#PhoneCall}
 

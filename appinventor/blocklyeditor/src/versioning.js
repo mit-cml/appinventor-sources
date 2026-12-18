@@ -2037,7 +2037,10 @@ Blockly.Versioning.AllUpgradeMaps =
       Blockly.Versioning.changeEventName("EmailPicker", "OnTextChanged", "TextChanged")],
 
     // AI2: TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
-    8: "noUpgrade"
+    8: "noUpgrade",
+
+    // ShowKeyboard and HideKeyboard was added (via TextBoxBase)
+    9: "noUpgrade",
 
   }, // End EmailPicker upgraders
 
@@ -2973,7 +2976,10 @@ Blockly.Versioning.AllUpgradeMaps =
       Blockly.Versioning.changeEventName("PasswordTextBox", "OnTextChanged", "TextChanged")],
 
     // AI2: TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
-    8: "noUpgrade"
+    8: "noUpgrade",
+
+    // ShowKeyboard and HideKeyboard was added (via TextBoxBase)
+    9: "noUpgrade",
 
   }, // End PasswordTextBox upgraders
 
@@ -3403,7 +3409,11 @@ Blockly.Versioning.AllUpgradeMaps =
       Blockly.Versioning.changeEventName("TextBox", "OnTextChanged", "TextChanged")],
 
     // AI2: TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
-    15: "noUpgrade"
+    15: "noUpgrade",
+
+    // ShowKeyboard was added (via TextBoxBase)
+    // HideKeyboard moved to TextBoxBase
+    16: "noUpgrade",
 
   }, // End TextBox upgraders
 

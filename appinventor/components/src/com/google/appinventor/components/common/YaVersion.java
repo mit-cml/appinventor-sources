@@ -646,7 +646,11 @@ public class YaVersion {
   // - BLOCKS_LANGUAGE_VERSION was incremented to 40.
   // For YOUNG_ANDROID_VERSION 240:
   // - BLOCKS_LANGUAGE_VERSION was incremented to 41.
-  public static final int YOUNG_ANDROID_VERSION = 240;
+  // For YOUNG_ANDROID_VERSION 241:
+  // - EMAILPICKER_COMPONENT_VERSION was incremented to 9.
+  // - PASSWORDTEXTBOX_COMPONENT_VERSION was incremented to 9.
+  // - TEXTBOX_COMPONENT_VERSION was incremented to 16.
+  public static final int YOUNG_ANDROID_VERSION = 241;
 
   // ............................... Blocks Language Version Number ...............................
 
@@ -1035,7 +1039,9 @@ public class YaVersion {
   // methods were added.
   // For EMAILPICKER_COMPONENT_VERSION 8:
   // - TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
-  public static final int EMAILPICKER_COMPONENT_VERSION = 8;
+  // For EMAILPICKER_COMPONENT_VERSION 9:
+  // - ShowKeyboard and HideKeyboard was added (via TextBoxBase)
+  public static final int EMAILPICKER_COMPONENT_VERSION = 9;
 
   // For FEATURE_COLLECTION_COMPONENT_VERSION 1:
   // - Initial FeatureCollection implementation for Maps
@@ -1448,7 +1454,9 @@ public class YaVersion {
   // methods were added.
   // For PASSWORDTEXTBOX_COMPONENT_VERSION 8:
   // - TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
-  public static final int PASSWORDTEXTBOX_COMPONENT_VERSION = 8;
+  // For PASSWORDTEXTBOX_COMPONENT_VERSION 9:
+  // - ShowKeyboard and HideKeyboard was added (via TextBoxBase)
+  public static final int PASSWORDTEXTBOX_COMPONENT_VERSION = 9;
 
   // For PEDOMETER_COMPONENT_VERSION 2:
   // - The step sensing algorithm was updated to be more accurate.
@@ -1599,7 +1607,10 @@ public class YaVersion {
   // methods were added.
   // For TEXTBOX_COMPONENT_VERSION 15:
   // - TextAlignment, FontBold, FontItalic, FontTypeface properties made visible in block editor.
-  public static final int TEXTBOX_COMPONENT_VERSION = 15;
+  // For TEXTBOX_COMPONENT_VERSION 16:
+  // - ShowKeyboard was added (via TextBoxBase)
+  // - HideKeyboard moved to TextBoxBase
+  public static final int TEXTBOX_COMPONENT_VERSION = 16;
 
   // For TEXTING_COMPONENT_VERSION 2:
   // Texting over Wifi was implemented using Google Voice
