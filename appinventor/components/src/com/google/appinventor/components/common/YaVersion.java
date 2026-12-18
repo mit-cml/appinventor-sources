@@ -645,6 +645,7 @@ public class YaVersion {
   // For YOUNG_ANDROID_VERSION 239:
   // - BLOCKS_LANGUAGE_VERSION was incremented to 40.
   // For YOUNG_ANDROID_VERSION 240:
+  // - BLOCKS_LANGUAGE_VERSION was incremented to 41.
   // - FORM_COMPONENT_VERSION was incremented to 33.
   public static final int YOUNG_ANDROID_VERSION = 240;
 
@@ -751,7 +752,9 @@ public class YaVersion {
   // - The Multiline Text block was added.
   // For BLOCKS_LANGUAGE_VERSION 40
   // - Add "titlecase" operator for text_changeCase block.
-  public static final int BLOCKS_LANGUAGE_VERSION = 40;
+  // For BLOCKS_LANGUAGE_VERSION 41
+  // - Rename option list key from Shape to ButtonShape.
+  public static final int BLOCKS_LANGUAGE_VERSION = 41;
 
   // ................................. Target SDK Version Number ..................................
 
