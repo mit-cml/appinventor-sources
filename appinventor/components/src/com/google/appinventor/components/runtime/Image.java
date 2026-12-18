@@ -85,6 +85,7 @@ public final class Image extends AndroidViewComponent {
       }
     };
     view.setFocusable(true);
+    view.setAdjustViewBounds(true);
 
     // Adds the component to its designated container
     container.$add(this);
