@@ -7,8 +7,11 @@ package com.google.appinventor.components.runtime;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewGroup.MarginLayoutParams;
 import android.widget.RelativeLayout;
 
 import com.google.appinventor.components.common.ComponentConstants;
@@ -27,14 +30,28 @@ import org.robolectric.shadows.ShadowMessageQueue;
  */
 @Config(shadows = {ShadowMessageQueue.class})
 public class AbsoluteArrangementTest extends RobolectricTestBase {
-  private AbsoluteArrangement arrangement;
 
-  @Before
-  public void setUp() {
-    super.setUp();
+  private static final int SCREEN_WIDTH = 360;
+  private static final int SCREEN_HEIGHT = 800;
+
+  private Label label;
+  private AbsoluteArrangement arrangement;
+  private Button button;
+
+  private void layOutLabelArrangementButton(int arrangementHeight) {
+    label = new Label(getForm());
+    label.Text("Text for Label1");
     arrangement = new AbsoluteArrangement(getForm());
-    arrangement.Width(300);
-    arrangement.Height(200);
+    arrangement.Height(arrangementHeight);
+    button = new Button(getForm());
+    button.Text("Text for Button1");
+    runAllEvents();
+
+    ViewGroup screen = (ViewGroup) arrangement.getView().getParent();
+    screen.measure(
+        View.MeasureSpec.makeMeasureSpec(SCREEN_WIDTH, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(SCREEN_HEIGHT, View.MeasureSpec.EXACTLY));
+    screen.layout(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
   }
 
   private Button placedButton(int left, int top) {
@@ -56,6 +73,50 @@ public class AbsoluteArrangementTest extends RobolectricTestBase {
     RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) view.getLayoutParams();
     assertEquals(ViewUtil.calculatePixels(view, left), params.leftMargin);
     assertEquals(ViewUtil.calculatePixels(view, top), params.topMargin);
+  }
+
+  /** The y coordinate where the next stacked view starts: the view's bottom plus its margin. */
+  private static int nextTop(View view) {
+    MarginLayoutParams params = (MarginLayoutParams) view.getLayoutParams();
+    return view.getBottom() + params.bottomMargin;
+  }
+
+  /** The y coordinate where the view's box starts, including its top margin. */
+  private static int boxTop(View view) {
+    MarginLayoutParams params = (MarginLayoutParams) view.getLayoutParams();
+    return view.getTop() - params.topMargin;
+  }
+
+  @Before
+  public void setUp() {
+    super.setUp();
+    arrangement = new AbsoluteArrangement(getForm());
+    arrangement.Width(300);
+    arrangement.Height(200);
+  }
+
+  @Test
+  public void testFillParentHeightFillsScreen() {
+    layOutLabelArrangementButton(Component.LENGTH_FILL_PARENT);
+
+    View arrangementView = arrangement.getView();
+    View buttonView = button.getView();
+    // Components stay stacked in order, with no gaps from the leftover space.
+    assertEquals(nextTop(label.getView()), boxTop(arrangementView));
+    assertEquals(nextTop(arrangementView), boxTop(buttonView));
+    // The arrangement takes the leftover height and the button ends at the bottom of the screen.
+    assertEquals(SCREEN_HEIGHT, nextTop(buttonView));
+    assertTrue(arrangementView.getHeight() > SCREEN_HEIGHT / 2);
+  }
+
+  @Test
+  public void testAutomaticHeightKeepsPreferredSize() {
+    layOutLabelArrangementButton(Component.LENGTH_PREFERRED);
+
+    View arrangementView = arrangement.getView();
+    assertEquals(ComponentConstants.EMPTY_HV_ARRANGEMENT_HEIGHT, arrangementView.getHeight());
+    assertEquals(nextTop(label.getView()), boxTop(arrangementView));
+    assertEquals(nextTop(arrangementView), boxTop(button.getView()));
   }
 
   @Test
