@@ -922,6 +922,10 @@ public final class YoungAndroidFormUpgrader {
       // The ValueFormat property was added.
       srcCompVersion = 4;
     }
+    if (srcCompVersion < 5) {
+      // The XAxisLabel and YAxisLabel properties were added.
+      srcCompVersion = 5;
+    }
     return srcCompVersion;
   }
 

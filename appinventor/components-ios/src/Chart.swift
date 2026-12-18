@@ -57,6 +57,17 @@ import DGCharts
   var _axesTextColor: UIColor
   private var darkMode = false
 
+  // Axis titles: the X title sits below the chart and the Y title to its left,
+  // rotated 90 degrees counterclockwise. The Y label lives in a container whose
+  // width follows the label's (unrotated) height, so Auto Layout reserves the
+  // rotated size.
+  var _xAxisLabel = ""
+  var _yAxisLabel = ""
+  let _xAxisLabelView = UILabel()
+  let _yAxisLabelView = UILabel()
+  let _yAxisLabelContainer = UIView()
+  private var _chartConstraints: [NSLayoutConstraint] = []
+
   @objc public override init(_ parent: ComponentContainer) {
     XFromZero = false
     YFromZero = false
@@ -67,6 +78,7 @@ import DGCharts
     super.init(parent)
     setDelegate(self)
     parent.add(self)
+    setUpAxisLabelViews()
     Width = 176
     Height = 144
   }
@@ -154,6 +166,28 @@ import DGCharts
         chartView.xAxisRenderer.axis.labelTextColor = _axesTextColor
         chartView.leftYAxisRenderer.axis.labelTextColor = _axesTextColor
       }
+      _xAxisLabelView.textColor = _axesTextColor
+      _yAxisLabelView.textColor = _axesTextColor
+    }
+  }
+
+  @objc open var XAxisLabel: String {
+    get {
+      return _xAxisLabel
+    }
+    set {
+      _xAxisLabel = newValue
+      updateAxisLabels()
+    }
+  }
+
+  @objc open var YAxisLabel: String {
+    get {
+      return _yAxisLabel
+    }
+    set {
+      _yAxisLabel = newValue
+      updateAxisLabels()
     }
   }
 
@@ -245,13 +279,16 @@ import DGCharts
       let chart = newChartView.getView()
 
       chart.translatesAutoresizingMaskIntoConstraints = false
-      view.addSubview(chart)
-      NSLayoutConstraint.activate([
+      view.insertSubview(chart, at: 0)
+      NSLayoutConstraint.deactivate(_chartConstraints)
+      _chartConstraints = [
         view.topAnchor.constraint(equalTo: chart.topAnchor),
-        view.leadingAnchor.constraint(equalTo: chart.leadingAnchor),
-        view.widthAnchor.constraint(equalTo: chart.widthAnchor),
-        view.heightAnchor.constraint(equalTo: chart.heightAnchor)
-      ])
+        _yAxisLabelContainer.trailingAnchor.constraint(equalTo: chart.leadingAnchor),
+        view.trailingAnchor.constraint(equalTo: chart.trailingAnchor),
+        _xAxisLabelView.topAnchor.constraint(equalTo: chart.bottomAnchor),
+        _xAxisLabelView.centerXAnchor.constraint(equalTo: chart.centerXAnchor)
+      ]
+      NSLayoutConstraint.activate(_chartConstraints)
 
       reinitializeChart()
     }
@@ -361,6 +398,42 @@ import DGCharts
     }
   }
 
+  private func setUpAxisLabelViews() {
+    for label in [_xAxisLabelView, _yAxisLabelView] {
+      label.translatesAutoresizingMaskIntoConstraints = false
+      label.font = UIFont.systemFont(ofSize: 12)
+      label.textAlignment = .center
+      label.textColor = _axesTextColor
+      label.isHidden = true
+    }
+    _yAxisLabelContainer.translatesAutoresizingMaskIntoConstraints = false
+    _yAxisLabelView.transform = CGAffineTransform(rotationAngle: -CGFloat.pi / 2)
+    _yAxisLabelContainer.addSubview(_yAxisLabelView)
+    _view.addSubview(_xAxisLabelView)
+    _view.addSubview(_yAxisLabelContainer)
+    NSLayoutConstraint.activate([
+      _xAxisLabelView.bottomAnchor.constraint(equalTo: _view.bottomAnchor),
+      _yAxisLabelContainer.topAnchor.constraint(equalTo: _view.topAnchor),
+      _yAxisLabelContainer.leadingAnchor.constraint(equalTo: _view.leadingAnchor),
+      _yAxisLabelContainer.bottomAnchor.constraint(equalTo: _xAxisLabelView.topAnchor),
+      _yAxisLabelContainer.widthAnchor.constraint(equalTo: _yAxisLabelView.heightAnchor),
+      _yAxisLabelView.centerXAnchor.constraint(equalTo: _yAxisLabelContainer.centerXAnchor),
+      _yAxisLabelView.centerYAnchor.constraint(equalTo: _yAxisLabelContainer.centerYAnchor)
+    ])
+  }
+
+  /// Shows each axis title only when it is not empty and the chart type has axes.
+  private func updateAxisLabels() {
+    let hasAxes = _chartView is AxisChartView
+    let xText = hasAxes ? _xAxisLabel : ""
+    let yText = hasAxes ? _yAxisLabel : ""
+    _xAxisLabelView.text = xText
+    _xAxisLabelView.isHidden = xText.isEmpty
+    _yAxisLabelView.text = yText
+    _yAxisLabelView.isHidden = yText.isEmpty
+    _view.setNeedsLayout()
+  }
+
   private func reinitializeChart() {
     for dataComponent in _dataComponents {
       dataComponent.initChartData()
@@ -374,6 +447,7 @@ import DGCharts
     ValueFormat = _valueType
     
     AxesTextColor = colorToArgb(_axesTextColor)
+    updateAxisLabels()
   }
 
   func addDataComponent(_ dataComponent: ChartComponent) {

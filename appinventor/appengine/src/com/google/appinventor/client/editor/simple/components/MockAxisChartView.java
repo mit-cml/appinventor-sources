@@ -7,6 +7,7 @@ package com.google.appinventor.client.editor.simple.components;
 
 import org.pepstock.charba.client.AbstractChart;
 import org.pepstock.charba.client.configuration.CartesianLinearAxis;
+import org.pepstock.charba.client.configuration.CartesianScaleLabel;
 import org.pepstock.charba.client.data.Dataset;
 
 /**
@@ -45,6 +46,39 @@ public abstract class MockAxisChartView<
   public void setGridEnabled(boolean enabled) {
     xAxis.getGrideLines().setDisplay(enabled);
     yAxis.getGrideLines().setDisplay(enabled);
+  }
+
+  /**
+   * Sets the title shown below the X axis. An empty string hides the title.
+   *
+   * @param text the X axis title
+   */
+  public void setXAxisLabel(String text) {
+    setScaleLabel(getXScaleLabel(), text);
+  }
+
+  /**
+   * Sets the title shown next to the Y axis. An empty string hides the title.
+   *
+   * @param text the Y axis title
+   */
+  public void setYAxisLabel(String text) {
+    setScaleLabel(yAxis.getScaleLabel(), text);
+  }
+
+  /**
+   * Returns the scale label of the axis that is used as the X axis of the Chart.
+   *
+   * @return the X axis scale label
+   */
+  protected CartesianScaleLabel getXScaleLabel() {
+    return xAxis.getScaleLabel();
+  }
+
+  private static void setScaleLabel(CartesianScaleLabel scaleLabel, String text) {
+    boolean display = text != null && !text.isEmpty();
+    scaleLabel.setDisplay(display);
+    scaleLabel.setLabelString(display ? text : "");
   }
 
   /**
