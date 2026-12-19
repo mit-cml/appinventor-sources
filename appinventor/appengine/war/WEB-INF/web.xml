@@ -11,6 +11,11 @@
     <filter-class>com.google.appinventor.server.OdeAuthFilter</filter-class>
   </filter>
 
+  <filter>
+    <filter-name>downloadCorsFilter</filter-name>
+    <filter-class>com.google.appinventor.server.DownloadCorsFilter</filter-class>
+  </filter>
+
   <!-- Security constraints: require login for these urls -->
   <!-- This is how we implement Google Account login -->
 
@@ -117,6 +122,10 @@
     <servlet-name>downloadServlet</servlet-name>
     <url-pattern>/ode/download/*</url-pattern>
   </servlet-mapping>
+  <filter-mapping>
+    <filter-name>downloadCorsFilter</filter-name>
+    <servlet-name>downloadServlet</servlet-name>
+  </filter-mapping>
   <filter-mapping>
     <filter-name>odeAuthFilter</filter-name>
     <servlet-name>downloadServlet</servlet-name>
