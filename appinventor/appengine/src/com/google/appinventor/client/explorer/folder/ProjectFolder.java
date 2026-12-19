@@ -276,8 +276,21 @@ public class ProjectFolder extends Composite {
   }
 
   public List<Project> getVisibleProjects(boolean onlySelected) {
+    return getDisplayedProjects(onlySelected, false);
+  }
+
+  /**
+   * Returns projects in this folder and expanded subfolders.
+   *
+   * @param onlySelected whether to include only selected projects
+   * @param onlyDisplayed whether to exclude projects hidden by search filtering
+   */
+  public List<Project> getDisplayedProjects(boolean onlySelected, boolean onlyDisplayed) {
     List<Project> list = new ArrayList<>();
     for (ProjectListItem item : projectListItems) {
+      if (onlyDisplayed && !item.isVisible()) {
+        continue;
+      }
       if (!onlySelected || item.isSelected()) {
         list.add(item.getProject());
       }
@@ -286,8 +299,14 @@ public class ProjectFolder extends Composite {
       if ("*trash*".equals(f.getName())) {
         continue;
       }
-      if (f.isExpanded()) {
-        list.addAll(f.getVisibleProjects(onlySelected));
+      if (onlyDisplayed && !f.isVisible()) {
+        continue;
+      }
+      boolean expandedInDom = f.isExpanded()
+          || (onlyDisplayed
+              && !f.childrenContainer.getStyleName().contains("ode-ProjectRowHidden"));
+      if (expandedInDom) {
+        list.addAll(f.getDisplayedProjects(onlySelected, onlyDisplayed));
       }
     }
     return list;
@@ -344,13 +363,30 @@ public class ProjectFolder extends Composite {
   }
 
   public List<ProjectFolder> getSelectableFolders(boolean onlySelected) {
+    return getDisplayedSelectableFolders(onlySelected, false);
+  }
+
+  /**
+   * Returns selectable child folders in this folder.
+   *
+   * @param onlySelected whether to include only selected folders
+   * @param onlyDisplayed whether to exclude folders hidden by search filtering
+   */
+  public List<ProjectFolder> getDisplayedSelectableFolders(
+      boolean onlySelected, boolean onlyDisplayed) {
     List<ProjectFolder> list = new ArrayList<>();
     for (ProjectFolder f : folders.values()) {
       if ("*trash*".equals(f.getName())) {
         continue;
       }
-      if (f.isExpanded) {
-        list.addAll(f.getSelectableFolders(onlySelected));
+      if (onlyDisplayed && !f.isVisible()) {
+        continue;
+      }
+      boolean expandedInDom = f.isExpanded
+          || (onlyDisplayed
+              && !f.childrenContainer.getStyleName().contains("ode-ProjectRowHidden"));
+      if (expandedInDom) {
+        list.addAll(f.getDisplayedSelectableFolders(onlySelected, onlyDisplayed));
       } else if (!onlySelected || f.isSelected()) {
         list.add(f);
       }
@@ -360,18 +396,92 @@ public class ProjectFolder extends Composite {
 
   public void selectAll(boolean selected) {
     for (ProjectListItem item : projectListItems) {
-      item.setSelected(selected);
+      if (item.isVisible()) {
+        item.setSelected(selected);
+      }
     }
+    for (ProjectFolder f : folders.values()) {
+      if ("*trash*".equals(f.getName()) || !f.isVisible()) {
+        continue;
+      }
+      boolean expandedInDom = f.isExpanded
+          || !f.childrenContainer.getStyleName().contains("ode-ProjectRowHidden");
+      if (expandedInDom) {
+        f.selectAll(selected);
+      } else {
+        f.setSelected(selected);
+      }
+    }
+  }
+
+  /**
+   * Filters visible child folders and projects by a lowercase query string.
+   *
+   * @param query lowercase search query, or empty string to clear filtering
+   * @return {@code true} if this folder or any descendant matches
+   */
+  public boolean applySearchFilter(String query) {
+    if (query == null || query.isEmpty()) {
+      setVisible(true);
+      for (ProjectListItem item : projectListItems) {
+        item.setVisible(true);
+      }
+      for (ProjectFolder f : folders.values()) {
+        if (!"*trash*".equals(f.getName())) {
+          f.applySearchFilter("");
+        }
+      }
+      if (isExpanded) {
+        expandButton.setIcon("expand_more");
+        childrenContainer.removeStyleName("ode-ProjectRowHidden");
+        checkBox.addStyleName("ode-ProjectElementHidden");
+      } else {
+        expandButton.setIcon("chevron_right");
+        childrenContainer.addStyleName("ode-ProjectRowHidden");
+        checkBox.removeStyleName("ode-ProjectElementHidden");
+      }
+      return true;
+    }
+
+    boolean folderMatches = name != null && name.toLowerCase().contains(query);
+    boolean anyChildMatches = false;
+
     for (ProjectFolder f : folders.values()) {
       if ("*trash*".equals(f.getName())) {
         continue;
       }
-      if (f.isExpanded) {
-        f.selectAll(selected);
-      } else  {
-        f.setSelected(selected);
+      if (f.applySearchFilter(folderMatches ? "" : query)) {
+        anyChildMatches = true;
       }
     }
+
+    for (ProjectListItem item : projectListItems) {
+      boolean itemMatches = folderMatches
+          || item.getProject().getProjectName().toLowerCase().contains(query);
+      item.setVisible(itemMatches);
+      if (!itemMatches && item.isSelected()) {
+        item.setSelected(false);
+      }
+      if (itemMatches) {
+        anyChildMatches = true;
+      }
+    }
+
+    boolean visible = folderMatches || anyChildMatches;
+    setVisible(visible);
+    if (!visible && isSelected()) {
+      setSelected(false);
+    }
+    if (anyChildMatches) {
+      expandButton.setIcon("expand_more");
+      childrenContainer.removeStyleName("ode-ProjectRowHidden");
+      checkBox.addStyleName("ode-ProjectElementHidden");
+    } else {
+      expandButton.setIcon("chevron_right");
+      childrenContainer.addStyleName("ode-ProjectRowHidden");
+      checkBox.removeStyleName("ode-ProjectElementHidden");
+    }
+    return visible;
   }
 
   public void setName(String name) {
