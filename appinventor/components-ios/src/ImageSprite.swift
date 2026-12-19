@@ -65,12 +65,15 @@ open class ImageSprite: Sprite {
   }
 
   @objc open func setMarkOrigin(_ originString: String) {
-    let parts = originString.split(",")
+    // Accept "(u, v)", "(u,v)", and "u, v" formats.
+    var trimmed = originString.trimmingCharacters(in: .whitespaces)
+    if trimmed.hasPrefix("(") && trimmed.hasSuffix(")") {
+      trimmed = String(trimmed.dropFirst().dropLast())
+    }
+    let parts = trimmed.split(",")
     if parts.count == 2 {
-      guard let x = Double(parts[0]) else {
-        return
-      }
-      guard let y = Double(parts[1]) else {
+      guard let x = Double(parts[0].trimmingCharacters(in: .whitespaces)),
+            let y = Double(parts[1].trimmingCharacters(in: .whitespaces)) else {
         return
       }
       U = x
