@@ -245,28 +245,13 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     } else {
       helpMenuButton = UIBarButtonItem(title: "?", style: .plain, target: self, action: #selector(goBackToOnboarding(caller:)))
     }
-    if #available(iOS 16.0, *) {
-      // Browser style places the Home title at the leading edge. Use black for each
-      // navigation bar appearance to keep the title readable on the green background.
-      item.style = .browser
-      let appearance = UINavigationBarAppearance(barAppearance: navigationBar.standardAppearance)
-      appearance.titleTextAttributes[.foregroundColor] = UIColor.black
-      item.standardAppearance = appearance
-      item.scrollEdgeAppearance = appearance
-      item.compactAppearance = appearance
-      item.compactScrollEdgeAppearance = appearance
-    } else {
-      // iOS 15 needs a custom label to put the Home title at the leading edge.
-      let heading = UILabel()
-      heading.text = item.title
-      heading.textColor = .black
-      heading.font = .systemFont(ofSize: 17, weight: .semibold)
-      heading.adjustsFontSizeToFitWidth = true
-      heading.minimumScaleFactor = 0.75
-      heading.accessibilityTraits = .header
-      item.titleView = UIView()
-      item.leftBarButtonItem = UIBarButtonItem(customView: heading)
-    }
+    // Use the standard navigation title with black text for contrast on Home.
+    let appearance = UINavigationBarAppearance(barAppearance: navigationBar.standardAppearance)
+    appearance.titleTextAttributes[.foregroundColor] = UIColor.black
+    item.standardAppearance = appearance
+    item.scrollEdgeAppearance = appearance
+    item.compactAppearance = appearance
+    item.compactScrollEdgeAppearance = appearance
     item.rightBarButtonItems = [helpMenuButton]
   }
 
@@ -334,17 +319,11 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     guard let menuButton = menuButton, let item = topViewController?.navigationItem else {
       return
     }
-    if #available(iOS 16.0, *) {
-      item.style = .navigator
-      // Clear the Home overrides so the project's PrimaryColor and Theme control the bar.
-      item.standardAppearance = nil
-      item.scrollEdgeAppearance = nil
-      item.compactAppearance = nil
-      item.compactScrollEdgeAppearance = nil
-    } else {
-      item.titleView = nil
-      item.leftBarButtonItem = nil
-    }
+    // Clear the Home overrides so the project's PrimaryColor and Theme control the bar.
+    item.standardAppearance = nil
+    item.scrollEdgeAppearance = nil
+    item.compactAppearance = nil
+    item.compactScrollEdgeAppearance = nil
     item.rightBarButtonItems = [menuButton]
   }
 
