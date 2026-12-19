@@ -27,6 +27,7 @@
 		066FE95F25ACB98100C6193B /* UIFont_Fitting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 066FE95E25ACB98100C6193B /* UIFont_Fitting.swift */; };
 		0693A7BF2575527700256540 /* mooning-dark.png in Resources */ = {isa = PBXBuildFile; fileRef = 0693A7BE2575527600256540 /* mooning-dark.png */; };
 		06984C3E1DBFE3D100FD4FA7 /* NSString_SHA1.m in Sources */ = {isa = PBXBuildFile; fileRef = 06984C3D1DBFE3D100FD4FA7 /* NSString_SHA1.m */; };
+		06A5A31F2E85383300686750 /* ya.png in Resources */ = {isa = PBXBuildFile; fileRef = 06A5A31E2E85383300686750 /* ya.png */; };
 		06A686982225D4B3006E7F60 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06A686962225D3FA006E7F60 /* Foundation.framework */; };
 		06A6869E2225D886006E7F60 /* Alamofire.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 06A6869D2225D886006E7F60 /* Alamofire.framework */; };
 		06B216161DBC5F1B000B3366 /* connectwCode.png in Resources */ = {isa = PBXBuildFile; fileRef = 06B216111DBC5F1B000B3366 /* connectwCode.png */; };
@@ -104,6 +105,7 @@
 		0693A7BE2575527600256540 /* mooning-dark.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "mooning-dark.png"; path = "../../aiplayapp/assets/mooning-dark.png"; sourceTree = "<group>"; };
 		06984C3C1DBFE39500FD4FA7 /* NSString_SHA1.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = NSString_SHA1.h; sourceTree = "<group>"; };
 		06984C3D1DBFE3D100FD4FA7 /* NSString_SHA1.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = NSString_SHA1.m; sourceTree = "<group>"; };
+		06A5A31E2E85383300686750 /* ya.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ya.png; sourceTree = "<group>"; };
 		06A686962225D3FA006E7F60 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		06A6869B2225D516006E7F60 /* Alamofire.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Alamofire.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		06A6869D2225D886006E7F60 /* Alamofire.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Alamofire.framework; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -246,6 +248,7 @@
 				06B216141DBC5F1B000B3366 /* mooning.png */,
 				06B216151DBC5F1B000B3366 /* Title.png */,
 				47EF49872DCAFCCE00C9E91F /* myAppLibrary.png */,
+				06A5A31E2E85383300686750 /* ya.png */,
 			);
 			name = resources;
 			sourceTree = "<group>";
@@ -413,6 +416,7 @@
 				06B2161A1DBC5F1B000B3366 /* Title.png in Resources */,
 				06B216191DBC5F1B000B3366 /* mooning.png in Resources */,
 				06463F031D95956800B23DCD /* Assets.xcassets in Resources */,
+				06A5A31F2E85383300686750 /* ya.png in Resources */,
 				06463F011D95956800B23DCD /* Main.storyboard in Resources */,
 				06647F4B29CA1EB90009F29C /* AICompanionApp.xcconfig in Resources */,
 				066FE95725AC9E7300C6193B /* Settings.bundle in Resources */,
