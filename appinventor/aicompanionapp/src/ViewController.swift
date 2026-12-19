@@ -8,6 +8,14 @@ import AIComponentKit
 import AVKit
 import Zip
 
+private enum CompanionPalette {
+  static let connectBackground = UIColor(named: "CompanionConnectBackground")!
+  static let scanBackground = UIColor(named: "CompanionScanBackground")!
+  static let libraryBackground = UIColor(named: "CompanionLibraryBackground")!
+  static let bodyText = UIColor(named: "CompanionBodyText")!
+  static let placeholder = UIColor(named: "CompanionCodePlaceholder")!
+}
+
 /**
  * Menu for the iPad REPL.
  */
@@ -65,13 +73,12 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
 
   @IBOutlet public var form: ReplForm!
 
-  @IBOutlet weak var ipAddrLabel: UILabel?
-  @IBOutlet weak var versionNumber: UILabel?
   @IBOutlet weak var connectCode: UITextField?
   @IBOutlet weak var connectButton: UIButton?
   @IBOutlet weak var barcodeButton: UIButton?
   @IBOutlet weak var libraryButton: UIButton?
-  @IBOutlet weak var legacyCheckbox: CheckBoxView!
+  private let legacyCheckbox = CheckBoxView()
+  private let ipLabel = UILabel()
   @objc var barcodeScanner: BarcodeScanner?
   @objc var phoneStatus: PhoneStatus!
   @objc var notifier1: Notifier!
@@ -173,7 +180,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       }
       form.PrimaryColor = Int32(bitPattern: 0xFFA5CF47)
       form.PrimaryColorDark = Int32(bitPattern: 0xFF516623)
-      form.title = "MIT App Inventor 2"
+      form.title = "MIT App Inventor Companion"
       interpreter.evalForm("(add-component Screen1 AIComponentKit.BarcodeScanner BarcodeScanner1)")
       interpreter.evalForm("(define-event BarcodeScanner1 AfterScan(result) (yail:invoke AICompanionApp.ViewController 'gotText result))")
       if let exception = interpreter.exception {
@@ -187,19 +194,25 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
         """)
       phoneStatus = form.environment["PhoneStatus1"] as? PhoneStatus
       notifier1 = form.environment["Notifier1"] as? Notifier
-      ipAddrLabel = form.view.viewWithTag(1) as! UILabel?
-      versionNumber = form.view.viewWithTag(2) as! UILabel?
       connectCode = form.view.viewWithTag(3) as! UITextField?
+      if let codeField = connectCode {
+        codeField.layer.cornerRadius = 8
+        codeField.clipsToBounds = true
+        codeField.attributedPlaceholder = NSAttributedString(
+          string: codeField.placeholder ?? "6-Character Code",
+          attributes: [.foregroundColor: CompanionPalette.placeholder])
+      }
+
       connectButton = form.view.viewWithTag(4) as! UIButton?
       barcodeButton = form.view.viewWithTag(5) as! UIButton?
-      legacyCheckbox = form.view.viewWithTag(6) as? CheckBoxView
       libraryButton = form.view.viewWithTag(7) as! UIButton?
-      legacyCheckbox.Text = "Use Legacy Connection"
-      let ipaddr: String! = MAINetworkUtils.getIPAddress()
-      let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "unknown"
-      let build = Bundle.main.infoDictionary?["CFBundleVersion"] ?? "?"
-      ipAddrLabel?.text = "IP Address: \(ipaddr!)"
-      versionNumber?.text = "Version: \(version) (build \(build))"
+      styleHomeButton(connectButton, title: "Connect with Code",
+        background: CompanionPalette.connectBackground)
+      styleHomeButton(barcodeButton, title: "Scan QR Code",
+        background: CompanionPalette.scanBackground)
+      styleHomeButton(libraryButton, title: "My Saved Apps",
+        background: CompanionPalette.libraryBackground)
+      configureHomeContent()
       connectCode?.delegate = self
       connectButton?.addTarget(self, action: #selector(connect(_:)), for: UIControl.Event.primaryActionTriggered)
       barcodeButton?.addTarget(self, action: #selector(showBarcodeScanner(_:)), for: UIControl.Event.primaryActionTriggered)
@@ -209,6 +222,9 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       form.updateNavbar()
       form.Initialize()
       showHelpButton()
+    }
+    if topViewController === form {
+      ipLabel.text = "Your IP Address Is: \(PhoneStatus.GetWifiIpAddress())"
     }
   }
   
@@ -220,7 +236,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     }
   
   func showHelpButton() {
-    guard let menuButton = menuButton else {
+    guard menuButton != nil, let item = topViewController?.navigationItem else {
       return
     }
     let helpMenuButton: UIBarButtonItem
@@ -229,14 +245,86 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     } else {
       helpMenuButton = UIBarButtonItem(title: "?", style: .plain, target: self, action: #selector(goBackToOnboarding(caller:)))
     }
-    self.topViewController?.navigationItem.rightBarButtonItem = helpMenuButton
+    // Use the standard navigation title with black text for contrast on Home.
+    let appearance = UINavigationBarAppearance(barAppearance: navigationBar.standardAppearance)
+    appearance.titleTextAttributes[.foregroundColor] = UIColor.black
+    item.standardAppearance = appearance
+    item.scrollEdgeAppearance = appearance
+    item.compactAppearance = appearance
+    item.compactScrollEdgeAppearance = appearance
+    item.rightBarButtonItems = [helpMenuButton]
+  }
+
+  /// Gives a home button its title and colours. Sizes come from the storyboard.
+  private func styleHomeButton(_ button: UIButton?, title: String, background: UIColor) {
+    guard let button = button else {
+      return
+    }
+    button.setImage(nil, for: .normal)
+    button.setTitle(title, for: .normal)
+    button.setTitleColor(.white, for: .normal)
+    // The lettering in the original button images was this size. It also has to stay at 24 pt
+    // or more, because the Connect button's colours only pass WCAG AA as large text.
+    button.titleLabel?.font = UIFont.systemFont(ofSize: 30)
+    button.titleLabel?.adjustsFontSizeToFitWidth = true
+    button.titleLabel?.minimumScaleFactor = 0.8
+    button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
+    button.backgroundColor = background
+    button.layer.cornerRadius = 4
+    button.clipsToBounds = true
+  }
+
+  private func configureHomeContent() {
+    guard let content = form.view.viewWithTag(8), let scrollView = content.superview as? UIScrollView,
+          let brandingTutorial = content.viewWithTag(10),
+          let barcodeButton = barcodeButton, let libraryButton = libraryButton else {
+      return
+    }
+    legacyCheckbox.Text = "Use Legacy Connection"
+    // Fit the checkbox to its label when the control's intrinsic width is larger.
+    legacyCheckbox.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    content.addSubview(legacyCheckbox)
+
+    let versionLabel = UILabel()
+    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
+    versionLabel.text = "Version: \(version)"
+    for label in [versionLabel, ipLabel] {
+      label.font = .systemFont(ofSize: 14)
+      label.textColor = CompanionPalette.bodyText
+      label.textAlignment = .center
+      label.numberOfLines = 0
+    }
+    let footer = UIStackView(arrangedSubviews: [versionLabel, ipLabel])
+    footer.axis = .vertical
+    footer.spacing = 4
+    footer.translatesAutoresizingMaskIntoConstraints = false
+    content.addSubview(footer)
+
+    let fitViewport = content.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+    fitViewport.priority = .defaultLow
+    NSLayoutConstraint.activate([
+      legacyCheckbox.topAnchor.constraint(equalTo: barcodeButton.bottomAnchor, constant: 3),
+      legacyCheckbox.bottomAnchor.constraint(equalTo: libraryButton.topAnchor, constant: -3),
+      legacyCheckbox.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+      legacyCheckbox.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor, constant: -48),
+      footer.topAnchor.constraint(greaterThanOrEqualTo: brandingTutorial.bottomAnchor, constant: 16),
+      footer.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
+      footer.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
+      footer.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
+      fitViewport
+    ])
   }
 
   func showMenuButton() {
-    guard let menuButton = menuButton else {
+    guard let menuButton = menuButton, let item = topViewController?.navigationItem else {
       return
     }
-    self.topViewController?.navigationItem.rightBarButtonItem = menuButton
+    // Clear the Home overrides so the project's PrimaryColor and Theme control the bar.
+    item.standardAppearance = nil
+    item.scrollEdgeAppearance = nil
+    item.compactAppearance = nil
+    item.compactScrollEdgeAppearance = nil
+    item.rightBarButtonItems = [menuButton]
   }
 
   public override func didReceiveMemoryWarning() {
@@ -270,7 +358,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       return
     }
     showMenuButton()
-    phoneStatus.WebRTC = !(legacyCheckbox?.Checked ?? true)
+    phoneStatus.WebRTC = !legacyCheckbox.Checked
     RetValManager.shared().usingWebRTC = phoneStatus.WebRTC
     form.startHTTPD(false)
     form.application?.makeCurrent()
