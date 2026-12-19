@@ -131,15 +131,16 @@ public final class PasswordTextBox extends TextBoxBase {
   }
 
   private void setPasswordInputType(boolean acceptsNumbersOnly, boolean passwordVisible) {
-    if(passwordVisible && acceptsNumbersOnly) {
+    if (passwordVisible && acceptsNumbersOnly) {
       view.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_NORMAL);
-    } else if(passwordVisible && !acceptsNumbersOnly) {
+    } else if (passwordVisible && !acceptsNumbersOnly) {
       view.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
-    } else if(acceptsNumbersOnly && !passwordVisible) {
+    } else if (acceptsNumbersOnly && !passwordVisible) {
       view.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-    } else if(!acceptsNumbersOnly && !passwordVisible) {
+    } else if (!acceptsNumbersOnly && !passwordVisible) {
       view.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
     }
+    view.setTransformationMethod(passwordVisible ? null : new PasswordTransformationMethod());
     TextViewUtil.setFontTypeface(container.$form(), view, this.FontTypeface(), this.FontBold(), this.FontItalic());
   }
 
