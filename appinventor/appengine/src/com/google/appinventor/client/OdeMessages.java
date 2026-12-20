@@ -5127,6 +5127,14 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("")
   String createWelcomeDialogButton();
 
+  @DefaultMessage("Copy code")
+  @Description("Tooltip of the icon that copies the revisit code in the welcome dialog")
+  String copyRevisitCodeTooltip();
+
+  @DefaultMessage("Copy your code:")
+  @Description("Prompt for copying the revisit code by hand if clipboard access fails")
+  String copyRevisitCodePrompt();
+
   @DefaultMessage("Do Not Show Again")
   @Description("")
   String doNotShow();
