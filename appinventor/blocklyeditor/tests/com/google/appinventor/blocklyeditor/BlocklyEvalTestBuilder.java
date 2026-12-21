@@ -36,11 +36,11 @@ public class BlocklyEvalTestBuilder {
   public static final String BUILT_TEST_PATH = TestUtils.APP_INVENTOR_ROOT_DIR
       + "/blocklyeditor/build/javascript/";
 
-  public static final String OUTER_TEMPLATE_JS = "suite('Blockly Editor Tests', function() {\n"
+  public static final String OUTER_TEMPLATE_JS = "processVersion(%d, %d);\n"
+      + "suite('Blockly Editor Tests', function() {\n"
       + "  setup(function() {\n"
       + "    Blockly.common.setMainWorkspace(Blockly.BlocklyEditor.create(document.body, '', /*useDarkTheme*/ false, /*readonly*/ false, /*rtl*/ false));\n"
       + "    initComponentTypes();\n"
-      + "    processVersion(%d, %d);\n"
       + "  });\n";
 
   public static final String TEMPLATE_JS = "  test('%s Test', function() {\n"
