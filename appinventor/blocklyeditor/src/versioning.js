@@ -127,37 +127,37 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
 
   var systemLanguageVersion = top.BLOCKS_VERSION;
   var systemYoungAndroidVersion = top.YA_VERSION;
-  var versionTags = dom.getElementsByTagName('yacodeblocks');
+  var versionTag = dom.getElementsByTagName('yacodeblocks')[0];
 
   // if there is no version in the file, then this is an early ai2 project, prior to
   // 10/21/13, when the blocks internal xml structure was overhauled
   // with descriptive mutator tags. blocksOverhaul translates the blocks
 
+  var preUpgradeYoungAndroidVersion;
   var preUpgradeLanguageVersion;
-  if (versionTags.length===0) {
+  if (!versionTag) {
     Blockly.Versioning.v17_blocksOverhaul(dom, opt_workspace);
     preUpgradeLanguageVersion = 17;  // default for oldest ai2
   }
   else {
-    if (systemYoungAndroidVersion == parseInt(versionTags[0].getAttribute('ya-version'), 10)) {
+    preUpgradeYoungAndroidVersion = parseInt(versionTag.getAttribute('ya-version'), 10);
+    if (systemYoungAndroidVersion == preUpgradeYoungAndroidVersion) {
       Blockly.Versioning.ensureWorkspace(dom, opt_workspace);
       return;
     }
-    preUpgradeLanguageVersion = parseInt(versionTags[0].getAttribute('language-version'), 10);
+    preUpgradeLanguageVersion = parseInt(versionTag.getAttribute('language-version'), 10);
   }
 
   var blocksRep = dom; // Initial blocks rep is dom
   blocksRep = upgradeComponentType("Language", preUpgradeLanguageVersion, systemLanguageVersion, blocksRep);
 
-  if ((versionTags.length === 0 ||
-       parseInt(versionTags[0].getAttribute('ya-version'), 10) <= 217) &&
+  if ((!versionTag || preUpgradeYoungAndroidVersion <= 217) &&
       systemYoungAndroidVersion >= 218) {
     // Spreadsheet was introduced as GoogleSheets in 217 but renamed in 218
     blocksRep = Blockly.Versioning.renameComponentType("GoogleSheets", "Spreadsheet")(blocksRep);
   }
 
-  if ((versionTags.length === 0 ||
-       parseInt(versionTags[0].getAttribute('ya-version'), 10) <= 227) &&
+  if ((!versionTag || preUpgradeYoungAndroidVersion <= 227) &&
        systemYoungAndroidVersion >= 228) {
     // Trendline was introduced as LineOfBestFit in 227 but renamed in 228
     blocksRep = Blockly.Versioning.renameComponentType('LineOfBestFit', 'Trendline')(blocksRep);
