@@ -11,8 +11,6 @@ if (typeof window.FieldColour === 'function') {
 }
 
 var componentTypes = {};
-var YOUNG_ANDROID_VERSION;
-var BLOCKS_LANGUAGE_VERSION;
 
 function initComponentTypes() {
   // Note: var componentTypeJson comes from component-types.js
@@ -24,8 +22,8 @@ function initComponentTypes() {
 }
 
 function processVersion(bl, yav) {
-  BLOCKS_LANGUAGE_VERSION = bl;
-  YOUNG_ANDROID_VERSION = yav;
+  top.BLOCKS_VERSION = bl;
+  top.YA_VERSION = yav;
 }
 
 function processBlocks(formJsonString, blocks){ // [lyn, 2015/01/01] Modified to handled upgrader changes
