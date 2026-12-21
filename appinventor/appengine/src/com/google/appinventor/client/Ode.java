@@ -1865,8 +1865,7 @@ public class Ode implements EntryPoint {
     copyIcon.getElement().getStyle().setProperty("cursor", "pointer");
     copyIcon.getElement().getStyle().setProperty("marginLeft", "8px");
     copyIcon.getElement().getStyle().setProperty("verticalAlign", "middle");
-    copyIcon.addClickHandler(event ->
-        ClipboardUtil.copyText(code, MESSAGES.copyRevisitCodePrompt()));
+    copyIcon.addClickHandler(event -> ClipboardUtil.copyText(code));
     codeRow.add(copyIcon);
     FlowPanel holder = new FlowPanel();
     Button ok = new Button(MESSAGES.createWelcomeDialogButton());

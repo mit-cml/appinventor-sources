@@ -15,13 +15,11 @@ public final class ClipboardUtil {
 
   /**
    * Copies {@code text} to the clipboard. Tries the asynchronous Clipboard API first, then
-   * {@code document.execCommand('copy')}, and finally shows {@code prompt} with the text in a
-   * window prompt so the user can copy it by hand.
+   * {@code document.execCommand('copy')}. If both fail, nothing happens.
    *
    * @param text the text to copy
-   * @param prompt message shown with the manual-copy fallback
    */
-  public static native void copyText(String text, String prompt) /*-{
+  public static native void copyText(String text) /*-{
     var fallback = $entry(function() {
       var input = $doc.createElement('textarea');
       input.value = text;
@@ -29,21 +27,17 @@ public final class ClipboardUtil {
       input.style.opacity = '0';
       $doc.body.appendChild(input);
       var previousFocus = $doc.activeElement;
-      var copied = false;
       try {
         input.focus();
         input.select();
-        copied = $doc.execCommand('copy');
+        $doc.execCommand('copy');
       } catch (e) {
-        copied = false;
+        // Copying is not available; the code stays visible on screen.
       } finally {
         $doc.body.removeChild(input);
         if (previousFocus) {
           previousFocus.focus();
         }
-      }
-      if (!copied) {
-        $wnd.prompt(prompt, text);
       }
     });
     if ($wnd.navigator.clipboard && $wnd.navigator.clipboard.writeText) {
