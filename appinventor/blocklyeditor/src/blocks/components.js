@@ -692,6 +692,11 @@ Blockly.Blocks.component_method = {
     var container = document.createElement('mutation');
     container.setAttribute('component_type', this.typeName);
     container.setAttribute('method_name', this.methodName);
+    if (this.previousConnection) {
+      container.setAttribute('shape', 'statement');
+    } else if (this.outputConnection) {
+      container.setAttribute('shape', 'value');
+    }
     var isGenericString = "false";
     if(this.isGeneric){
       isGenericString = "true";
