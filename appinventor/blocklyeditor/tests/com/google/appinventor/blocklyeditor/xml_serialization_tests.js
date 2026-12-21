@@ -221,4 +221,57 @@ suite('XML Serialization Tests', function() {
     var secondValueBlock = nextBlock.getInput('VALUE').connection.targetBlock();
     chai.assert.equal(secondValueBlock.type, 'text', 'Second value should be text block');
   });
+
+  test('Unknown component method used as a statement', function() {
+    var formJson = `{"YaVersion":"240","Properties":{
+      "$Name":"Screen1", "$Type":"Form", "$Version":"32", "Uuid":"0",
+      "$Components":[{"$Name":"Button1", "$Type":"Button", "$Version":"8", "Uuid":"1"}]
+    }}`;
+    var blocksContent = `<xml>
+  <block type="component_event" id="click">
+    <mutation component_type="Button" instance_name="Button1" event_name="Click"/>
+    <statement name="DO">
+      <block type="component_method">
+        <mutation component_type="Button" instance_name="Button1" method_name="UnknownStatementMethod"/>
+      </block>
+    </statement>
+  </block>
+  <yacodeblocks ya-version="240" language-version="41"></yacodeblocks>
+</xml>`;
+
+    var workspace = Blockly.common.getMainWorkspace();
+    processForm(formJson);
+    Blockly.Versioning.upgrade(formJson, blocksContent, workspace);
+
+    var methodBlock = workspace.getBlockById('click').getInputTargetBlock('DO');
+    chai.assert.isNotNull(methodBlock, 'Unknown method should remain connected to the DO input');
+    chai.assert.equal(methodBlock.methodName, 'UnknownStatementMethod');
+  });
+
+  test('Unknown component method used as a value', function() {
+    var formJson = `{"YaVersion":"240","Properties":{
+      "$Name":"Screen1", "$Type":"Form", "$Version":"32", "Uuid":"0",
+      "$Components":[{"$Name":"Button1", "$Type":"Button", "$Version":"8", "Uuid":"1"}]
+    }}`;
+    var blocksContent = `<xml>
+  <block type="component_set_get" id="setter">
+    <mutation component_type="Button" instance_name="Button1" set_or_get="set" property_name="Text"/>
+    <field name="PROP">Text</field>
+    <value name="VALUE">
+      <block type="component_method">
+        <mutation component_type="Button" instance_name="Button1" method_name="UnknownValueMethod"/>
+      </block>
+    </value>
+  </block>
+  <yacodeblocks ya-version="240" language-version="41"></yacodeblocks>
+</xml>`;
+
+    var workspace = Blockly.common.getMainWorkspace();
+    processForm(formJson);
+    Blockly.Versioning.upgrade(formJson, blocksContent, workspace);
+
+    var methodBlock = workspace.getBlockById('setter').getInputTargetBlock('VALUE');
+    chai.assert.isNotNull(methodBlock, 'Unknown method should remain connected to the VALUE input');
+    chai.assert.equal(methodBlock.methodName, 'UnknownValueMethod');
+  });
 });
