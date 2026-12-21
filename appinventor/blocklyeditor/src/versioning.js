@@ -282,8 +282,7 @@ Blockly.Versioning.ensureWorkspace = function (blocksRep, opt_workspace) {
   } else if (Blockly.Versioning.isDom(blocksRep)) {
     var workspace = opt_workspace || Blockly.common.getMainWorkspace();
     Blockly.Versioning.log("Blockly.Versioning.ensureWorkspace: converting dom to Blockly.common.getMainWorkspace()");
-    workspace.clear(); // Remove any existing blocks before we add new ones.
-    Blockly.Xml.domToWorkspace(blocksRep, workspace);
+    Blockly.Xml.clearWorkspaceAndLoadFromXml(blocksRep, workspace);
     return workspace;
   } else {
     throw "Blockly.Versioning.ensureWorkspace: blocksRep is neither workspace nor dom -- " + blocksRep;
