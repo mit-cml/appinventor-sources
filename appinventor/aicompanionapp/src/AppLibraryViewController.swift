@@ -125,13 +125,7 @@ struct DownloadedAppEntity : AppEntity, Comparable {
 
   var thumbnailRepresentationData: Data {
     get throws {
-      let iconPath = self.iconPath ?? "default"
-      let image: UIImage?
-      if iconPath == "default" {
-        image = UIImage(named: "ya.png")
-      } else {
-        image =  UIImage(named: iconPath)
-      }
+      let image = iconPath.flatMap { UIImage(contentsOfFile: $0) } ?? UIImage(named: "ya.png")
       Logger.entityQueryLogging.info("Image size: \(String(describing: image?.size))")
       return image?.pngData() ?? Data()
     }
@@ -323,17 +317,14 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
           withIntermediateDirectories: true,
           attributes: nil)
       let apps = try FileManager.default.contentsOfDirectory(at: samplesPath, includingPropertiesForKeys: nil)
-      for app in apps {
-        let projectFile = app.path.components(separatedBy: "/").last!
-        let appTitle = projectFile.components(separatedBy: ".")[0]
+      for app in apps where app.pathExtension == "aia" {
+        let appTitle = app.deletingPathExtension().lastPathComponent
         var curApp = DownloadedApp(title: appTitle)
         
         let appPropertiesPath = appPath.appendingPathComponent("\(appTitle)/youngandroidproject/project.properties")
         
-        var iconPath = appPath.appendingPathComponent("\(appTitle)/thumbnail.png").path
-        if FileManager.default.fileExists(atPath: iconPath) == false {
-          iconPath = Bundle.main.path(forResource: "ya", ofType: ".png")!
-        }
+        let thumbnail = BundledApp.thumbnailURL(for: appTitle)
+        let iconPath = FileManager.default.fileExists(atPath: thumbnail.path) ? thumbnail.path : nil
         var appAIVersioning = -1
         
         do {
@@ -435,18 +426,12 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
     
     let app = isSearching ? self.filteredApps[indexPath.row] : self.downloadedApps[indexPath.row]
     let title = app.title
-    let iconPath = app.iconPath ?? "default"
     let projectVersioning = app.aiVersioning ?? -1
     let lastOpened = app.lastOpened ?? "NA"
     
     cell.appName.text = title
     cell.lastOpened.text = "Last opened: " + lastOpened
-    if iconPath == "default" {
-      //TODO determine default icon
-      cell.appIconImage.image = UIImage(named: "ya.png")
-    } else {
-      cell.appIconImage.image = UIImage(named: iconPath)
-    }
+    cell.appIconImage.image = app.iconPath.flatMap { UIImage(contentsOfFile: $0) } ?? UIImage(named: "ya.png")
     if projectVersioning < AppLibraryViewController.AIVersioning {
       cell.warningLabel.isHidden = false
     } else {
@@ -478,6 +463,7 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
         do {
           try FileManager.default.removeItem(at: appDirectoryPath)
           try FileManager.default.removeItem(at: appAIAPath)
+          try? FileManager.default.removeItem(at: BundledApp.thumbnailURL(for: appName))
           
           // Remove the app from the app dictionary and the corresponding array lists
           self.downloadedAppsMap.removeValue(forKey: appName)
