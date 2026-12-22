@@ -231,7 +231,7 @@ $Source $Yail
 (add-component HorizontalArrangement2 com.google.appinventor.components.runtime.TextBox CodeBox 
 (set-and-coerce-property! 'CodeBox 'BackgroundColor #xFFFFFFFF 'number)
 
-(set-and-coerce-property! 'CodeBox 'FontTypeface 1 'number)
+(set-and-coerce-property! 'CodeBox 'FontTypeface "1" 'text)
 
 (set-and-coerce-property! 'CodeBox 'Hint "Six Character Code" 'text)
 
