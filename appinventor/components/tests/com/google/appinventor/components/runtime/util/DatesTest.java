@@ -229,6 +229,17 @@ public class DatesTest extends TestCase {
   }
 
   /**
+   * Tests that {@link Dates#MonthName(Calendar)} uses the standalone month name.
+   */
+  public void testMonthNameUsesStandaloneForm() {
+    Calendar date = new GregorianCalendar(2026, Calendar.JANUARY, 15);
+    Locale.setDefault(Locale.forLanguageTag("ru"));
+    assertEquals("январь", Dates.MonthName(date));
+    Locale.setDefault(Locale.forLanguageTag("pl"));
+    assertEquals("styczeń", Dates.MonthName(date));
+  }
+
+  /**
    * Tests {@link Dates#Now()}.
    */
   public void testNow() {

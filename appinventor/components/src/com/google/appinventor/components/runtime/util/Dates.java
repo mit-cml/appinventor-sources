@@ -15,6 +15,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
+import java.util.Locale;
 
 /**
  * Implementation of various date and time related runtime functions.
@@ -330,7 +331,9 @@ public final class Dates {
    */
   @SimpleFunction
   public static String MonthName(Calendar date) {
-    return String.format("%1$tB", date);
+    SimpleDateFormat format = new SimpleDateFormat("LLLL", Locale.getDefault());
+    format.setTimeZone(date.getTimeZone());
+    return format.format(date.getTime());
   }
 
   /**
