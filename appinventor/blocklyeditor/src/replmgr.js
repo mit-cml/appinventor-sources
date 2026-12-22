@@ -849,6 +849,7 @@ Blockly.ReplMgr.putYail = (function() {
             if (window.emulator) {
                 window.emulator.close();
                 window.emulator = undefined;
+                top.emulator = undefined;
             }
             if (top.usewebrtc) {
                 if (webrtcdata) {
@@ -1475,6 +1476,8 @@ Blockly.ReplMgr.startRepl = function(already, chromebook, emulator, usb, browser
             }
             // Open emulator window
             window.emulator = window.open(rs.webEmulatorUrl, '_blank', "menubar=no,location=no,resizable=yes,scrollbars=yes,status=no,popup=true,width=480,height=675");
+            // So we can close it from Ode when the main window is closed
+            top.emulator = window.emulator;
 
             // Listen for a ready message from emulator to avoid missing the message
             window.addEventListener("message", (event) => {
@@ -1505,6 +1508,7 @@ Blockly.ReplMgr.startRepl = function(already, chromebook, emulator, usb, browser
                     clearInterval(window.emulatorWatcher);
                     window.emulatorWatcher = 0;
                     window.emulator = undefined;
+                    top.emulator = undefined;
                     Blockly.ReplMgr.startRepl(true, false, false, false, false);
                     window.BlocklyPanel_indicateDisconnect();
                 }
