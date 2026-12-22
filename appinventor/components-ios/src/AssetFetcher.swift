@@ -59,7 +59,9 @@ class AssetLoadError: Error {
             let center = CGPoint(x: window.frame.size.width / 2.0, y: window.frame.size.height / 2.0)
             spinner.stopAnimating()
             alert.dismiss(animated: true)
-            window.makeToast("Head to your Library to open your downloaded app.", point: center,
+            let message = error == nil ? "Head to your Library to open your downloaded app."
+                : "The project is available in your Library, but its thumbnail could not be saved."
+            window.makeToast(message, point: center,
                              title: "Project successfully downloaded!", image: nil, completion: nil)
           }
         } else if let error = error {
@@ -147,46 +149,18 @@ class AssetLoadError: Error {
       if let data = data {
         do {
           try data.write(to: destination)
-          DispatchQueue.main.async {
-            completionHandler(true, nil)
+          // Extract the project so the library can read its properties and icon.
+          let newapp = BundledApp(aiaPath: destination)
+          let thumbnailError: Error?
+          do {
+            try BundledApp.saveThumbnail(for: destination.deletingPathExtension().lastPathComponent,
+                                         from: URL(fileURLWithPath: newapp.path, isDirectory: true))
+            thumbnailError = nil
+          } catch {
+            thumbnailError = error
           }
-          // Unzips the .aia project into the /apps directory to allow for access to the app icon for the Library
-          let newapp = BundledApp(aiaPath: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("samples/\(projectName).aia", isDirectory: false))
-          let propsFile = "\(newapp.path)/youngandroidproject/project.properties"
-          if FileManager.default.fileExists(atPath: propsFile) {
-            let propsContent = try String(contentsOfFile: propsFile)
-            let lines = propsContent.split("\n")
-            var iconPath: String? = nil
-            for line in lines {
-              if line.starts(with: "icon=") {
-                let parts = line.split("=")
-                if parts.count > 1 {
-                  iconPath = "\(newapp.path)/assets/\(parts[1])"
-                }
-              }
-            }
-            let thumbnailPath = "\(newapp.path)/thumbnail.png"
-            var useDefault = true
-            if let iconPath = iconPath {
-              if let thumbnailImage = UIImage(named: iconPath) {
-                if thumbnailImage.size != CGSize(width: 1024.0, height: 1024.0) {
-                  // Resize image to 1024x1024
-                  UIGraphicsBeginImageContextWithOptions(CGSize(width: 1024.0, height: 1024.0), false, 0.0)
-                  thumbnailImage.draw(in: CGRect(x: 0, y: 0, width: 1024.0, height: 1024.0))
-                  if let resizedImage = UIGraphicsGetImageFromCurrentImageContext() {
-                    try? resizedImage.pngData()?.write(to: URL(fileURLWithPath: thumbnailPath))
-                    useDefault = false
-                  }
-                  UIGraphicsEndImageContext()
-                }
-              }
-            }
-            if useDefault {
-              // Use the default icon
-              let thumbnailImage = UIImage(named: "ya.png")
-              try? thumbnailImage?.pngData()?.write(to: URL(fileURLWithPath: thumbnailPath))
-            }
+          DispatchQueue.main.async {
+            completionHandler(true, thumbnailError)
           }
         } catch {
           getProject(projectUrl: projectUrl, cookieValue: cookieValue, projectName: projectName, depth: depth + 1, completionHandler: completionHandler)

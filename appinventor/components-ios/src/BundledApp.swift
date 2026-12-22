@@ -22,7 +22,7 @@ public class BundledApp : Application, UINavigationControllerDelegate {
       docUrl.appendPathComponent("apps", isDirectory: true)
       let dirname = aiaPath.lastPathComponent.replace(target: ".\(aiaPath.pathExtension)", withString: "")
       docUrl.appendPathComponent(dirname, isDirectory: true)
-      path = docUrl.absoluteString.replace(target: "file://", withString: "")
+      path = docUrl.path
       if FileManager.default.fileExists(atPath: path) {
         try FileManager.default.removeItem(at: docUrl)
       }
@@ -38,6 +38,80 @@ public class BundledApp : Application, UINavigationControllerDelegate {
     }
     self.init(named: name, at: path)
     _assets = assets
+  }
+
+  private static var documentsDirectory: URL {
+    FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+  }
+
+  private static var thumbnailsDirectory: URL {
+    documentsDirectory.appendingPathComponent("__thumbnails__", isDirectory: true)
+  }
+
+  public static func thumbnailURL(for projectName: String) -> URL {
+    thumbnailsDirectory.appendingPathComponent(projectName).appendingPathExtension("png")
+  }
+
+  /**
+   * Migrates existing app thumbnails from the app directory into a separate thumbnail directory.
+   *
+   * This fixes an issue where thumbnails were being overwritten when reloading the app would cause
+   * the unpacked app directory to be deleted, also deleting the thumbnail. This should only be
+   * run once when the __thumbnails__ folder does not exist.
+   */
+  public static func migrateSavedAppThumbnails() throws {
+    let files = FileManager.default
+    guard !files.fileExists(atPath: thumbnailsDirectory.path) else { return }
+    let samples = documentsDirectory.appendingPathComponent("samples", isDirectory: true)
+    guard files.fileExists(atPath: samples.path) else {
+      try files.createDirectory(at: thumbnailsDirectory, withIntermediateDirectories: true)
+      return
+    }
+
+    // Publish the directory only after migration completes so a failed migration can retry.
+    let staging = documentsDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try files.createDirectory(at: staging, withIntermediateDirectories: false)
+    defer { try? files.removeItem(at: staging) }
+
+    for archive in try files.contentsOfDirectory(at: samples, includingPropertiesForKeys: nil)
+        where archive.pathExtension == "aia" {
+      let projectName = archive.deletingPathExtension().lastPathComponent
+      let extracted = documentsDirectory.appendingPathComponent("apps/\(projectName)", isDirectory: true)
+      let destination = staging.appendingPathComponent(projectName).appendingPathExtension("png")
+      let legacy = extracted.appendingPathComponent("thumbnail.png")
+      try writeThumbnail(from: extracted, legacy: legacy, to: destination)
+    }
+    try files.moveItem(at: staging, to: thumbnailsDirectory)
+  }
+
+  static func saveThumbnail(for projectName: String, from extracted: URL) throws {
+    try FileManager.default.createDirectory(at: thumbnailsDirectory, withIntermediateDirectories: true)
+    try writeThumbnail(from: extracted, legacy: nil, to: thumbnailURL(for: projectName))
+  }
+
+  private static func writeThumbnail(from extracted: URL, legacy: URL?, to destination: URL) throws {
+    let properties = extracted.appendingPathComponent("youngandroidproject/project.properties")
+    if let content = try? String(contentsOf: properties),
+       let line = content.split(whereSeparator: \.isNewline).first(where: { $0.hasPrefix("icon=") }) {
+      let icon = String(line.dropFirst("icon=".count))
+      let assets = extracted.appendingPathComponent("assets", isDirectory: true)
+      if !icon.isEmpty, let image = UIImage(contentsOfFile: assets.appendingPathComponent(icon).path) {
+        let size = CGSize(width: 1024, height: 1024)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let thumbnail = image.size == size ? image : UIGraphicsImageRenderer(size: size, format: format).image { _ in
+          image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        if let data = thumbnail.pngData() {
+          try data.write(to: destination, options: .atomic)
+          return
+        }
+      }
+    }
+    let image = legacy.flatMap { UIImage(contentsOfFile: $0.path) } ?? UIImage(named: "ya.png")
+    if let data = image?.pngData() {
+      try data.write(to: destination, options: .atomic)
+    }
   }
 
   @objc open override var assetPath: String? {
