@@ -46,6 +46,7 @@ public abstract class ChartDataBase extends DataCollection<Chart, ChartDataModel
   private YailList colors;
 
   private int dataLabelColor;
+  private PointStyle pointShape = PointStyle.Circle;
 
   /**
    * Creates a new Chart Data component.
@@ -73,6 +74,9 @@ public abstract class ChartDataBase extends DataCollection<Chart, ChartDataModel
     dataModel = container.createChartModel();
     dataModel.view.chart.setOnChartGestureListener(this);
     dataModel.view.chart.setOnChartValueSelectedListener(this);
+    if (dataModel instanceof ScatterChartDataModel && pointShape != null) {
+      ((ScatterChartDataModel) dataModel).setPointShape(pointShape);
+    }
   }
 
   public ChartDataModel<?, ?, ?, ?, ?> getDataModel() {
@@ -227,12 +231,14 @@ public abstract class ChartDataBase extends DataCollection<Chart, ChartDataModel
       defaultValue = "0")
   @SimpleProperty(userVisible = false, category = PropertyCategory.APPEARANCE)
   public void PointShape(PointStyle shape) {
+    this.pointShape = shape;
 
     // Only change the Point Shape if the Chart Data Model is a
     // ScatterChartDataModel (other models do not support changing
     // the Point Shape)
     if (dataModel instanceof ScatterChartDataModel) {
       ((ScatterChartDataModel) dataModel).setPointShape(shape);
+      onDataChange();
     }
   }
 
