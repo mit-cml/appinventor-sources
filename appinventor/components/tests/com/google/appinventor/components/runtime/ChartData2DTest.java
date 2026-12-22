@@ -299,6 +299,22 @@ public class ChartData2DTest extends RobolectricTestBase {
   }
 
   /**
+   * Test case to ensure that setting the Point Shape before changing the
+   * Chart type to Scatter persists after chart reinitialization.
+   */
+  @Test
+  public void testPointShapePersistsWhenChartTypeSetToScatter() {
+    data.PointShape(PointStyle.Triangle);
+    chartComponent.Type(ChartType.Scatter);
+    model = data.dataModel;
+
+    IShapeRenderer triangleRenderer = ((ScatterDataSet)model.getDataset()).getShapeRenderer();
+
+    data.PointShape(PointStyle.Circle);
+    assertNotSame(triangleRenderer, ((ScatterDataSet)model.getDataset()).getShapeRenderer());
+  }
+
+  /**
    * Test case to ensure that upon setting the Line Type of the Data
    * component when the Chart type is a Line Chart properly updates
    * the Line Type of the Line Chart.
