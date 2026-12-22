@@ -406,4 +406,22 @@ class RuntimeTests: XCTestCase {
     XCTAssertNil(interpreter.exception)
     XCTAssertEqual(FileScope.Shared, form.DefaultFileScope)
   }
+
+  func testDoItRepresentation() throws {
+    let interpreter = try getInterpreterForTesting()
+    XCTAssertEqual("\"\"", interpreter.evalForm("(get-original-do-it-representation \"\")"))
+    XCTAssertEqual("\"0\"", interpreter.evalForm("(get-original-do-it-representation \"0\")"))
+    XCTAssertEqual("0", interpreter.evalForm("(get-original-do-it-representation 0)"))
+    XCTAssertEqual("(\"foo\" \"bar\" \"hello world\")",
+        interpreter.evalForm("(get-original-do-it-representation (make-yail-list \"foo\" \"bar\" \"hello world\"))"))
+  }
+
+  func testDoItRepresentationJson() throws {
+    let interpreter = try getInterpreterForTesting()
+    XCTAssertEqual("\"\"", interpreter.evalForm("(get-json-do-it-representation \"\")"))
+    XCTAssertEqual("\"0\"", interpreter.evalForm("(get-json-do-it-representation \"0\")"))
+    XCTAssertEqual("0", interpreter.evalForm("(get-json-do-it-representation 0)"))
+    XCTAssertEqual("[\"foo\", \"bar\", \"hello world\"]",
+        interpreter.evalForm("(get-json-do-it-representation (make-yail-list \"foo\" \"bar\" \"hello world\"))"))
+  }
 }

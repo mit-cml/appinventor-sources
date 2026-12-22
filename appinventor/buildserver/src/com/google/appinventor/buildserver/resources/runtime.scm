@@ -1716,6 +1716,33 @@
                 (string-append "[" (join-strings pieces ", ") "]")))
             (else (call-with-output-string (lambda (port) (display arg port))))))))
 
+(define (quote-string s)
+  (let* ((s (*:replace (*:toString s) "\\" "\\\\"))
+         (s (*:replace s "\"" "\\\"")))
+    (string-append "\"" s "\"")))
+
+(define (get-do-it-representation arg)
+  (if (use-json-format)
+      (get-json-do-it-representation arg)
+      (get-original-do-it-representation arg)))
+
+(define (get-json-do-it-representation arg)
+  (cond ((string? arg) (quote-string arg))
+        ((yail-list? arg)
+         (get-json-do-it-representation (yail-list->kawa-list arg)))
+        ((list? arg)
+         (let ((pieces (map get-json-do-it-representation arg)))
+           (string-append "[" (join-strings pieces ", ") "]")))
+        (else (get-json-display-representation arg))))
+
+(define (get-original-do-it-representation arg)
+  (cond ((string? arg) (quote-string arg))
+        ((yail-list? arg)
+         (get-original-do-it-representation (yail-list->kawa-list arg)))
+        ((list? arg)
+          (let ((pieces (map get-original-do-it-representation arg)))
+           (call-with-output-string (lambda (port) (display pieces port)))))
+        (else (get-original-display-representation arg))))
 
 ;;; join-strings:  Combine all the strings in a list, separated by a specified separator string.
 ;;; WARNING: The elements of list-of-strings must be actual strings.   Otherwise, we'll get type
@@ -3742,7 +3769,7 @@ Matrix implementation.
                 (try-catch
                  (try-catch
                   (list "OK"
-                        (get-display-representation (force promise)))
+                        (get-do-it-representation (force promise)))
                   (exception StopBlocksExecution
                              (list "OK" #f))
                   (exception PermissionException

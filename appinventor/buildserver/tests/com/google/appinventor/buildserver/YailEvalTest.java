@@ -1486,4 +1486,30 @@ public class YailEvalTest extends TestCase {
       throw new IllegalStateException("Unable to read required test resource", e);
     }
   }
+
+  // Calls the JSON-off formatter directly.
+  private String doIt(String expr) throws Throwable {
+    return scheme.eval("(get-original-do-it-representation " + expr + ")").toString();
+  }
+
+  // Calls the JSON formatter directly.
+  private String doItJson(String expr) throws Throwable {
+    return scheme.eval("(get-json-do-it-representation " + expr + ")").toString();
+  }
+
+  public void testDoItRepresentation() throws Throwable {
+    assertEquals("\"\"", doIt("\"\""));
+    assertEquals("\"0\"", doIt("\"0\""));
+    assertEquals("0", doIt("0"));
+    assertEquals("(\"foo\" \"bar\" \"hello world\")",
+        doIt("(make-yail-list \"foo\" \"bar\" \"hello world\")"));
+  }
+
+  public void testDoItRepresentationJson() throws Throwable {
+    assertEquals("\"\"", doItJson("\"\""));
+    assertEquals("\"0\"", doItJson("\"0\""));
+    assertEquals("0", doItJson("0"));
+    assertEquals("[\"foo\", \"bar\", \"hello world\"]",
+        doItJson("(make-yail-list \"foo\" \"bar\" \"hello world\")"));
+  }
 }
