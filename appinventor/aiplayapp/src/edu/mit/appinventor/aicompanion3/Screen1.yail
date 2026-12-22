@@ -31,7 +31,6 @@ $Source $Yail
  (set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)
  (set-and-coerce-property! 'Screen1 'ShowListsAsJson #t 'boolean)
  (set-and-coerce-property! 'Screen1 'Sizing "Responsive" 'text)
- (set-and-coerce-property! 'Screen1 'Theme "AppTheme.Light.DarkActionBar" 'text)
  (set-and-coerce-property! 'Screen1 'Title "MIT App Inventor 2" 'text)
 )
 
