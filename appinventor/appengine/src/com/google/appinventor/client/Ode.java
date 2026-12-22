@@ -1656,6 +1656,7 @@ public class Ode implements EntryPoint {
       }, true);                 // Wait for i/o!!!
 
     doCloseProxy();
+    doCloseEmulator();
 
   }
 
@@ -2992,6 +2993,13 @@ public class Ode implements EntryPoint {
     if (top.proxy) {
       top.proxy.close();
     }
+  }-*/;
+
+  private static native void doCloseEmulator() /*-{
+    if (top.emulator && !top.emulator.closed) {
+      top.emulator.close();
+    }
+    top.emulator = undefined;
   }-*/;
 
   public interface Resources extends ClientBundle {
