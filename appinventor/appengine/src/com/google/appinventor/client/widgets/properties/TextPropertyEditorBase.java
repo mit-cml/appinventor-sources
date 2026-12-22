@@ -24,6 +24,8 @@ import com.google.gwt.event.logical.shared.ValueChangeHandler;
 import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.ui.TextBoxBase;
 
+import java.util.Objects;
+
 /**
  * Property editor base for text box editors.
  *
@@ -150,7 +152,7 @@ public class TextPropertyEditorBase extends PropertyEditor {
   @Override
   protected void updateValue() {
     // Avoid resetting the selection/caret when committing the text already being displayed.
-    if (!property.getValue().equals(textEdit.getText())) {
+    if (!Objects.equals(property.getValue(), textEdit.getText())) {
       textEdit.setText(property.getValue());
     }
   }
