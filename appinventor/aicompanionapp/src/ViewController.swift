@@ -52,8 +52,31 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
   @objc public var Height: Int32 = 0
   @objc public var Width: Int32 = 0
   private static var controller: ViewController?
+  /**
+   * The name of a saved app that should be launched as soon as the user interface is ready.
+   *
+   * This is set when an App Shortcut launches the Companion before its main view controller
+   * has finished appearing (e.g., on a cold launch). Once the view controller is up, the app
+   * is loaded in the same way it would be if it had been selected from the library.
+   */
+  static var pendingSavedAppLaunch: String?
   private var connectProgressDialog: UIAlertController?
   private var connectProgressView: UIProgressView?
+
+  /**
+   * Returns the app's root view controller, if one is currently installed in a window.
+   */
+  static func rootViewController() -> ViewController? {
+    for scene in UIApplication.shared.connectedScenes {
+      guard let windowScene = scene as? UIWindowScene else { continue }
+      for window in windowScene.windows {
+        if let vc = window.rootViewController as? ViewController {
+          return vc
+        }
+      }
+    }
+    return controller
+  }
 
   @objc public func setChildHeight(of component: ViewComponent, height: Int32) {
     
@@ -162,54 +185,70 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
 
   public override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    if (form == nil) {
-      let interpreter = initializeInterpreter()
-      form = self.viewControllers[self.viewControllers.count - 1] as? ReplForm
-      form.makeTopForm()
-      interpreter.setCurrentForm(form!)
-      form.AccentColor = Int32(bitPattern: 0xFF128BA8)
-      if let mooning = UIImage(named: "Mooning") {
-        form.view.backgroundColor = UIColor(patternImage: mooning)
-      }
-      form.PrimaryColor = Int32(bitPattern: 0xFFA5CF47)
-      form.PrimaryColorDark = Int32(bitPattern: 0xFF516623)
-      form.title = "MIT App Inventor 2"
-      interpreter.evalForm("(add-component Screen1 AIComponentKit.BarcodeScanner BarcodeScanner1)")
-      interpreter.evalForm("(define-event BarcodeScanner1 AfterScan(result) (yail:invoke AICompanionApp.ViewController 'gotText result))")
-      if let exception = interpreter.exception {
-        NSLog("Exception: \(exception.name) (\(exception))")
-      }
-      interpreter.evalForm("(add-component Screen1 AIComponentKit.PhoneStatus PhoneStatus1)")
-      interpreter.evalForm("(add-component Screen1 AIComponentKit.Notifier Notifier1)")
-      interpreter.evalForm("""
-        (define-event Notifier1 AfterChoosing($choice)(set-this-form)
-          (if (call-yail-primitive yail-equal? (*list-for-runtime* (lexical-value $choice) "Exit") '(any any) "=") (begin   (call-component-method 'PhoneStatus1 'shutdown (*list-for-runtime*) '()))))
-        """)
-      phoneStatus = form.environment["PhoneStatus1"] as? PhoneStatus
-      notifier1 = form.environment["Notifier1"] as? Notifier
-      ipAddrLabel = form.view.viewWithTag(1) as! UILabel?
-      versionNumber = form.view.viewWithTag(2) as! UILabel?
-      connectCode = form.view.viewWithTag(3) as! UITextField?
-      connectButton = form.view.viewWithTag(4) as! UIButton?
-      barcodeButton = form.view.viewWithTag(5) as! UIButton?
-      legacyCheckbox = form.view.viewWithTag(6) as? CheckBoxView
-      libraryButton = form.view.viewWithTag(7) as! UIButton?
-      legacyCheckbox.Text = "Use Legacy Connection"
-      let ipaddr: String! = MAINetworkUtils.getIPAddress()
-      let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "unknown"
-      let build = Bundle.main.infoDictionary?["CFBundleVersion"] ?? "?"
-      ipAddrLabel?.text = "IP Address: \(ipaddr!)"
-      versionNumber?.text = "Version: \(version) (build \(build))"
-      connectCode?.delegate = self
-      connectButton?.addTarget(self, action: #selector(connect(_:)), for: UIControl.Event.primaryActionTriggered)
-      barcodeButton?.addTarget(self, action: #selector(showBarcodeScanner(_:)), for: UIControl.Event.primaryActionTriggered)
-      libraryButton?.addTarget(self, action: #selector(openLibrary), for: .touchUpInside)
-      navigationBar.barTintColor = argbToColor(form.PrimaryColor)
-      navigationBar.isTranslucent = false
-      form.updateNavbar()
-      form.Initialize()
-      showHelpButton()
+    ensureFormIsSetUp()
+    launchPendingSavedApp()
+  }
+
+  /**
+   * Ensures that the view controller's form has been created and the Scheme interpreter has
+   * been initialized.
+   *
+   * This normally happens the first time the view appears, but it can also be invoked directly
+   * to bring the view controller to the same state it would have if it had already been
+   * displayed. This is necessary when launching a saved app via an App Shortcut before the
+   * interface is up, since loading an app requires the interpreter's runtime to be initialized
+   * and the form to be in place.
+   */
+  func ensureFormIsSetUp() {
+    guard form == nil else {
+      return
     }
+    let interpreter = initializeInterpreter()
+    form = self.viewControllers[self.viewControllers.count - 1] as? ReplForm
+    form.makeTopForm()
+    interpreter.setCurrentForm(form!)
+    form.AccentColor = Int32(bitPattern: 0xFF128BA8)
+    if let mooning = UIImage(named: "Mooning") {
+      form.view.backgroundColor = UIColor(patternImage: mooning)
+    }
+    form.PrimaryColor = Int32(bitPattern: 0xFFA5CF47)
+    form.PrimaryColorDark = Int32(bitPattern: 0xFF516623)
+    form.title = "MIT App Inventor 2"
+    interpreter.evalForm("(add-component Screen1 AIComponentKit.BarcodeScanner BarcodeScanner1)")
+    interpreter.evalForm("(define-event BarcodeScanner1 AfterScan(result) (yail:invoke AICompanionApp.ViewController 'gotText result))")
+    if let exception = interpreter.exception {
+      NSLog("Exception: \(exception.name) (\(exception))")
+    }
+    interpreter.evalForm("(add-component Screen1 AIComponentKit.PhoneStatus PhoneStatus1)")
+    interpreter.evalForm("(add-component Screen1 AIComponentKit.Notifier Notifier1)")
+    interpreter.evalForm("""
+      (define-event Notifier1 AfterChoosing($choice)(set-this-form)
+        (if (call-yail-primitive yail-equal? (*list-for-runtime* (lexical-value $choice) "Exit") '(any any) "=") (begin   (call-component-method 'PhoneStatus1 'shutdown (*list-for-runtime*) '()))))
+      """)
+    phoneStatus = form.environment["PhoneStatus1"] as? PhoneStatus
+    notifier1 = form.environment["Notifier1"] as? Notifier
+    ipAddrLabel = form.view.viewWithTag(1) as! UILabel?
+    versionNumber = form.view.viewWithTag(2) as! UILabel?
+    connectCode = form.view.viewWithTag(3) as! UITextField?
+    connectButton = form.view.viewWithTag(4) as! UIButton?
+    barcodeButton = form.view.viewWithTag(5) as! UIButton?
+    legacyCheckbox = form.view.viewWithTag(6) as? CheckBoxView
+    libraryButton = form.view.viewWithTag(7) as! UIButton?
+    legacyCheckbox.Text = "Use Legacy Connection"
+    let ipaddr: String! = MAINetworkUtils.getIPAddress()
+    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "unknown"
+    let build = Bundle.main.infoDictionary?["CFBundleVersion"] ?? "?"
+    ipAddrLabel?.text = "IP Address: \(ipaddr!)"
+    versionNumber?.text = "Version: \(version) (build \(build))"
+    connectCode?.delegate = self
+    connectButton?.addTarget(self, action: #selector(connect(_:)), for: UIControl.Event.primaryActionTriggered)
+    barcodeButton?.addTarget(self, action: #selector(showBarcodeScanner(_:)), for: UIControl.Event.primaryActionTriggered)
+    libraryButton?.addTarget(self, action: #selector(openLibrary), for: .touchUpInside)
+    navigationBar.barTintColor = argbToColor(form.PrimaryColor)
+    navigationBar.isTranslucent = false
+    form.updateNavbar()
+    form.Initialize()
+    showHelpButton()
   }
   
   @objc func goBackToOnboarding(caller: UIBarButtonItem) {
@@ -237,6 +276,42 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       return
     }
     self.topViewController?.navigationItem.rightBarButtonItem = menuButton
+  }
+
+  /**
+   * Loads a saved app from the library into the root form.
+   *
+   * This is the shared code path used both when an app is selected from the library and when
+   * it is launched via an App Shortcut, ensuring that both behave identically. The form must
+   * have been set up already (see `ensureFormIsSetUp()`), which is the case whenever the
+   * library is reachable or the view controller is about to appear.
+   */
+  func launchSavedApp(named title: String) {
+    SystemVariables.lastOpenedTable[title] = Date()
+    let newapp = BundledApp(aiaPath: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("samples/\(title).aia", isDirectory: false))
+    newapp.makeCurrent()
+    newapp.loadScreen1(form)
+  }
+
+  /**
+   * Launches the saved app recorded in `pendingSavedAppLaunch`, if there is one.
+   *
+   * This is invoked when the main view controller appears, so that apps launched via an App
+   * Shortcut are loaded in exactly the same way as apps selected from the library.
+   */
+  func launchPendingSavedApp() {
+    guard let appName = ViewController.pendingSavedAppLaunch else {
+      return
+    }
+    ViewController.pendingSavedAppLaunch = nil
+    // If a different screen is on top of the root form (e.g., the library or a secondary
+    // screen), return to the root form first, just as selecting an app from the library does.
+    if let form = form, topViewController !== form {
+      popToViewController(form, animated: false)
+    }
+    launchSavedApp(named: appName)
+    showMenuButton()
   }
 
   public override func didReceiveMemoryWarning() {
