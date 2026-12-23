@@ -45,22 +45,15 @@ struct LaunchProjectIntent: OpenIntent {
 
   @MainActor
   func perform() async throws -> some IntentResult {
-    let form: ReplForm
     let app = self.target
-    SystemVariables.lastOpenedTable[app.title] = Date()
-
-    let newRoot = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController() as! ViewController
-    UIApplication.shared.connectedScenes.forEach { UIScene in
-      if let windowScene = UIScene as? UIWindowScene {
-        windowScene.windows.first?.rootViewController = newRoot
-      }
+    // Record the app that should be launched. If the Companion's interface is not ready yet
+    // (e.g., the app was cold-launched in the background by the shortcut), the launch will
+    // happen when the main view controller appears, which ensures the app is loaded in the
+    // same way it would be if it were selected from the library.
+    ViewController.pendingSavedAppLaunch = app.title
+    if let root = ViewController.rootViewController(), root.form != nil {
+      root.launchPendingSavedApp()
     }
-    form = newRoot.viewControllers.first as! ReplForm
-    let newapp = BundledApp(aiaPath: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("samples/\(app.title).aia", isDirectory: false))
-    newapp.makeCurrent()
-    newapp.loadScreen1(form)
-    newRoot.showMenuButton()
     return .result()
   }
 }
@@ -515,15 +508,11 @@ class AppLibraryViewController: UIViewController, UITableViewDelegate, UITableVi
   }
   
   func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-    let app = self.downloadedApps[indexPath.row]
-    SystemVariables.lastOpenedTable[app.title] = Date()
-    let newapp = BundledApp(aiaPath: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-      .appendingPathComponent("samples/\(app.title).aia", isDirectory: false))
-    newapp.makeCurrent()
-    newapp.loadScreen1(self.form)
+    let app = isSearching ? filteredApps[indexPath.row] : downloadedApps[indexPath.row]
     guard let vc = self.navigationController as? ViewController else {
       return
     }
+    vc.launchSavedApp(named: app.title)
     self.navigationController?.popViewController(animated: false)
     vc.showMenuButton()
   }
