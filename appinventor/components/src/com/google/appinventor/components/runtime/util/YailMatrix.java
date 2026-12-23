@@ -232,17 +232,33 @@ public class YailMatrix {
         aug[i][j] = (i == (j - n)) ? 1.0 : 0.0;
       }
     }
-    // Gaussian elimination
+    // Gauss-Jordan elimination with partial pivoting
     for (int i = 0; i < n; i++) {
-      double diag = aug[i][i];
-      if (diag == 0) {
+      int pivotRow = i;
+      double maxAbs = Math.abs(aug[i][i]);
+      for (int p = i + 1; p < n; p++) {
+        double absVal = Math.abs(aug[p][i]);
+        if (absVal > maxAbs) {
+          maxAbs = absVal;
+          pivotRow = p;
+        }
+      }
+      if (maxAbs == 0) {
         throw new YailRuntimeError("Matrix is not invertible", "Matrix Error");
       }
+      if (pivotRow != i) {
+        double[] tmp = aug[i];
+        aug[i] = aug[pivotRow];
+        aug[pivotRow] = tmp;
+      }
+      double diag = aug[i][i];
       for (int j = 0; j < 2 * n; j++) {
         aug[i][j] /= diag;
       }
       for (int k = 0; k < n; k++) {
-        if (k == i) continue;
+        if (k == i) {
+          continue;
+        }
         double factor = aug[k][i];
         for (int j = 0; j < 2 * n; j++) {
           aug[k][j] -= factor * aug[i][j];
