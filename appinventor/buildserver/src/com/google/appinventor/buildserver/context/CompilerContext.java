@@ -21,7 +21,7 @@ import java.util.Set;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.codehaus.jettison.json.JSONArray;
+import org.json.JSONArray;
 
 public class CompilerContext<P extends Paths> {
   private static final Logger LOG = Logger.getLogger(CompilerContext.class.getName());
