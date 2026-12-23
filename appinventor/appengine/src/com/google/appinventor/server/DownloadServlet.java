@@ -243,6 +243,7 @@ public class DownloadServlet extends OdeServlet {
           statusCode = HttpServletResponse.SC_NOT_MODIFIED;
         }
         resp.setHeader("ETag", fileHash);
+        setWebEmulatorCorsHeaders(req, resp);
       } else if (downloadKind.equals(ServerLayout.DOWNLOAD_USERFILE)) {
         // Download a specific user file, such as android.keystore
         uriComponents = uri.split("/", SPLIT_LIMIT_USERFILE);
@@ -297,13 +298,6 @@ public class DownloadServlet extends OdeServlet {
     }
 
     resp.setStatus(statusCode);
-    // Only the configured web emulator may read downloads from another origin.
-    String origin = req.getHeader("Origin");
-    String webEmulatorUrl = Flag.createFlag("web.emulator.url", "").get();
-    if (!webEmulatorUrl.isEmpty() && stripTrailingSlash(webEmulatorUrl).equals(origin)) {
-      resp.setHeader("Access-Control-Allow-Origin", origin);
-      resp.setHeader("Access-Control-Allow-Credentials", "true");
-    }
 
     if (statusCode == HttpServletResponse.SC_OK) {
       LOG.fine("Sending File!");
@@ -334,6 +328,19 @@ public class DownloadServlet extends OdeServlet {
       formatter.format("%02x", b);
     }
     return formatter.toString();
+  }
+
+  /**
+   * Lets the configured web emulator read the response from its own origin. It only
+   * downloads project files so this must not be used for any other download kind.
+   */
+  private static void setWebEmulatorCorsHeaders(HttpServletRequest req, HttpServletResponse resp) {
+    String origin = req.getHeader("Origin");
+    String webEmulatorUrl = Flag.createFlag("web.emulator.url", "").get();
+    if (!webEmulatorUrl.isEmpty() && stripTrailingSlash(webEmulatorUrl).equals(origin)) {
+      resp.setHeader("Access-Control-Allow-Origin", origin);
+      resp.setHeader("Access-Control-Allow-Credentials", "true");
+    }
   }
 
   private static String stripTrailingSlash(String url) {
