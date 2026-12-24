@@ -644,6 +644,12 @@ Blockly.Blocks['obfuscated_text'] = {
     container.setAttribute('confounder', this.confounder);
     return container;
   },
+  saveExtraState: function() {
+    return { confounder: this.confounder };
+  },
+  loadExtraState: function(state) {
+    this.confounder = state.confounder;
+  },
   onchange: Blockly.Blocks['text'].onchange,
   typeblock: [{translatedName: Blockly.Msg.LANG_TEXT_TEXT_OBFUSCATE}]
 };
