@@ -1483,9 +1483,22 @@ Blockly.Blocks.component_component_block = {
   },
 
   domToMutation : function(xmlElement) {
+    this.loadExtraState({
+      component_type: xmlElement.getAttribute('component_type'),
+      instance_name: xmlElement.getAttribute('instance_name')
+    });
+  },
 
-    this.typeName = xmlElement.getAttribute('component_type');
-    this.instanceName = xmlElement.getAttribute('instance_name');
+  saveExtraState : function() {
+    return {
+      component_type: this.typeName,
+      instance_name: this.instanceName
+    };
+  },
+
+  loadExtraState : function(state) {
+    this.typeName = state.component_type;
+    this.instanceName = state.instance_name;
 
     this.setColour(Blockly.ComponentBlock.COLOUR_COMPONENT);
     this.componentDropDown = Blockly.ComponentBlock.createComponentDropDown(this);
@@ -1518,7 +1531,7 @@ Blockly.Blocks.component_component_block = {
     componentDb.forEachInstance(function(instance) {
       tb.push({
         translatedName: instance.name,
-        mutatorAttributes: {
+        extraState: {
           component_type: instance.typeName,
           instance_name: instance.name
         }
