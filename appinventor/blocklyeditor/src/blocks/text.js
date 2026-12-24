@@ -135,6 +135,8 @@ Blockly.Blocks['text_join'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function (workspace) {
     return Blockly.decompose(workspace, 'text_join_item', this);
   },

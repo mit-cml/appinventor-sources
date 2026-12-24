@@ -160,6 +160,8 @@ Blockly.Blocks['matrices_get_cell'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function(workspace) {
     return Blockly.decompose(workspace, 'matrix_mutator_item_dim', this);
   },
@@ -220,6 +222,8 @@ Blockly.Blocks['matrices_set_cell'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function(workspace) {
     return Blockly.decompose(workspace, 'matrix_mutator_item_dim', this);
   },
@@ -332,8 +336,10 @@ Blockly.Blocks['matrices_add'] = {
     this.itemCount_ = 2;
   },
   mutationToDom: Blockly.mutationToDom,
-  domToMutation: function(container) {
-    Blockly.domToMutation.call(this, container);
+  domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: function(state) {
+    Blockly.loadExtraState.call(this, state);
     if (this.itemCount_ === 1) {
       this.inputList[0].appendField('0 ' + Blockly.Msg.LANG_MATH_ARITHMETIC_ADD);
     }
@@ -405,8 +411,10 @@ Blockly.Blocks['matrices_multiply'] = {
     this.itemCount_ = 2;
   },
   mutationToDom: Blockly.mutationToDom,
-  domToMutation: function(container) {
-    Blockly.domToMutation.call(this, container);
+  domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: function(state) {
+    Blockly.loadExtraState.call(this, state);
     if (this.itemCount_ === 1) {
       this.inputList[0].appendField('1 ' + AI.BlockUtils.times_symbol);
     }
