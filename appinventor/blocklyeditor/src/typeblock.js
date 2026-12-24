@@ -100,7 +100,6 @@ AI.Blockly.TypeBlock.prototype.generateOptions = function() {
       if (tb){
         for (const dd of tb) {
           var dropDownValues = {};
-          var mutatorAttributes = {};
           if (dd.dropDown){
             if (dd.dropDown.titleName && dd.dropDown.value){
               dropDownValues.titleName = dd.dropDown.titleName;
@@ -110,15 +109,11 @@ AI.Blockly.TypeBlock.prototype.generateOptions = function() {
               throw new Error('TypeBlock not correctly set up for ' + canonicName);
             }
           }
-          if(dd.mutatorAttributes) {
-            mutatorAttributes = dd.mutatorAttributes;
-          }
           // We remove the Blockly placeholders, e.g., %1, since they aren't useful here.
           listOfOptions[dd.translatedName.replace(/%[0-9]+/g, '')] = {
             canonicName: canonicName,
             dropDown: dropDownValues,
-            extraState: dd.extraState,
-            mutatorAttributes: mutatorAttributes
+            extraState: dd.extraState
           };
         }
       }
