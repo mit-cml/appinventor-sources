@@ -135,6 +135,12 @@ Blockly.Blocks['lexical_variable_get'] = {
   },
   domToMutation: function(xmlElement) { // Handler getters for event parameters specially (to support i8n)
     Blockly.LexicalVariable.eventParamDomToMutation(this, xmlElement);
+  },
+  saveExtraState: function() {
+    return Blockly.LexicalVariable.eventParamSaveExtraState(this);
+  },
+  loadExtraState: function(state) {
+    Blockly.LexicalVariable.eventParamLoadExtraState(this, state);
     if (this.eventparam) {  // also capture untranslated param names
       const componentDb = this.workspace.getComponentDatabase();
       this.fieldVar_.setTranslatedValue(componentDb.getInternationalizedParameterName(this.eventparam),
@@ -256,6 +262,12 @@ Blockly.Blocks['lexical_variable_set'] = {
   },
   domToMutation: function(xmlElement) { // Handler setters for event parameters specially (to support i8n)
     Blockly.LexicalVariable.eventParamDomToMutation(this, xmlElement);
+  },
+  saveExtraState: function() {
+    return Blockly.LexicalVariable.eventParamSaveExtraState(this);
+  },
+  loadExtraState: function(state) {
+    Blockly.LexicalVariable.eventParamLoadExtraState(this, state);
     if (this.eventparam) {  // also capture untranslated param names
       const componentDb = this.workspace.getComponentDatabase();
       this.fieldVar_.setTranslatedValue(componentDb.getInternationalizedParameterName(this.eventparam),
