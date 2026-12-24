@@ -149,7 +149,10 @@ Blockly.Blocks['dictionaries_create_with'] = {
     var sep = '';
     for (var i = 0, input; (input = this.getInput('ADD' + i)) && (!checkLen || buffer.length < opt_maxLength); i++) {
       var target = input.connection.targetBlock();
-      if (target) {
+      if (target && target.type !== 'pair') {
+        buffer += sep + target.toString(opt_maxLength, opt_emptyToken);
+        sep = ',';
+      } else if (target) {
         var keyblock = target.getInput('KEY').connection.targetBlock();
         var valueblock = target.getInput('VALUE').connection.targetBlock();
         if (keyblock || valueblock) {
