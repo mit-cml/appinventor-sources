@@ -27,7 +27,7 @@ Blockly.Blocks['helpers_dropdown'] = {
      */
     this.key_ = "";
     this.setColour(Blockly.COLOUR_HELPERS);
-    // Everything else gets handled by domToMutaiton.
+    // Everything else gets handled by loadExtraState.
   },
 
   mutationToDom: function() {
@@ -37,7 +37,18 @@ Blockly.Blocks['helpers_dropdown'] = {
   },
 
   domToMutation: function(xml) {
-    this.key_ = xml.getAttribute('key');
+    this.loadExtraState({
+      key: xml.getAttribute('key'),
+      value: xml.getAttribute('value')
+    });
+  },
+
+  saveExtraState: function() {
+    return { key: this.key_ };
+  },
+
+  loadExtraState: function(state) {
+    this.key_ = state.key;
 
     var db = this.getTopWorkspace().getComponentDatabase();
     var optionList = db.getOptionList(this.key_);
@@ -54,7 +65,7 @@ Blockly.Blocks['helpers_dropdown'] = {
         .appendField(tag)
         .appendField(dropdown, 'OPTION');
 
-    var value = xml.getAttribute('value') || optionList.defaultOpt;
+    var value = state.value || optionList.defaultOpt;
     this.setFieldValue(value, 'OPTION');
   },
 
@@ -139,7 +150,7 @@ Blockly.Blocks['helpers_dropdown'] = {
         tb.push({
           // TODO: This doesn't handle rtl langs, anyway to fix that?
           translatedName: tag + i18nName,
-          mutatorAttributes: {
+          extraState: {
             key: optionListKey,
             value: option.name
           }
