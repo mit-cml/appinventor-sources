@@ -74,21 +74,38 @@ Blockly.Blocks['controls_if'] = {
     this.warnings = [{name: "checkEmptySockets", sockets: [{baseName: "IF"}, {baseName: "DO"}]}];
   },
   mutationToDom: function () {
-    if (!this.elseifCount_ && !this.elseCount_) {
+    var state = this.saveExtraState();
+    if (!state) {
       return null;
     }
     var container = document.createElement('mutation');
-    if (this.elseifCount_) {
-      container.setAttribute('elseif', this.elseifCount_);
-    }
-    if (this.elseCount_) {
-      container.setAttribute('else', 1);
+    for (var name of Object.keys(state)) {
+      container.setAttribute(name, state[name]);
     }
     return container;
   },
   domToMutation: function (xmlElement) {
-    this.elseifCount_ = parseInt(xmlElement.getAttribute('elseif'), 10) || 0
-    this.elseCount_ = window.parseInt(xmlElement.getAttribute('else'), 10) || 0;
+    this.loadExtraState({
+      elseif: parseInt(xmlElement.getAttribute('elseif'), 10),
+      else: window.parseInt(xmlElement.getAttribute('else'), 10)
+    });
+  },
+  saveExtraState: function () {
+    if (!this.elseifCount_ && !this.elseCount_) {
+      return null;
+    }
+    var state = {};
+    if (this.elseifCount_) {
+      state.elseif = this.elseifCount_;
+    }
+    if (this.elseCount_) {
+      state.else = 1;
+    }
+    return state;
+  },
+  loadExtraState: function (state) {
+    this.elseifCount_ = state.elseif || 0;
+    this.elseCount_ = state.else || 0;
     this.rebuildShape_();
   },
   decompose: function (workspace) {
