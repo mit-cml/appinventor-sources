@@ -1192,6 +1192,8 @@ Blockly.Blocks['procedures_callanonnoreturn'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function(workspace){
     return Blockly.decompose(workspace, 'anon_proc_arg', this);
   },
@@ -1226,6 +1228,8 @@ Blockly.Blocks['procedures_callanonreturn'] = {
   },
   mutationToDom: Blockly.Blocks.procedures_callanonnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_callanonnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_callanonnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_callanonnoreturn.loadExtraState,
   decompose: Blockly.Blocks.procedures_callanonnoreturn.decompose,
   compose: Blockly.Blocks.procedures_callanonnoreturn.compose,
   saveConnections: Blockly.Blocks.procedures_callanonnoreturn.saveConnections,

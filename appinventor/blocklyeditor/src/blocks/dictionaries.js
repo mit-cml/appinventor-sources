@@ -40,6 +40,8 @@ Blockly.Blocks['dictionaries_create_with'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function(workspace){
     return Blockly.decompose(workspace,'dictionaries_mutator_pair',this);
   },
@@ -171,9 +173,9 @@ Blockly.Blocks['dictionaries_create_with'] = {
   // create type blocks for both make a dictionary (two pairs) and create empty dictionary
   typeblock: [
       { translatedName: Blockly.Msg.LANG_DICTIONARIES_MAKE_DICTIONARY_TITLE,
-        mutatorAttributes: { items: 2 } },
+        extraState: { items: 2 } },
       { translatedName: Blockly.Msg.LANG_DICTIONARIES_CREATE_EMPTY_TITLE,
-        mutatorAttributes: { items: 0 } }],
+        extraState: { items: 0 } }],
   warnings: [{name: 'buildDuplicateDictKeysMap'}]
 };
 

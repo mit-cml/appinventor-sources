@@ -33,6 +33,14 @@ Blockly.mutationToDom = function(workspace) {
 }
 
 Blockly.domToMutation = function(container) {
+  this.loadExtraState({ items: window.parseInt(container.getAttribute('items'), 10) });
+}
+
+Blockly.saveExtraState = function() {
+  return { items: this.itemCount_ };
+}
+
+Blockly.loadExtraState = function(state) {
   if(this.valuesToSave != null){
     for (var name in this.valuesToSave) {
       this.valuesToSave[name] = this.getFieldValue(name);
@@ -48,7 +56,7 @@ Blockly.domToMutation = function(container) {
       this.removeInput(this.repeatingInputName + x);
     }
   }
-  this.itemCount_ = window.parseInt(container.getAttribute('items'), 10);
+  this.itemCount_ = state.items;
   for (var x = 0; x < this.itemCount_; x++) {
     this.addInput(x);
   }
