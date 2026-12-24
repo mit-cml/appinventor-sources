@@ -159,9 +159,7 @@ Blockly.Blocks['matrices_get_cell'] = {
     this.itemCount_ = 2;
   },
   mutationToDom: Blockly.mutationToDom,
-  domToMutation: function(container) {
-    Blockly.domToMutation.call(this, container);
-  },
+  domToMutation: Blockly.domToMutation,
   decompose: function(workspace) {
     return Blockly.decompose(workspace, 'matrix_mutator_item_dim', this);
   },
@@ -221,9 +219,7 @@ Blockly.Blocks['matrices_set_cell'] = {
     this.itemCount_ = 2;
   },
   mutationToDom: Blockly.mutationToDom,
-  domToMutation: function(container) {
-    Blockly.domToMutation.call(this, container);
-  },
+  domToMutation: Blockly.domToMutation,
   decompose: function(workspace) {
     return Blockly.decompose(workspace, 'matrix_mutator_item_dim', this);
   },
