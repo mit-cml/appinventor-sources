@@ -1571,8 +1571,15 @@ Blockly.Blocks['component_all_component_block'] = {
   },
 
   domToMutation : function(xmlElement) {
+    this.loadExtraState({ component_type: xmlElement.getAttribute('component_type') });
+  },
 
-    this.typeName = xmlElement.getAttribute('component_type');
+  saveExtraState : function() {
+    return { component_type: this.typeName };
+  },
+
+  loadExtraState : function(state) {
+    this.typeName = state.component_type;
     this.setColour(Blockly.ComponentBlock.COLOUR_COMPONENT);
     this.componentTypeDropDown = Blockly.ComponentBlock.createComponentTypeDropDown(this);
     this.componentTypeDropDown.setValue(this.typeName);
@@ -1599,7 +1606,7 @@ Blockly.Blocks['component_all_component_block'] = {
         tb.push({
           translatedName: Blockly.Msg.LANG_COMPONENT_BLOCK_EVERY_COMPONENT_TITLE_EVERY +
               " " + componentDb.getInternationalizedComponentType(instance.typeName),
-          mutatorAttributes: {
+          extraState: {
             component_type: instance.typeName,
           }
         });
