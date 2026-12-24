@@ -117,6 +117,7 @@ AI.Blockly.TypeBlock.prototype.generateOptions = function() {
           listOfOptions[dd.translatedName.replace(/%[0-9]+/g, '')] = {
             canonicName: canonicName,
             dropDown: dropDownValues,
+            extraState: dd.extraState,
             mutatorAttributes: mutatorAttributes
           };
         }
