@@ -59,7 +59,9 @@ class AssetLoadError: Error {
             let center = CGPoint(x: window.frame.size.width / 2.0, y: window.frame.size.height / 2.0)
             spinner.stopAnimating()
             alert.dismiss(animated: true)
-            window.makeToast("Head to your Library to open your downloaded app.", point: center,
+            let message = error == nil ? "Head to your Library to open your downloaded app."
+                : "The project is available in your Library, but its thumbnail could not be saved."
+            window.makeToast(message, point: center,
                              title: "Project successfully downloaded!", image: nil, completion: nil)
           }
         } else if let error = error {
@@ -147,12 +149,19 @@ class AssetLoadError: Error {
       if let data = data {
         do {
           try data.write(to: destination)
-          DispatchQueue.main.async {
-            completionHandler(true, nil)
+          // Extract the project so the library can read its properties and icon.
+          let newapp = BundledApp(aiaPath: destination)
+          let thumbnailError: Error?
+          do {
+            try BundledApp.saveThumbnail(for: destination.deletingPathExtension().lastPathComponent,
+                                         from: URL(fileURLWithPath: newapp.path, isDirectory: true))
+            thumbnailError = nil
+          } catch {
+            thumbnailError = error
           }
-          // Unzips the .aia project into the /apps directory to allow for access to the app icon for the Library
-          let newapp = BundledApp(aiaPath: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("samples/\(projectName).aia", isDirectory: false))
+          DispatchQueue.main.async {
+            completionHandler(true, thumbnailError)
+          }
         } catch {
           getProject(projectUrl: projectUrl, cookieValue: cookieValue, projectName: projectName, depth: depth + 1, completionHandler: completionHandler)
         }
