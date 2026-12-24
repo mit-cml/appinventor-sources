@@ -76,9 +76,25 @@ Blockly.Blocks['matrices_create'] = {
   },
 
   domToMutation: function (xmlElement) {
-    var rows = parseInt(xmlElement.getAttribute('rows'), 10);
-    var cols = parseInt(xmlElement.getAttribute('cols'), 10);
-    this.matrixValues = JSON.parse(xmlElement.getAttribute('matrix'));
+    this.loadExtraState({
+      rows: parseInt(xmlElement.getAttribute('rows'), 10),
+      cols: parseInt(xmlElement.getAttribute('cols'), 10),
+      matrix: JSON.parse(xmlElement.getAttribute('matrix'))
+    });
+  },
+
+  saveExtraState: function () {
+    return {
+      rows: this.getFieldValue('ROWS'),
+      cols: this.getFieldValue('COLS'),
+      matrix: this.matrixValues.map(row => row.slice())
+    };
+  },
+
+  loadExtraState: function (state) {
+    var rows = state.rows;
+    var cols = state.cols;
+    this.matrixValues = state.matrix;
     this.createMatrix(rows, cols);
     this.setFieldValue(rows, 'ROWS');
     this.setFieldValue(cols, 'COLS');
