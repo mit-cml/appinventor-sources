@@ -394,19 +394,6 @@ Blockly.Blocks['text_contains'] = {
     }.bind(this));
   },
 
-  // TODO: This can be removed after the blockly update b/c validators are
-  // properly triggered on load from XML.
-  domToMutation: function (xmlElement) {
-    var mode = xmlElement.getAttribute('mode');
-    Blockly.Blocks.text_contains.adjustToMode.call(this, mode);
-  },
-
-  mutationToDom: function () {
-    var container = document.createElement('mutation');
-    container.setAttribute('mode', this.getMode());
-    return container;
-  },
-
   getMode: function() {
     return this.getFieldValue('OP');
   },
@@ -504,22 +491,6 @@ Blockly.Blocks['text_split'] = {
         .setCheck(AI.BlockUtils.YailTypeToBlocklyType("text", AI.BlockUtils.INPUT))
         .appendField(Blockly.Msg.LANG_TEXT_SPLIT_INPUT_AT, 'ARG2_NAME')
         .setAlign(Blockly.inputs.Align.RIGHT);
-  },
-  // TODO: This can be removed after the blockly update b/c validators are
-  // properly triggered on load from XML.
-  // adjust for the mode when the block is read in
-  domToMutation: function (xmlElement) {
-    var mode = xmlElement.getAttribute('mode');
-    Blockly.Blocks.text_split.adjustToMode(mode, this);
-  },
-  // put the mode in the DOM so it can be read in by domToMutation
-  // Note: All attributes must be 100% lowercase because IE always writes
-  // attributes as lowercase.
-  mutationToDom: function () {
-    var container = document.createElement('mutation');
-    var savedMode = this.getFieldValue('OP');
-    container.setAttribute('mode', savedMode);
-    return container;
   },
   typeblock: [{
     translatedName: Blockly.Msg.LANG_TEXT_SPLIT_OPERATOR_SPLIT,
