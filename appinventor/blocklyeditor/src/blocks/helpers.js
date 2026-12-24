@@ -181,11 +181,6 @@ Blockly.Blocks['helpers_screen_names'] = {
     }
   },
 
-  domToMutation: function(xml) {
-    var value = xml.getAttribute('value');
-    this.setFieldValue(value, 'SCREEN');
-  },
-
   getScreens: function() {
     return this.workspace.getScreenList();
   },
@@ -210,7 +205,8 @@ Blockly.Blocks['helpers_screen_names'] = {
     for (var i = 0, screen; (screen = screens[i]); i++) {
       tb.push({
         translatedName: Blockly.Msg.LANG_SCREENS_TITLE + screen,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'SCREEN',
           value: screen
         }
       })
@@ -246,15 +242,6 @@ Blockly.Blocks['helpers_assets'] = {
       }
       this.setFieldValue(value, 'ASSET');
     }
-  },
-
-  domToMutation: function(xml) {
-    var field = this.getField('ASSET');
-    if (!field) {
-      return;
-    }
-    var value = xml.getAttribute('value');
-    field.setValue(value);
   },
 
   addField: function() {
@@ -333,7 +320,8 @@ Blockly.Blocks['helpers_assets'] = {
     for (var i = 0, asset; (asset = assets[i]); i++) {
       tb.push({
         translatedName: asset,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'ASSET',
           value: asset
         }
       })
@@ -369,15 +357,6 @@ Blockly.Blocks['helpers_providermodel'] = {
       }
       this.setFieldValue(value, 'PROVIDERMODEL');
     }
-  },
-
-  domToMutation: function(xml) {
-    var field = this.getField('PROVIDERMODEL');
-    if (!field) {
-      return;
-    }
-    var value = xml.getAttribute('value');
-    field.setValue(value);
   },
 
   addField: function() {
@@ -456,7 +435,8 @@ Blockly.Blocks['helpers_providermodel'] = {
     for (var i = 0, providermodel; (providermodel = modelproviders[i]); i++) {
       tb.push({
         translatedName: providermodel,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'PROVIDERMODEL',
           value: providermodel
         }
       })
@@ -492,15 +472,6 @@ Blockly.Blocks['helpers_provider'] = {
       }
       this.setFieldValue(value, 'PROVIDER');
     }
-  },
-
-  domToMutation: function(xml) {
-    var field = this.getField('PROVIDER');
-    if (!field) {
-      return;
-    }
-    var value = xml.getAttribute('value');
-    field.setValue(value);
   },
 
   addField: function() {
@@ -579,7 +550,8 @@ Blockly.Blocks['helpers_provider'] = {
     for (var i = 0, provider; (provider = providers[i]); i++) {
       tb.push({
         translatedName: provider,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'PROVIDER',
           value: provider
         }
       })
