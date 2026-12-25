@@ -100,7 +100,7 @@ suite('TypeBlock', function() {
     await act(() => Blockly.serialization.blocks.append({
       type: 'procedures_defnoreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>'
+      extraState: { params: ['myParam'] }
     }, workspace));
     await act(() => input('call myProcedure'));
 
@@ -114,7 +114,7 @@ suite('TypeBlock', function() {
     await act(() => Blockly.serialization.blocks.append({
       type: 'procedures_defreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>'
+      extraState: { params: ['myParam'] }
     }, workspace));
     await act(() => input('call myProcedure'));
 
