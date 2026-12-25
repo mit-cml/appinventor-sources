@@ -400,16 +400,24 @@ Blockly.Blocks['local_declaration_statement'] = {
     var children = Array.prototype.filter.call(xmlElement.childNodes, function(node) {
       return node.nodeType === Element.ELEMENT_NODE;
     });
+    var state = {};
     if (children.length > 0) { // Ensure xml element is nonempty
       // Else we'll overwrite initial list with "name" for new block
-      this.localNames_ = [];
+      state.localNames = [];
       for (var i = 0, childNode; childNode = children[i]; i++) {
         if (childNode.nodeName.toLowerCase() == 'localname') {
-          this.localNames_.push(childNode.getAttribute('name'));
+          state.localNames.push(childNode.getAttribute('name'));
         }
       }
     }
-    this.updateDeclarationInputs_(this.localNames_); // add declarations; inits are undefined
+    this.loadExtraState(state);
+  },
+  saveExtraState: function() {
+    return { localNames: this.localNames_.slice() };
+  },
+  loadExtraState: function(state) {
+    var localNames = state.localNames ? state.localNames.slice() : this.localNames_;
+    this.updateDeclarationInputs_(localNames); // add declarations; inits are undefined
   },
   updateDeclarationInputs_: function(names, inits) {
     // Modify this block to replace existing initializers by new declaration inputs created from names and inits.
@@ -595,7 +603,7 @@ Blockly.Blocks['local_declaration_statement'] = {
     }
   },
   renameBound: function (boundSubstitution, freeSubstitution) {
-    var oldMutation = Blockly.Xml.domToText(this.mutationToDom());
+    var oldMutation = JSON.stringify(this.saveExtraState());
     var localNames = this.declaredNames();
     for (var i = 0; i < localNames.length; i++) {
       // This is LET semantics, not LET* semantics, and needs to change!
@@ -605,7 +613,7 @@ Blockly.Blocks['local_declaration_statement'] = {
     this.renameVars(paramSubstitution);
     var newFreeSubstitution = freeSubstitution.remove(localNames).extend(paramSubstitution);
     Blockly.LexicalVariable.renameFree(this.getInputTargetBlock(this.bodyInputName), newFreeSubstitution);
-    var newMutation = Blockly.Xml.domToText(this.mutationToDom());
+    var newMutation = JSON.stringify(this.saveExtraState());
     if (Blockly.Events.isEnabled()) {
       Blockly.Events.fire(new Blockly.Events.BlockChange(
         this, 'mutation', null, oldMutation, newMutation));
@@ -706,6 +714,8 @@ Blockly.Blocks['local_declaration_expression'] = {
   onchange: Blockly.Blocks.local_declaration_statement.onchange,
   mutationToDom: Blockly.Blocks.local_declaration_statement.mutationToDom,
   domToMutation: Blockly.Blocks.local_declaration_statement.domToMutation,
+  saveExtraState: Blockly.Blocks.local_declaration_statement.saveExtraState,
+  loadExtraState: Blockly.Blocks.local_declaration_statement.loadExtraState,
   updateDeclarationInputs_: Blockly.Blocks.local_declaration_statement.updateDeclarationInputs_,
   parameterFlydown: Blockly.Blocks.local_declaration_statement.parameterFlydown,
   blocksInScope: Blockly.Blocks.local_declaration_statement.blocksInScope,
