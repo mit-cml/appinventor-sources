@@ -310,8 +310,21 @@ Blockly.Blocks['procedures_defnoreturn'] = {
         params.push(childNode.getAttribute('name'));
       }
     }
-    this.horizontalParameters = xmlElement.getAttribute('vertical_parameters') !== "true";
-    this.updateParams_(params);
+    this.loadExtraState({
+      params: params,
+      vertical_parameters: xmlElement.getAttribute('vertical_parameters') === "true"
+    });
+  },
+  saveExtraState: function() {
+    var state = { params: this.arguments_.slice() };
+    if (!this.horizontalParameters) {
+      state.vertical_parameters = true;
+    }
+    return state;
+  },
+  loadExtraState: function(state) {
+    this.horizontalParameters = !state.vertical_parameters;
+    this.updateParams_(state.params.slice());
   },
   decompose: function(workspace) {
     var containerBlock = workspace.newBlock('procedures_mutatorcontainer');
@@ -500,6 +513,8 @@ Blockly.Blocks['procedures_defreturn'] = {
   setParameterOrientation: Blockly.Blocks.procedures_defnoreturn.setParameterOrientation,
   mutationToDom: Blockly.Blocks.procedures_defnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_defnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_defnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_defnoreturn.loadExtraState,
   decompose: Blockly.Blocks.procedures_defnoreturn.decompose,
   compose: Blockly.Blocks.procedures_defnoreturn.compose,
   dispose: Blockly.Blocks.procedures_defnoreturn.dispose,
@@ -751,6 +766,8 @@ Blockly.Blocks['procedures_defanonnoreturn'] = {
   setParameterOrientation: Blockly.Blocks.procedures_defnoreturn.setParameterOrientation,
   mutationToDom: Blockly.Blocks.procedures_defnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_defnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_defnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_defnoreturn.loadExtraState,
   decompose: function(workspace) {
     var containerBlock = workspace.newBlock('procedures_mutatorcontainer');
     containerBlock.initSvg();
@@ -902,6 +919,8 @@ Blockly.Blocks['procedures_defanonreturn'] = {
   setParameterOrientation: Blockly.Blocks.procedures_defnoreturn.setParameterOrientation,
   mutationToDom: Blockly.Blocks.procedures_defnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_defnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_defnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_defnoreturn.loadExtraState,
   decompose: Blockly.Blocks.procedures_defnoreturn.decompose,
   compose: Blockly.Blocks.procedures_defnoreturn.compose,
   dispose: Blockly.Blocks.procedures_defnoreturn.dispose,

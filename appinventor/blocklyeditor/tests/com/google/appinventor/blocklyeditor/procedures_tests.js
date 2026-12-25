@@ -10,7 +10,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defnoreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>',
+      extraState: { params: ['myParam'] },
       inputs: {
         STACK: {
           block: {
@@ -37,7 +37,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>',
+      extraState: { params: ['myParam'] },
       inputs: {
         RETURN: {
           block: {
@@ -67,7 +67,7 @@ suite('Procedures', function() {
     Blockly.serialization.blocks.append({
       type: 'procedures_defnoreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>'
+      extraState: { params: ['myParam'] }
     }, workspace);
     const myParamSetBlock = Blockly.serialization.blocks.append({
       type: 'lexical_variable_set',
@@ -89,7 +89,7 @@ suite('Procedures', function() {
     Blockly.serialization.blocks.append({
       type: 'procedures_defreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>'
+      extraState: { params: ['myParam'] }
     }, workspace);
     const doThenReturnBlock = Blockly.serialization.blocks.append({
       type: 'controls_do_then_return',
@@ -131,7 +131,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defnoreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myOldParam"></arg></mutation>',
+      extraState: { params: ['myOldParam'] },
       inputs: {
         STACK: {
           block: {
@@ -158,7 +158,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myOldParam"></arg></mutation>',
+      extraState: { params: ['myOldParam'] },
       inputs: {
         RETURN: {
           block: {
@@ -188,7 +188,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defnoreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg><arg name="myOtherParam"></arg></mutation>',
+      extraState: { params: ['myParam', 'myOtherParam'] },
       inputs: {
         STACK: {
           block: {
@@ -216,7 +216,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg><arg name="myOtherParam"></arg></mutation>',
+      extraState: { params: ['myParam', 'myOtherParam'] },
       inputs: {
         RETURN: {
           block: {
@@ -279,7 +279,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defnoreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg><arg name="myOtherParam"></arg></mutation>'
+      extraState: { params: ['myParam', 'myOtherParam'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});
@@ -299,7 +299,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg><arg name="myOtherParam"></arg></mutation>'
+      extraState: { params: ['myParam', 'myOtherParam'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});
@@ -319,7 +319,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defnoreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>'
+      extraState: { params: ['myParam'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});
@@ -335,7 +335,7 @@ suite('Procedures', function() {
     const procedureBlock = Blockly.serialization.blocks.append({
       type: 'procedures_defreturn',
       fields: { NAME: 'myProcedure' },
-      extraState: '<mutation><arg name="myParam"></arg></mutation>'
+      extraState: { params: ['myParam'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});
