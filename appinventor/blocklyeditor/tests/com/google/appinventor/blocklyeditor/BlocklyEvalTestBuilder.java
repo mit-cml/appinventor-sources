@@ -36,11 +36,11 @@ public class BlocklyEvalTestBuilder {
   public static final String BUILT_TEST_PATH = TestUtils.APP_INVENTOR_ROOT_DIR
       + "/blocklyeditor/build/javascript/";
 
-  public static final String OUTER_TEMPLATE_JS = "suite('Blockly Editor Tests', function() {\n"
+  public static final String OUTER_TEMPLATE_JS = "processVersion(%d, %d);\n"
+      + "suite('Blockly Editor Tests', function() {\n"
       + "  setup(function() {\n"
       + "    Blockly.common.setMainWorkspace(Blockly.BlocklyEditor.create(document.body, '', /*useDarkTheme*/ false, /*readonly*/ false, /*rtl*/ false));\n"
       + "    initComponentTypes();\n"
-      + "    processVersion(%d, %d);\n"
       + "  });\n";
 
   public static final String TEMPLATE_JS = "  test('%s Test', function() {\n"
@@ -65,6 +65,7 @@ public class BlocklyEvalTestBuilder {
     generateTest("globalLocalVars");
     generateTest("helloPurr");
     generateTest("makeQuiz");
+    generateTest("makeQuizJson");
     generateTest("mathsconvert");
     generateTest("moleMash");
     generateTest("paintPot");
@@ -88,10 +89,18 @@ public class BlocklyEvalTestBuilder {
       } else if (file.endsWith(".bky")) {
         blocks = readFile(new File(dir, file));
       } else if (file.endsWith(".yail")) {
-        yail = readFile(new File(dir, file)).replaceAll("\\\\n", "\\\\\\\\u000a");
+        yail = readFile(new File(dir, file));
       }
     }
-    sb.append(String.format(TEMPLATE_JS, testDir, formJson, blocks, yail));
+    sb.append(String.format(TEMPLATE_JS, testDir, escapeTemplateLiteral(formJson), escapeTemplateLiteral(blocks), escapeTemplateLiteral(yail)));
+  }
+
+  private static String escapeTemplateLiteral(String text) {
+    return text
+        .replace("\\", "\\\\")
+        .replace("`", "\\`")
+        .replace("${", "\\${")
+        .replace("\r", "\\r");
   }
 
   private static String readFile(File file) {

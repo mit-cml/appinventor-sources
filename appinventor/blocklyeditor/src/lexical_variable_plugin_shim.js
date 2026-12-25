@@ -81,6 +81,18 @@ AI.Blockly.FieldNoCheckDropdown = lexVarPlugin.FieldNoCheckDropdown;
  * Creates the mutation for the eventparam attribute
  */
 Blockly.LexicalVariable.eventParamMutationToDom = function (block) {
+  var state = block.saveExtraState();
+  if (!state) {
+    return null;
+  }
+  var mutation = document.createElement('mutation');
+  var eventParam = document.createElement('eventparam');
+  eventParam.setAttribute('name', state.eventparam);
+  mutation.appendChild(eventParam);
+  return mutation;
+}
+
+Blockly.LexicalVariable.eventParamSaveExtraState = function (block) {
   if (!block.eventparam) {      // Newly created block won't have one
     Blockly.LexicalVariable.getEventParam(block);
   }
@@ -90,11 +102,7 @@ Blockly.LexicalVariable.eventParamMutationToDom = function (block) {
   if (!block.eventparam) {
     return null;
   }
-  var mutation = document.createElement('mutation');
-  var eventParam = document.createElement('eventparam');
-  eventParam.setAttribute('name', block.eventparam);
-  mutation.appendChild(eventParam);
-  return mutation;
+  return { eventparam: block.eventparam };
 }
 
 /**
@@ -181,10 +189,13 @@ Blockly.LexicalVariable.eventParamDomToMutation = function (block, xmlElement) {
   if (children.length == 1) { // Should be exactly one eventParam child
     var childNode = children[0];
     if (childNode.nodeName.toLowerCase() == 'eventparam') {
-      var untranslatedEventName = childNode.getAttribute('name');
-      block.eventparam = untranslatedEventName; // special property viewed by Blockly.LexicalVariable.eventParameterDict
+      block.loadExtraState({ eventparam: childNode.getAttribute('name') });
     }
   }
+}
+
+Blockly.LexicalVariable.eventParamLoadExtraState = function (block, state) {
+  block.eventparam = state.eventparam; // special property viewed by Blockly.LexicalVariable.eventParameterDict
 }
 
 /**

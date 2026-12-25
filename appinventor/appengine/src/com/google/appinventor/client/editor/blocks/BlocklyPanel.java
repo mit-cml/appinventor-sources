@@ -220,7 +220,7 @@ public class BlocklyPanel extends HTMLPanel {
    * Load the blocks described by blocksContent into the blocks workspace.
    *
    * @param formJson JSON description of Form's structure for upgrading
-   * @param blocksContent XML description of a blocks workspace in format expected by Blockly
+   * @param blocksContent JSON or XML description of a blocks workspace in format expected by Blockly
    * @throws LoadBlocksException if Blockly throws an uncaught exception
    */
   // [lyn, 2014/10/27] added formJson for upgrading
@@ -821,11 +821,11 @@ public class BlocklyPanel extends HTMLPanel {
   }-*/;
 
   /**
-   * Return the XML string describing the current state of the blocks workspace
+   * Return the JSON string describing the current state of the blocks workspace
    */
   public native String getBlocksContent() /*-{
     return this.@com.google.appinventor.client.editor.blocks.BlocklyPanel::workspace
-      .saveBlocksFile(@com.google.appinventor.common.version.AppInventorFeatures::doPrettifyXml()());
+      .saveBlocksFile(@com.google.appinventor.common.version.AppInventorFeatures::doPrettifyJson()());
   }-*/;
 
   public native void addScreen(String name)/*-{

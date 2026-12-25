@@ -55,14 +55,14 @@ Blockly.SaveFile.load = function(preUpgradeFormJson, blocksContent) {
  * @param {boolean} prettify Specify true if the workspace should be pretty printed.
  * @param {?Blockly.WorkspaceSvg} opt_workspace The workspace to serialize. If none is given,
  *     Blockly.common.getMainWorkspace() will be serialized.
- * @return {string} XML serialization of the workspace
+ * @return {string} JSON serialization of the workspace
 */
 Blockly.SaveFile.get = function(prettify, opt_workspace) {
   var workspace = opt_workspace || Blockly.common.getMainWorkspace();
-  var xml = Blockly.Xml.workspaceToDom(workspace, false);
-  var element = document.createElementNS('https://appinventor.mit.edu/ns/project/', 'yacodeblocks');
-  element.setAttribute('ya-version',top.YA_VERSION);
-  element.setAttribute('language-version',top.BLOCKS_VERSION);
-  xml.appendChild(element);
-  return prettify ? Blockly.Xml.domToPrettyText(xml) : Blockly.Xml.domToText(xml);
+  var json = Blockly.serialization.workspaces.save(workspace);
+  json.yacodeblocks = {
+    'ya-version': top.YA_VERSION,
+    'language-version': top.BLOCKS_VERSION
+  };
+  return prettify ? JSON.stringify(json, null, 2) : JSON.stringify(json);
 };

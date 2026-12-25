@@ -27,7 +27,7 @@ Blockly.Blocks['helpers_dropdown'] = {
      */
     this.key_ = "";
     this.setColour(Blockly.COLOUR_HELPERS);
-    // Everything else gets handled by domToMutaiton.
+    // Everything else gets handled by loadExtraState.
   },
 
   mutationToDom: function() {
@@ -37,7 +37,18 @@ Blockly.Blocks['helpers_dropdown'] = {
   },
 
   domToMutation: function(xml) {
-    this.key_ = xml.getAttribute('key');
+    this.loadExtraState({
+      key: xml.getAttribute('key'),
+      value: xml.getAttribute('value')
+    });
+  },
+
+  saveExtraState: function() {
+    return { key: this.key_ };
+  },
+
+  loadExtraState: function(state) {
+    this.key_ = state.key;
 
     var db = this.getTopWorkspace().getComponentDatabase();
     var optionList = db.getOptionList(this.key_);
@@ -54,7 +65,7 @@ Blockly.Blocks['helpers_dropdown'] = {
         .appendField(tag)
         .appendField(dropdown, 'OPTION');
 
-    var value = xml.getAttribute('value') || optionList.defaultOpt;
+    var value = state.value || optionList.defaultOpt;
     this.setFieldValue(value, 'OPTION');
   },
 
@@ -139,7 +150,7 @@ Blockly.Blocks['helpers_dropdown'] = {
         tb.push({
           // TODO: This doesn't handle rtl langs, anyway to fix that?
           translatedName: tag + i18nName,
-          mutatorAttributes: {
+          extraState: {
             key: optionListKey,
             value: option.name
           }
@@ -170,11 +181,6 @@ Blockly.Blocks['helpers_screen_names'] = {
     }
   },
 
-  domToMutation: function(xml) {
-    var value = xml.getAttribute('value');
-    this.setFieldValue(value, 'SCREEN');
-  },
-
   getScreens: function() {
     return this.workspace.getScreenList();
   },
@@ -199,7 +205,8 @@ Blockly.Blocks['helpers_screen_names'] = {
     for (var i = 0, screen; (screen = screens[i]); i++) {
       tb.push({
         translatedName: Blockly.Msg.LANG_SCREENS_TITLE + screen,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'SCREEN',
           value: screen
         }
       })
@@ -235,15 +242,6 @@ Blockly.Blocks['helpers_assets'] = {
       }
       this.setFieldValue(value, 'ASSET');
     }
-  },
-
-  domToMutation: function(xml) {
-    var field = this.getField('ASSET');
-    if (!field) {
-      return;
-    }
-    var value = xml.getAttribute('value');
-    field.setValue(value);
   },
 
   addField: function() {
@@ -322,7 +320,8 @@ Blockly.Blocks['helpers_assets'] = {
     for (var i = 0, asset; (asset = assets[i]); i++) {
       tb.push({
         translatedName: asset,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'ASSET',
           value: asset
         }
       })
@@ -358,15 +357,6 @@ Blockly.Blocks['helpers_providermodel'] = {
       }
       this.setFieldValue(value, 'PROVIDERMODEL');
     }
-  },
-
-  domToMutation: function(xml) {
-    var field = this.getField('PROVIDERMODEL');
-    if (!field) {
-      return;
-    }
-    var value = xml.getAttribute('value');
-    field.setValue(value);
   },
 
   addField: function() {
@@ -445,7 +435,8 @@ Blockly.Blocks['helpers_providermodel'] = {
     for (var i = 0, providermodel; (providermodel = modelproviders[i]); i++) {
       tb.push({
         translatedName: providermodel,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'PROVIDERMODEL',
           value: providermodel
         }
       })
@@ -481,15 +472,6 @@ Blockly.Blocks['helpers_provider'] = {
       }
       this.setFieldValue(value, 'PROVIDER');
     }
-  },
-
-  domToMutation: function(xml) {
-    var field = this.getField('PROVIDER');
-    if (!field) {
-      return;
-    }
-    var value = xml.getAttribute('value');
-    field.setValue(value);
   },
 
   addField: function() {
@@ -568,7 +550,8 @@ Blockly.Blocks['helpers_provider'] = {
     for (var i = 0, provider; (provider = providers[i]); i++) {
       tb.push({
         translatedName: provider,
-        mutatorAttributes: {
+        dropDown: {
+          titleName: 'PROVIDER',
           value: provider
         }
       })

@@ -253,8 +253,10 @@ Blockly.Blocks['math_add'] = {
     this.itemCount_ = 2;
   },
   mutationToDom: Blockly.mutationToDom,
-  domToMutation: function(container) {
-    Blockly.domToMutation.call(this, container);
+  domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: function(state) {
+    Blockly.loadExtraState.call(this, state);
 
     // If we only have one input, put the + operator before it
     if (this.itemCount_ === 1) {
@@ -347,8 +349,10 @@ Blockly.Blocks['math_multiply'] = {
     this.itemCount_ = 2;
   },
   mutationToDom: Blockly.mutationToDom,
-  domToMutation: function(container) {
-    Blockly.domToMutation.call(this, container);
+  domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: function(state) {
+    Blockly.loadExtraState.call(this, state);
     if (this.itemCount_ === 1) {
       this.inputList[0].appendField('1 ' + AI.BlockUtils.times_symbol);
     }
@@ -450,6 +454,8 @@ Blockly.Blocks['math_bitwise'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function (workspace) {
     return Blockly.decompose(workspace, 'math_mutator_item', this);
   },
@@ -610,6 +616,8 @@ Blockly.Blocks['math_on_list'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function (workspace) {
     return Blockly.decompose(workspace, 'math_mutator_item', this);
   },

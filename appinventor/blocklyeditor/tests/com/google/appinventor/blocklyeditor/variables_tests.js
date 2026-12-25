@@ -237,7 +237,7 @@ suite('Variables', function() {
     const declarationBlock = Blockly.serialization.blocks.append({
       type: 'local_declaration_statement',
       fields: { VAR0: 'myVar', VAR1: 'myOtherVar' },
-      extraState: '<mutation><localname name="myVar"/><localname name="myOtherVar"/></mutation>',
+      extraState: { localNames: ['myVar', 'myOtherVar'] },
       inputs: {
         STACK: {
           block: {
@@ -265,7 +265,7 @@ suite('Variables', function() {
     const declarationBlock = Blockly.serialization.blocks.append({
       type: 'local_declaration_expression',
       fields: { VAR0: 'myVar', VAR1: 'myOtherVar' },
-      extraState: '<mutation><localname name="myVar"/><localname name="myOtherVar"/></mutation>',
+      extraState: { localNames: ['myVar', 'myOtherVar'] },
       inputs: {
         RETURN: {
           block: {
@@ -332,7 +332,7 @@ suite('Variables', function() {
     const declarationBlock = Blockly.serialization.blocks.append({
       type: 'local_declaration_statement',
       fields: { VAR0: 'myVar', VAR1: 'myOtherVar' },
-      extraState: '<mutation><localname name="myVar"/><localname name="myOtherVar"/></mutation>'
+      extraState: { localNames: ['myVar', 'myOtherVar'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});
@@ -352,7 +352,7 @@ suite('Variables', function() {
     const declarationBlock = Blockly.serialization.blocks.append({
       type: 'local_declaration_expression',
       fields: { VAR0: 'myVar', VAR1: 'myOtherVar' },
-      extraState: '<mutation><localname name="myVar"/><localname name="myOtherVar"/></mutation>'
+      extraState: { localNames: ['myVar', 'myOtherVar'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});
@@ -372,7 +372,7 @@ suite('Variables', function() {
     const declarationBlock = Blockly.serialization.blocks.append({
       type: 'local_declaration_statement',
       fields: { VAR0: 'myVar', VAR1: 'myOtherVar' },
-      extraState: '<mutation><localname name="myVar"/><localname name="myOtherVar"/></mutation>'
+      extraState: { localNames: ['myVar', 'myOtherVar'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});
@@ -390,7 +390,7 @@ suite('Variables', function() {
     const declarationBlock = Blockly.serialization.blocks.append({
       type: 'local_declaration_expression',
       fields: { VAR0: 'myVar', VAR1: 'myOtherVar' },
-      extraState: '<mutation><localname name="myVar"/><localname name="myOtherVar"/></mutation>'
+      extraState: { localNames: ['myVar', 'myOtherVar'] }
     }, workspace);
     const mutatorDiv = document.createElement('div');
     const mutatorWorkspace = Blockly.inject(mutatorDiv, {});

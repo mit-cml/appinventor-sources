@@ -185,7 +185,9 @@ Blockly.Blocks['logic_operation'] = {
     this.valuesToSave = {'op': op};
   },
   mutationToDom: Blockly.mutationToDom,
-  domToMutation: function(container) {
+  domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: function(state) {
     if (this.valuesToSave != null) {
       for (var name in this.valuesToSave) {
         this.valuesToSave[name] = this.getFieldValue(name);
@@ -204,7 +206,7 @@ Blockly.Blocks['logic_operation'] = {
     for (var x = 2; x < this.itemCount_; x++) {
       this.removeInput(this.repeatingInputName + x, true);
     }
-    this.itemCount_ = window.parseInt(container.getAttribute('items'), 10);
+    this.itemCount_ = state.items;
     for (var x = 0; x < this.itemCount_; x++) {
       this.addInput(x);
     }
@@ -435,6 +437,8 @@ Blockly.Blocks['logic_or'] = {
   },
   mutationToDom: Blockly.Blocks['logic_operation'].mutationToDom,
   domToMutation: Blockly.Blocks['logic_operation'].domToMutation,
+  saveExtraState: Blockly.Blocks['logic_operation'].saveExtraState,
+  loadExtraState: Blockly.Blocks['logic_operation'].loadExtraState,
   decompose: Blockly.Blocks['logic_operation'].decompose,
   countNumberOfInputs: Blockly.Blocks['logic_operation'].countNumberOfInputs,
   compose: Blockly.Blocks['logic_operation'].compose,

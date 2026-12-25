@@ -120,10 +120,10 @@ public final class AppInventorFeatures {
   }
 
   /**
-   * If set to true, the Blockly XML will be prettified for human readability.
-   * If false, the XML is serialized to a more compact form with minimal whitespace.
+   * If set to true, the Blockly JSON will be prettified for human readability.
+   * If false, the JSON is serialized to a more compact form with minimal whitespace.
    */
-  public static boolean doPrettifyXml() {
+  public static boolean doPrettifyJson() {
     return false;
   }
 

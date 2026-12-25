@@ -40,37 +40,10 @@ Blockly.Versioning.log = function log(string) { // Display feedback on upgrade i
 };
 
 /**
- * Updates the `<mutation>` element of `component_method` blocks to include a `shape` field that
- * the block can use to shape itself properly in the event that the method definition is
- * unavailable.
- *
- * @param {Element} dom the root of the workspace XML document
- * @returns {Element}
- */
-Blockly.Versioning.upgradeComponentMethods = function(dom) {
-  var els = dom.querySelectorAll('block[type="component_method"]');
-  for (var i = 0; i < els.length; i++) {
-    var el = els[i];
-    var parent = el.parentElement;
-    var mutation = el.querySelector('mutation');
-    if (!mutation) {
-      console.warn('component_method without mutation', el);
-      return;
-    }
-    if (!parent) {
-      // detached block
-      return;
-    }
-    mutation.setAttribute('shape', parent.tagName.toLowerCase());
-  }
-  return dom;
-};
-
-/**
  * [lyn, 2014/11/04] Simplified version of Halloween AI2 upgrading architecture.
  *
  * @param preUpgradeFormJsonString: JSON String from pre-upgrade Form associated with these blocks
- * @param blocksContent: String with XML representation of blocks for a screen
+ * @param blocksContent: String with JSON or XML representation of blocks for a screen
  * @param {Blockly.WorkspaceSvg=} opt_workspace Optional workspace that will be populated with the
  * blocks content. If not specified, Blockly.common.getMainWorkspace() is used.
  *
@@ -94,8 +67,8 @@ Blockly.Versioning.upgradeComponentMethods = function(dom) {
 Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, opt_workspace) {
   opt_workspace = opt_workspace || Blockly.common.getMainWorkspace();
   var preUpgradeFormJsonObject = JSON.parse(preUpgradeFormJsonString);
-  var dom = Blockly.utils.xml.textToDom(blocksContent); // Initial blocks rep is dom for blocksContent
-  dom = Blockly.Versioning.upgradeComponentMethods(dom);
+  var isJson = blocksContent.trimStart().startsWith('{');
+  var blocksRep = isJson ? JSON.parse(blocksContent) : Blockly.utils.xml.textToDom(blocksContent); // Initial blocks rep is JSON or DOM for blocksContent
   var didUpgrade = false;
 
   /**
@@ -155,37 +128,36 @@ Blockly.Versioning.upgrade = function (preUpgradeFormJsonString, blocksContent, 
 
   var systemLanguageVersion = top.BLOCKS_VERSION;
   var systemYoungAndroidVersion = top.YA_VERSION;
-  var versionTags = dom.getElementsByTagName('yacodeblocks');
+  var versionTag = isJson ? blocksRep.yacodeblocks : blocksRep.getElementsByTagName('yacodeblocks')[0];
 
   // if there is no version in the file, then this is an early ai2 project, prior to
   // 10/21/13, when the blocks internal xml structure was overhauled
   // with descriptive mutator tags. blocksOverhaul translates the blocks
 
+  var preUpgradeYoungAndroidVersion;
   var preUpgradeLanguageVersion;
-  if (versionTags.length===0) {
-    Blockly.Versioning.v17_blocksOverhaul(dom, opt_workspace);
+  if (!isJson && !versionTag) {
+    Blockly.Versioning.v17_blocksOverhaul(blocksRep, opt_workspace);
     preUpgradeLanguageVersion = 17;  // default for oldest ai2
   }
   else {
-    if (systemYoungAndroidVersion == parseInt(versionTags[0].getAttribute('ya-version'), 10)) {
-      Blockly.Versioning.ensureWorkspace(dom, opt_workspace);
+    preUpgradeYoungAndroidVersion = isJson ? versionTag['ya-version'] : parseInt(versionTag.getAttribute('ya-version'), 10);
+    if (systemYoungAndroidVersion == preUpgradeYoungAndroidVersion) {
+      Blockly.Versioning.ensureWorkspace(blocksRep, opt_workspace);
       return;
     }
-    preUpgradeLanguageVersion = parseInt(versionTags[0].getAttribute('language-version'), 10);
+    preUpgradeLanguageVersion = isJson ? versionTag['language-version'] : parseInt(versionTag.getAttribute('language-version'), 10);
   }
 
-  var blocksRep = dom; // Initial blocks rep is dom
   blocksRep = upgradeComponentType("Language", preUpgradeLanguageVersion, systemLanguageVersion, blocksRep);
 
-  if ((versionTags.length === 0 ||
-       parseInt(versionTags[0].getAttribute('ya-version'), 10) <= 217) &&
+  if ((!versionTag || preUpgradeYoungAndroidVersion <= 217) &&
       systemYoungAndroidVersion >= 218) {
     // Spreadsheet was introduced as GoogleSheets in 217 but renamed in 218
     blocksRep = Blockly.Versioning.renameComponentType("GoogleSheets", "Spreadsheet")(blocksRep);
   }
 
-  if ((versionTags.length === 0 ||
-       parseInt(versionTags[0].getAttribute('ya-version'), 10) <= 227) &&
+  if ((!versionTag || preUpgradeYoungAndroidVersion <= 227) &&
        systemYoungAndroidVersion >= 228) {
     // Trendline was introduced as LineOfBestFit in 227 but renamed in 228
     blocksRep = Blockly.Versioning.renameComponentType('LineOfBestFit', 'Trendline')(blocksRep);
@@ -302,27 +274,23 @@ Blockly.Versioning.getBlockChildren = function (dom) {
 };
 
 /**
- * If blocksRep is a workspace, returns it; otherwise converts the workspace to a dom
+ * If blocksRep is a workspace, returns it; otherwise loads the XML or JSON into a workspace
  */
 Blockly.Versioning.ensureWorkspace = function (blocksRep, opt_workspace) {
   if (Blockly.Versioning.isWorkspace(blocksRep)) {
     return blocksRep; // already a workspace
-  } else if (Blockly.Versioning.isDom(blocksRep)) {
-    var workspace = opt_workspace || Blockly.common.getMainWorkspace();
+  }
+  var workspace = opt_workspace || Blockly.common.getMainWorkspace();
+  if (Blockly.Versioning.isDom(blocksRep)) {
     Blockly.Versioning.log("Blockly.Versioning.ensureWorkspace: converting dom to Blockly.common.getMainWorkspace()");
-    workspace.clear(); // Remove any existing blocks before we add new ones.
-    Blockly.Xml.domToWorkspace(blocksRep, workspace);
-    // update top block positions in event of save before rendering.
-    var blocks = workspace.getTopBlocks();
-    for (var i = 0; i < blocks.length; i++) {
-      var block = blocks[i];
-      var xy = block.getRelativeToSurfaceXY();
-      xy.x = block.x;
-      xy.y = block.y;
-    }
+    Blockly.Xml.clearWorkspaceAndLoadFromXml(blocksRep, workspace);
+    return workspace;
+  } else if (blocksRep && blocksRep.yacodeblocks) {
+    Blockly.Versioning.log("Blockly.Versioning.ensureWorkspace: converting JSON to Blockly.common.getMainWorkspace()");
+    Blockly.serialization.workspaces.load(blocksRep, workspace);
     return workspace;
   } else {
-    throw "Blockly.Versioning.ensureWorkspace: blocksRep is neither workspace nor dom -- " + blocksRep;
+    throw "Blockly.Versioning.ensureWorkspace: blocksRep is not workspace, dom or JSON -- " + blocksRep;
   }
 };
 
@@ -813,6 +781,34 @@ Blockly.Versioning.makeScreenNamesBeDropdowns = function (blocksRep, workspace) 
     }
   }
   return blocksRep;
+};
+
+/**
+ * Updates the `<mutation>` element of `component_method` blocks to include a `shape` field that
+ * the block can use to shape itself properly in the event that the method definition is
+ * unavailable.
+ *
+ * @param {Element|Blockly.Workspace} blocksRep an instance of an XML dom tree or a Blockly.Workspace
+ * @returns {Element}
+ */
+Blockly.Versioning.upgradeComponentMethods = function(blocksRep) {
+  var dom = Blockly.Versioning.ensureDom(blocksRep);
+  var els = dom.querySelectorAll('block[type="component_method"]');
+  for (var i = 0; i < els.length; i++) {
+    var el = els[i];
+    var parent = el.parentElement;
+    var mutation = el.querySelector('mutation');
+    if (!mutation) {
+      console.warn('component_method without mutation', el);
+      return;
+    }
+    if (!parent) {
+      // detached block
+      return;
+    }
+    mutation.setAttribute('shape', parent.tagName.toLowerCase());
+  }
+  return dom;
 };
 
 /******************************************************************************
@@ -2476,7 +2472,13 @@ Blockly.Versioning.AllUpgradeMaps =
     40: "noUpgrade",
 
     // AI2: Fix dropdown blocks where typeblocking saved the display tag as the option list key.
-    41: Blockly.Versioning.renameOptionListKey('Shape', 'ButtonShape')
+    41: Blockly.Versioning.renameOptionListKey('Shape', 'ButtonShape'),
+
+    // AI2: Persist component method shapes in block mutations.
+    42: Blockly.Versioning.upgradeComponentMethods,
+
+    // AI2: Migrate Blockly serialization from XML to JSON.
+    43: "noUpgrade"
   }, // End Language upgraders
 
 

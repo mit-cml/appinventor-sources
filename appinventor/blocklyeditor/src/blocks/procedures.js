@@ -310,8 +310,21 @@ Blockly.Blocks['procedures_defnoreturn'] = {
         params.push(childNode.getAttribute('name'));
       }
     }
-    this.horizontalParameters = xmlElement.getAttribute('vertical_parameters') !== "true";
-    this.updateParams_(params);
+    this.loadExtraState({
+      params: params,
+      vertical_parameters: xmlElement.getAttribute('vertical_parameters') === "true"
+    });
+  },
+  saveExtraState: function() {
+    var state = { params: this.arguments_.slice() };
+    if (!this.horizontalParameters) {
+      state.vertical_parameters = true;
+    }
+    return state;
+  },
+  loadExtraState: function(state) {
+    this.horizontalParameters = !state.vertical_parameters;
+    this.updateParams_(state.params.slice());
   },
   decompose: function(workspace) {
     var containerBlock = workspace.newBlock('procedures_mutatorcontainer');
@@ -500,6 +513,8 @@ Blockly.Blocks['procedures_defreturn'] = {
   setParameterOrientation: Blockly.Blocks.procedures_defnoreturn.setParameterOrientation,
   mutationToDom: Blockly.Blocks.procedures_defnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_defnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_defnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_defnoreturn.loadExtraState,
   decompose: Blockly.Blocks.procedures_defnoreturn.decompose,
   compose: Blockly.Blocks.procedures_defnoreturn.compose,
   dispose: Blockly.Blocks.procedures_defnoreturn.dispose,
@@ -751,6 +766,8 @@ Blockly.Blocks['procedures_defanonnoreturn'] = {
   setParameterOrientation: Blockly.Blocks.procedures_defnoreturn.setParameterOrientation,
   mutationToDom: Blockly.Blocks.procedures_defnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_defnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_defnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_defnoreturn.loadExtraState,
   decompose: function(workspace) {
     var containerBlock = workspace.newBlock('procedures_mutatorcontainer');
     containerBlock.initSvg();
@@ -902,6 +919,8 @@ Blockly.Blocks['procedures_defanonreturn'] = {
   setParameterOrientation: Blockly.Blocks.procedures_defnoreturn.setParameterOrientation,
   mutationToDom: Blockly.Blocks.procedures_defnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_defnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_defnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_defnoreturn.loadExtraState,
   decompose: Blockly.Blocks.procedures_defnoreturn.decompose,
   compose: Blockly.Blocks.procedures_defnoreturn.compose,
   dispose: Blockly.Blocks.procedures_defnoreturn.dispose,
@@ -1057,32 +1076,43 @@ Blockly.Blocks['procedures_callnoreturn'] = {
     }
   },
   mutationToDom: function() {
-    // Save the name and arguments (none of which are editable).
+    var state = this.saveExtraState();
     var container = document.createElement('mutation');
-    container.setAttribute('name', this.getFieldValue('PROCNAME'));
-    for (var x = 0; this.getInput("ARG" + x); x++) {
+    container.setAttribute('name', state.name);
+    for (var x = 0; x < state.params.length; x++) {
       var parameter = document.createElement('arg');
-      parameter.setAttribute('name', this.getInput("ARG" + x).fieldRow[0].getText());
+      parameter.setAttribute('name', state.params[x]);
       container.appendChild(parameter);
     }
     return container;
   },
   domToMutation: function(xmlElement) {
-    // Restore the name and parameters.
     var name = xmlElement.getAttribute('name');
-    this.setFieldValue(name, 'PROCNAME');
     // [lyn, 10/27/13] Significantly cleaned up this code. Always take arg names from xmlElement.
     // Do not attempt to find definition.
-    this.arguments_ = [];
+    var params = [];
     var children = Array.prototype.filter.call(xmlElement.childNodes, function(node) {
       return node.nodeType === Element.ELEMENT_NODE;
     });
     for (var x = 0, childNode; childNode = children[x]; x++) {
       if (childNode.nodeName.toLowerCase() == 'arg') {
-        this.arguments_.push(childNode.getAttribute('name'));
+        params.push(childNode.getAttribute('name'));
       }
     }
-    this.setProcedureParameters(this.arguments_, null, true);
+    this.loadExtraState({ name: name, params: params });
+  },
+  saveExtraState: function() {
+    // Save the name and arguments (none of which are editable).
+    var params = [];
+    for (var x = 0; this.getInput("ARG" + x); x++) {
+      params.push(this.getInput("ARG" + x).fieldRow[0].getText());
+    }
+    return { name: this.getFieldValue('PROCNAME'), params: params };
+  },
+  loadExtraState: function(state) {
+    // Restore the name and parameters.
+    this.setFieldValue(state.name, 'PROCNAME');
+    this.setProcedureParameters(state.params, null, true);
       // [lyn, 10/27/13] Above. set tracking to true in case this is a block with argument subblocks.
       // and there's an open mutator.
   },
@@ -1159,6 +1189,8 @@ Blockly.Blocks['procedures_callreturn'] = {
       Blockly.Blocks.procedures_callnoreturn.setProcedureParameters,
   mutationToDom: Blockly.Blocks.procedures_callnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_callnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_callnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_callnoreturn.loadExtraState,
   renameVar: Blockly.Blocks.procedures_callnoreturn.renameVar,
   customContextMenu: Blockly.Blocks.procedures_callnoreturn.customContextMenu,
   removeProcedureValue: Blockly.Blocks.procedures_callnoreturn.removeProcedureValue,
@@ -1192,6 +1224,8 @@ Blockly.Blocks['procedures_callanonnoreturn'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function(workspace){
     return Blockly.decompose(workspace, 'anon_proc_arg', this);
   },
@@ -1226,6 +1260,8 @@ Blockly.Blocks['procedures_callanonreturn'] = {
   },
   mutationToDom: Blockly.Blocks.procedures_callanonnoreturn.mutationToDom,
   domToMutation: Blockly.Blocks.procedures_callanonnoreturn.domToMutation,
+  saveExtraState: Blockly.Blocks.procedures_callanonnoreturn.saveExtraState,
+  loadExtraState: Blockly.Blocks.procedures_callanonnoreturn.loadExtraState,
   decompose: Blockly.Blocks.procedures_callanonnoreturn.decompose,
   compose: Blockly.Blocks.procedures_callanonnoreturn.compose,
   saveConnections: Blockly.Blocks.procedures_callanonnoreturn.saveConnections,
