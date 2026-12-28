@@ -1518,7 +1518,10 @@ public abstract class MockComponent extends Composite implements PropertyChangeL
       }
 
       // Redraw the Properties panel, since a move can show or hide Left and Top
-      if (source instanceof MockVisibleComponent && editor instanceof YaFormEditor) {
+      if (editor instanceof YaFormEditor
+          && source instanceof MockVisibleComponent
+          && (targetContainer instanceof MockAbsoluteArrangement
+              || sourceContainer instanceof MockAbsoluteArrangement)) {
         ((YaFormEditor) editor).refreshCurrentPropertiesPanel();
       }
     }
