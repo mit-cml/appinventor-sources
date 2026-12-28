@@ -636,6 +636,7 @@ public final class MockForm extends MockDesignerRoot implements DesignerRootComp
       refreshForm(); // Refresh scrollable form height
     }
   }
+
   /*
    * Changes the preview of MockForm based on Android Holo, Android Material and iOS styles
    */
