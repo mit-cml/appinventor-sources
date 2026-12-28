@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.util.List;
 
 import static junit.framework.Assert.assertEquals;
+import static junit.framework.Assert.assertNull;
 import static junit.framework.Assert.fail;
 
 /**
@@ -243,4 +244,69 @@ public class DownloadServletTest {
 
   // TODO(user): Add testDownloadAllProjectsSource* to test
   // downloading all projects.
+
+  private MockHttpServletResponse downloadFromOrigin(String path, String origin) throws Exception {
+    try (MockedConstruction<FileExporterImpl> ignored = Mockito.mockConstruction(FileExporterImpl.class,
+        (mock, ctx) -> {
+          Mockito.when(mock.exportFile(USER_ID, PROJECT_ID, FORM1_QUALIFIED_NAME))
+              .thenReturn(dummyFile);
+          Mockito.when(mock.exportUserFile(USER_ID, "android.keystore")).thenReturn(dummyFile);
+          Mockito.when(mock.exportProjectSourceZip(
+              USER_ID, PROJECT_ID, true, false, null, false, false, false, false, false, false))
+              .thenReturn(dummyZip);
+        })) {
+      MockHttpServletRequest request = new MockHttpServletRequest(DOWNLOAD_URL + path);
+      request.setHeader("Origin", origin);
+      DownloadServlet download = new DownloadServlet();
+      MockHttpServletResponse response = new MockHttpServletResponse();
+      download.doGet(request, response);
+      assertEquals(HttpServletResponse.SC_OK, response.getStatus());
+      return response;
+    }
+  }
+
+  private void checkNoCorsHeaders(MockHttpServletResponse response) {
+    assertNull(response.getHeader("Access-Control-Allow-Origin"));
+    assertNull(response.getHeader("Access-Control-Allow-Credentials"));
+  }
+
+  @Test
+  public void testDownloadFileDoesNotReflectArbitraryOrigin() throws Exception {
+    System.clearProperty("web.emulator.url");
+    checkNoCorsHeaders(
+        downloadFromOrigin("file/1234/" + FORM1_QUALIFIED_NAME, "https://evil.example"));
+    System.setProperty("web.emulator.url", "https://webemu.example/");
+    try {
+      checkNoCorsHeaders(
+          downloadFromOrigin("file/1234/" + FORM1_QUALIFIED_NAME, "https://evil.example"));
+    } finally {
+      System.clearProperty("web.emulator.url");
+    }
+  }
+
+  @Test
+  public void testDownloadFileAllowsConfiguredWebEmulatorOrigin() throws Exception {
+    System.setProperty("web.emulator.url", "https://webemu.example/");
+    try {
+      MockHttpServletResponse response =
+          downloadFromOrigin("file/1234/" + FORM1_QUALIFIED_NAME, "https://webemu.example");
+      assertEquals("https://webemu.example",
+          ((List) response.getHeader("Access-Control-Allow-Origin")).get(0));
+      assertEquals("true",
+          ((List) response.getHeader("Access-Control-Allow-Credentials")).get(0));
+    } finally {
+      System.clearProperty("web.emulator.url");
+    }
+  }
+
+  @Test
+  public void testOtherDownloadsDoNotAllowWebEmulatorOrigin() throws Exception {
+    System.setProperty("web.emulator.url", "https://webemu.example/");
+    try {
+      checkNoCorsHeaders(downloadFromOrigin("userfile/android.keystore", "https://webemu.example"));
+      checkNoCorsHeaders(downloadFromOrigin("project-source/1234", "https://webemu.example"));
+    } finally {
+      System.clearProperty("web.emulator.url");
+    }
+  }
 }
