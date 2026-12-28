@@ -22,6 +22,44 @@ AI.Yail.forBlock['text_multiline_text'] = function(block, generator) {
   return [code, AI.Yail.ORDER_ATOMIC];
 };
 
+AI.Yail.forBlock['text_template'] = function(block, generator) {
+  // Join the literal text and the values of the placeholders.
+  const template = block.getFieldValue('TEMPLATE');
+  const parts = Blockly.Blocks.text_template.parse(template);
+  const names = Blockly.Blocks.text_template.getPlaceholders(template);
+  if (!names.length) {
+    return [AI.Yail.quote_(parts.length ? parts[0].text : ''), AI.Yail.ORDER_ATOMIC];
+  }
+  let values = names.map((name) => generator.valueToCode(block,
+      Blockly.Blocks.text_template.INPUT_PREFIX + name, AI.Yail.ORDER_NONE) || '""');
+  let bindings = '';
+  if (parts.filter((part) => part.name).length > names.length) {
+    // A name is used more than once. Bind the values to local variables so that each value is only
+    // evaluated once. All of the values are bound so that none of them are in the scope of these
+    // variables, which could otherwise hide a variable of the user with the same name.
+    const variables = names.map((name, i) => AI.Yail.YAIL_LOCAL_VAR_TAG + 'placeholder' + i);
+    bindings = variables.map((variable, i) => AI.Yail.YAIL_OPEN_COMBINATION + variable
+        + AI.Yail.YAIL_SPACER + values[i] + AI.Yail.YAIL_CLOSE_COMBINATION)
+        .join(AI.Yail.YAIL_SPACER);
+    values = variables.map((variable) =>
+        AI.Yail.YAIL_LEXICAL_VALUE + variable + AI.Yail.YAIL_CLOSE_COMBINATION);
+  }
+  const code = AI.Yail.YAIL_CALL_YAIL_PRIMITIVE + 'string-append' + AI.Yail.YAIL_SPACER
+      + AI.Yail.YAIL_OPEN_COMBINATION + AI.Yail.YAIL_LIST_CONSTRUCTOR + AI.Yail.YAIL_SPACER
+      + parts.map((part) => part.name ? values[names.indexOf(part.name)]
+          : AI.Yail.quote_(part.text)).join(AI.Yail.YAIL_SPACER)
+      + AI.Yail.YAIL_CLOSE_COMBINATION + AI.Yail.YAIL_SPACER + AI.Yail.YAIL_QUOTE
+      + AI.Yail.YAIL_OPEN_COMBINATION + parts.map(() => 'text').join(AI.Yail.YAIL_SPACER)
+      + AI.Yail.YAIL_CLOSE_COMBINATION + AI.Yail.YAIL_SPACER + AI.Yail.YAIL_DOUBLE_QUOTE
+      + 'text template' + AI.Yail.YAIL_DOUBLE_QUOTE + AI.Yail.YAIL_CLOSE_COMBINATION;
+  if (!bindings) {
+    return [code, AI.Yail.ORDER_ATOMIC];
+  }
+  return [AI.Yail.YAIL_LET + AI.Yail.YAIL_OPEN_COMBINATION + bindings
+      + AI.Yail.YAIL_CLOSE_COMBINATION + AI.Yail.YAIL_SPACER + code
+      + AI.Yail.YAIL_CLOSE_COMBINATION, AI.Yail.ORDER_ATOMIC];
+};
+
 AI.Yail.forBlock['text_join'] = function(block, generator) {
   // Create a string made up of elements of any type..
   var code = AI.Yail.YAIL_CALL_YAIL_PRIMITIVE + "string-append"

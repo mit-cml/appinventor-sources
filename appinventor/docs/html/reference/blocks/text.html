@@ -128,6 +128,7 @@
 <ul>
   <li><a href="#string">string</a></li>
   <li><a href="#multiline-text">multiline text</a></li>
+  <li><a href="#text-template">text template</a></li>
   <li><a href="#join">join</a></li>
   <li><a href="#length">length</a></li>
   <li><a href="#isempty">is empty</a></li>
@@ -168,6 +169,14 @@
 <p>Contains a text string that can span multiple lines.</p>
 
 <p>This works like the regular string block but supports line breaks within the text. Press Enter inside the block to insert a new line.</p>
+
+<h3 id="text-template">text template</h3>
+
+<p><img src="images/text/texttemplate.png" alt="" /></p>
+
+<p>Creates text by replacing each name in curly braces with a value. For example, <code class="language-plaintext highlighter-rouge">Hello {name}, you scored {score}!</code> adds the inputs <code class="language-plaintext highlighter-rouge">name</code> and <code class="language-plaintext highlighter-rouge">score</code> to the block. The inputs are updated when you finish editing the text.</p>
+
+<p>If a name is used more than once, it only gets one input and its value is used in every place. To show a name in curly braces as text, double the braces: <code class="language-plaintext highlighter-rouge">{{name}}</code> becomes <code class="language-plaintext highlighter-rouge">{name}</code>.</p>
 
 <h3 id="join">join</h3>
 
