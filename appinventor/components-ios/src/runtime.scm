@@ -490,6 +490,34 @@
             ((yail-dictionary? arg) (yail:invoke arg 'toString))
             (else (call-with-output-string (lambda (port) (display arg port))))))))
 
+(define (quote-string s)
+  (string-append "\""
+    (string-replace-all (string-replace-all s "\\" "\\\\") "\"" "\\\"")
+    "\""))
+
+(define (get-do-it-representation arg)
+  (if (use-json-format)
+      (get-json-do-it-representation arg)
+      (get-original-do-it-representation arg)))
+
+(define (get-json-do-it-representation arg)
+  (cond ((string? arg) (quote-string arg))
+        ((yail-list? arg)
+         (get-json-do-it-representation (yail-list->kawa-list arg)))
+        ((list? arg)
+         (let ((pieces (map get-json-do-it-representation arg)))
+           (string-append "[" (join-strings pieces ", ") "]")))
+        (else (get-json-display-representation arg))))
+
+(define (get-original-do-it-representation arg)
+  (cond ((string? arg) (quote-string arg))
+        ((yail-list? arg)
+         (get-original-do-it-representation (yail-list->kawa-list arg)))
+        ((list? arg)
+          (let ((pieces (map get-original-do-it-representation arg)))
+           (call-with-output-string (lambda (port) (display pieces port)))))
+        (else (get-original-display-representation arg))))
+
 (define (join-strings list-of-strings separator)
   (cond ((null? list-of-strings) "")
         ((null? (cdr list-of-strings)) (car list-of-strings))
@@ -2188,7 +2216,7 @@ Matrix implementation.
                      (lambda (k)
                        (with-exception-handler
                         (lambda (ex) (k (list "NOK" (call-with-output-string (lambda (port) (print-error-object-to-port ex port))))))
-                        (lambda () (k (list "OK" (get-display-representation (force promise))))))))))))
+                        (lambda () (k (list "OK" (get-do-it-representation (force promise))))))))))))
 
 (define (send-to-block blockid message)
   (if message
