@@ -298,6 +298,14 @@ public class ReplForm extends Form {
     return true;
   }
 
+  @Override
+  public boolean onPrepareOptionsMenu(Menu menu) {
+    boolean prepared = super.onPrepareOptionsMenu(menu);
+    // AppCompat can replace the overflow icon after the initial title/theme setup.
+    updateTitle();
+    return prepared;
+  }
+
   public void addSettingsButton(Menu menu) {
     MenuItem showSettingsItem = menu.add(Menu.NONE, Menu.NONE, 3,
       "Settings").setOnMenuItemClickListener(new OnMenuItemClickListener() {
