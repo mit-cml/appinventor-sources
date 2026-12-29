@@ -25,12 +25,57 @@ class AICompanionTests: XCTestCase {
       NSLog("Code = \(code)")
       XCTAssertEqual("cf81fecc42ff40eacc2e65413d5673ead3ec791b", code)
     }
-    
+
+    func testEnsureFormIsSetUp() {
+      // The form and interpreter must be settable up without relying on the view actually
+      // appearing, since App Shortcuts can request an app be launched before that happens.
+      guard let vc = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()
+          as? ViewController else {
+        XCTFail("Initial view controller is not a ViewController")
+        return
+      }
+      vc.loadViewIfNeeded()
+      XCTAssertNil(vc.form)
+      vc.ensureFormIsSetUp()
+      XCTAssertNotNil(vc.form)
+      // Calling it again should be a no-op, leaving the same form in place.
+      let form = vc.form
+      vc.ensureFormIsSetUp()
+      XCTAssertTrue(vc.form === form)
+    }
+
+    func testPendingSavedAppLaunch() {
+      // A launch requested through an App Shortcut should be consumed by the shared launch
+      // path, updating the last-opened table just as selecting the app from the library does.
+      let appName = "TestPendingSavedAppLaunch"
+      ViewController.pendingSavedAppLaunch = appName
+
+      guard let vc = UIStoryboard(name: "Main", bundle: nil).instantiateInitialViewController()
+          as? ViewController else {
+        XCTFail("Initial view controller is not a ViewController")
+        return
+      }
+      vc.loadViewIfNeeded()
+      vc.ensureFormIsSetUp()
+      vc.launchPendingSavedApp()
+
+      XCTAssertNil(ViewController.pendingSavedAppLaunch)
+      XCTAssertNotNil(SystemVariables.lastOpenedTable[appName])
+
+      // Clean up so the recorded launch does not affect other tests.
+      var table = SystemVariables.lastOpenedTable
+      table.removeValue(forKey: appName)
+      SystemVariables.lastOpenedTable = table
+      let appsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+          .appendingPathComponent("apps", isDirectory: true)
+      try? FileManager.default.removeItem(at: appsDir.appendingPathComponent(appName, isDirectory: true))
+    }
+
     func testPerformanceExample() {
         // This is an example of a performance test case.
         self.measure {
             // Put the code you want to measure the time of here.
         }
     }
-    
+
 }
