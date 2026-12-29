@@ -209,7 +209,9 @@ public class CreateManifest implements AndroidTask {
 
           // we don't need these permissions post KitKat, but we do need them for the companion
           if (!context.isForCompanion() && !context.usesLegacyFileAccess() && minSdk < 29) {
-            out.write(" android:maxSdkVersion=\"29\"");
+            // Merge with any maxSdkVersion from extensions so the attribute is only written once
+            permissionConstraints.put(permission,
+                new PermissionConstraint<>(permission, "maxSdkVersion", 29));
           }
 
         } else {
