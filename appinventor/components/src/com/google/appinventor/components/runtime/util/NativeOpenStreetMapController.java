@@ -97,6 +97,9 @@ import org.osmdroid.views.overlay.mylocation.IMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
 class NativeOpenStreetMapController implements MapController, MapListener {
+  private static final String DEFAULT_MARKER_ASSET =
+      "components/com.google.appinventor.components.runtime.Map/marker.svg";
+
   /* copied from SVG */
   private static final long SPECIFIED_FILL                  =    1;
   private static final long SPECIFIED_FILL_OPACITY          = 1<<2;
@@ -120,6 +123,24 @@ class NativeOpenStreetMapController implements MapController, MapListener {
         },
         "© OpenStreetMap contributors"
   );
+  // The USGS_SAT source bundled with osmdroid points at the retired USGSImageryTopo service.
+  private static final ITileSource USGS_IMAGERY_TILE_SOURCE =
+    new XYTileSource(
+        "USGS National Map Sat",
+        0,
+        15,
+        256,
+        "",
+        new String[] {
+            "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/"
+        },
+        "USGS"
+    ) {
+      @Override
+      public String getTileURLString(MapTile aTile) {
+        return getBaseUrl() + aTile.getZoomLevel() + "/" + aTile.getY() + "/" + aTile.getX();
+      }
+    };
   private boolean caches;
   private final Form form;
   private RelativeLayout containerView;
@@ -474,7 +495,7 @@ class NativeOpenStreetMapController implements MapController, MapListener {
         view.setTileSource(OSM_ROAD_TILE_SOURCE);
         break;
       case Aerial:
-        view.setTileSource(TileSourceFactory.USGS_SAT);
+        view.setTileSource(USGS_IMAGERY_TILE_SOURCE);
         break;
       case Terrain:
         view.setTileSource(TileSourceFactory.USGS_TOPO);
@@ -1035,7 +1056,7 @@ class NativeOpenStreetMapController implements MapController, MapListener {
     SVG markerSvg = null;
     if (defaultMarkerSVG == null) {
       try {
-        defaultMarkerSVG = SVG.getFromAsset(view.getContext().getAssets(), "marker.svg");
+        defaultMarkerSVG = SVG.getFromAsset(view.getContext().getAssets(), DEFAULT_MARKER_ASSET);
       } catch (SVGParseException e) {
         Log.e(TAG, "Invalid SVG in Marker asset", e);
       } catch (IOException e) {

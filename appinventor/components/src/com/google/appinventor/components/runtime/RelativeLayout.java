@@ -125,7 +125,7 @@ public class RelativeLayout implements Layout {
   /**
    * Update the position of the component within the layout.
    *
-   * @param component  the component whose left or top coordinate has changed
+   * @param component  the component whose position or size has changed
    */
   public void updateComponentPosition(AndroidViewComponent component) {
     int x = component.Left();
@@ -135,9 +135,19 @@ public class RelativeLayout implements Layout {
     }
     View view = component.getView();
     LayoutParams params = (LayoutParams) view.getLayoutParams();
-    params.leftMargin = ViewUtil.calculatePixels(view, x);
-    params.topMargin = ViewUtil.calculatePixels(view, y);
+    setMargins(view, params, x, y);
     view.requestLayout();
+  }
+
+  /**
+   * Positions the view at the given coordinates. As in the designer, a Fill parent dimension takes
+   * up 100% of the layout, so the offset in that dimension is ignored.
+   */
+  private static void setMargins(View view, LayoutParams params, int x, int y) {
+    params.leftMargin = params.width == LayoutParams.MATCH_PARENT
+        ? 0 : ViewUtil.calculatePixels(view, x);
+    params.topMargin = params.height == LayoutParams.MATCH_PARENT
+        ? 0 : ViewUtil.calculatePixels(view, y);
   }
 
   /**
@@ -174,8 +184,7 @@ public class RelativeLayout implements Layout {
     } else {
       ViewGroup.LayoutParams params = component.getView().getLayoutParams();
       LayoutParams newParams = new LayoutParams(params.width, params.height);
-      newParams.topMargin = ViewUtil.calculatePixels(component.getView(), y);
-      newParams.leftMargin = ViewUtil.calculatePixels(component.getView(), x);
+      setMargins(component.getView(), newParams, x, y);
       layoutManager.addView(component.getView(), newParams);
     }
   }

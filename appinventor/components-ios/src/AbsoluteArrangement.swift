@@ -13,6 +13,14 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
   
   public func setChildNeedsLayout(component: ViewComponent) {
     viewLayout.updateComponentPosition(component: component);
+    // The arrangement's Automatic size depends on its children's positions.
+    _view.invalidateIntrinsicContentSize()
+    // The companion sets properties alphabetically, so Height comes before Left and Top, when the
+    // child isn't in the view hierarchy yet and its size can't be applied. Apply it now that it is.
+    if component.attachedToWindow {
+      setChildWidth(of: component, to: component._lastSetWidth)
+      setChildHeight(of: component, to: component._lastSetHeight)
+    }
   }
   
   // MARK: - Properties
@@ -29,7 +37,6 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
   private var _heightConstraints = [ObjectIdentifier: NSLayoutConstraint]()
   
   // MARK: - Constants
-  private let NOT_VALID: Int = -1
   
   // MARK: - Custom View for Absolute Layout
   private class AbsoluteView: UIView {
@@ -78,7 +85,17 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
       viewLayout.getLayoutManager().rightAnchor.constraint(equalTo: _view.rightAnchor),
       viewLayout.getLayoutManager().bottomAnchor.constraint(equalTo: _view.bottomAnchor)
     ])
-    
+
+    // The outer _view reports the layout view's intrinsic size, and the parent's LinearView sets
+    // _view's hugging priority to implement Automatic vs. Fill parent. Keep the pinned layout view
+    // from adding its own default hugging/compression (250/750), which would otherwise outrank
+    // Fill parent (5) and pin the arrangement to its preferred size.
+    let layoutManager = viewLayout.getLayoutManager()
+    for axis in [NSLayoutConstraint.Axis.horizontal, .vertical] {
+      layoutManager.setContentHuggingPriority(UILayoutPriority(1), for: axis)
+      layoutManager.setContentCompressionResistancePriority(UILayoutPriority(1), for: axis)
+    }
+
     parent.add(self)
     BackgroundColor = Color.default.int32
   }
@@ -131,7 +148,7 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
     let x = component.Left
     let y = component.Top
     
-    if x != NOT_VALID && y != NOT_VALID {
+    if x != kDefaultXY && y != kDefaultXY {
       viewLayout.updateComponentPosition(component: component)
       setChildWidth(of: component, to: component._lastSetWidth)
       setChildHeight(of: component, to: component._lastSetHeight)
@@ -158,6 +175,8 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
       constraint = component.view.widthAnchor.constraint(equalToConstant: CGFloat(width))
     }
     component._lastSetWidth = width
+    viewLayout.setFills(component: component, width: width == kLengthFillParent,
+                        height: component._lastSetHeight == kLengthFillParent)
     replaceConstraint(&_widthConstraints, for: component, with: constraint)
     _view.invalidateIntrinsicContentSize()
   }
@@ -181,6 +200,8 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
       constraint = component.view.heightAnchor.constraint(equalToConstant: CGFloat(height))
     }
     component._lastSetHeight = height
+    viewLayout.setFills(component: component, width: component._lastSetWidth == kLengthFillParent,
+                        height: height == kLengthFillParent)
     replaceConstraint(&_heightConstraints, for: component, with: constraint)
     _view.invalidateIntrinsicContentSize()
   }

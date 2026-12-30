@@ -8,6 +8,14 @@ import AIComponentKit
 import AVKit
 import Zip
 
+private enum CompanionPalette {
+  static let connectBackground = UIColor(named: "CompanionConnectBackground")!
+  static let scanBackground = UIColor(named: "CompanionScanBackground")!
+  static let libraryBackground = UIColor(named: "CompanionLibraryBackground")!
+  static let bodyText = UIColor(named: "CompanionBodyText")!
+  static let placeholder = UIColor(named: "CompanionCodePlaceholder")!
+}
+
 /**
  * Menu for the iPad REPL.
  */
@@ -52,8 +60,31 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
   @objc public var Height: Int32 = 0
   @objc public var Width: Int32 = 0
   private static var controller: ViewController?
+  /**
+   * The name of a saved app that should be launched as soon as the user interface is ready.
+   *
+   * This is set when an App Shortcut launches the Companion before its main view controller
+   * has finished appearing (e.g., on a cold launch). Once the view controller is up, the app
+   * is loaded in the same way it would be if it had been selected from the library.
+   */
+  static var pendingSavedAppLaunch: String?
   private var connectProgressDialog: UIAlertController?
   private var connectProgressView: UIProgressView?
+
+  /**
+   * Returns the app's root view controller, if one is currently installed in a window.
+   */
+  static func rootViewController() -> ViewController? {
+    for scene in UIApplication.shared.connectedScenes {
+      guard let windowScene = scene as? UIWindowScene else { continue }
+      for window in windowScene.windows {
+        if let vc = window.rootViewController as? ViewController {
+          return vc
+        }
+      }
+    }
+    return controller
+  }
 
   @objc public func setChildHeight(of component: ViewComponent, height: Int32) {
     
@@ -65,13 +96,12 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
 
   @IBOutlet public var form: ReplForm!
 
-  @IBOutlet weak var ipAddrLabel: UILabel?
-  @IBOutlet weak var versionNumber: UILabel?
   @IBOutlet weak var connectCode: UITextField?
   @IBOutlet weak var connectButton: UIButton?
   @IBOutlet weak var barcodeButton: UIButton?
   @IBOutlet weak var libraryButton: UIButton?
-  @IBOutlet weak var legacyCheckbox: CheckBoxView!
+  private let legacyCheckbox = CheckBoxView()
+  private let ipLabel = UILabel()
   @objc var barcodeScanner: BarcodeScanner?
   @objc var phoneStatus: PhoneStatus!
   @objc var notifier1: Notifier!
@@ -162,53 +192,77 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
 
   public override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    if (form == nil) {
-      let interpreter = initializeInterpreter()
-      form = self.viewControllers[self.viewControllers.count - 1] as? ReplForm
-      form.makeTopForm()
-      interpreter.setCurrentForm(form!)
-      form.AccentColor = Int32(bitPattern: 0xFF128BA8)
-      if let mooning = UIImage(named: "Mooning") {
-        form.view.backgroundColor = UIColor(patternImage: mooning)
-      }
-      form.PrimaryColor = Int32(bitPattern: 0xFFA5CF47)
-      form.PrimaryColorDark = Int32(bitPattern: 0xFF516623)
-      form.title = "MIT App Inventor 2"
-      interpreter.evalForm("(add-component Screen1 AIComponentKit.BarcodeScanner BarcodeScanner1)")
-      interpreter.evalForm("(define-event BarcodeScanner1 AfterScan(result) (yail:invoke AICompanionApp.ViewController 'gotText result))")
-      if let exception = interpreter.exception {
-        NSLog("Exception: \(exception.name) (\(exception))")
-      }
-      interpreter.evalForm("(add-component Screen1 AIComponentKit.PhoneStatus PhoneStatus1)")
-      interpreter.evalForm("(add-component Screen1 AIComponentKit.Notifier Notifier1)")
-      interpreter.evalForm("""
-        (define-event Notifier1 AfterChoosing($choice)(set-this-form)
-          (if (call-yail-primitive yail-equal? (*list-for-runtime* (lexical-value $choice) "Exit") '(any any) "=") (begin   (call-component-method 'PhoneStatus1 'shutdown (*list-for-runtime*) '()))))
-        """)
-      phoneStatus = form.environment["PhoneStatus1"] as? PhoneStatus
-      notifier1 = form.environment["Notifier1"] as? Notifier
-      ipAddrLabel = form.view.viewWithTag(1) as! UILabel?
-      versionNumber = form.view.viewWithTag(2) as! UILabel?
-      connectCode = form.view.viewWithTag(3) as! UITextField?
-      connectButton = form.view.viewWithTag(4) as! UIButton?
-      barcodeButton = form.view.viewWithTag(5) as! UIButton?
-      legacyCheckbox = form.view.viewWithTag(6) as? CheckBoxView
-      libraryButton = form.view.viewWithTag(7) as! UIButton?
-      legacyCheckbox.Text = "Use Legacy Connection"
-      let ipaddr: String! = MAINetworkUtils.getIPAddress()
-      let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] ?? "unknown"
-      let build = Bundle.main.infoDictionary?["CFBundleVersion"] ?? "?"
-      ipAddrLabel?.text = "IP Address: \(ipaddr!)"
-      versionNumber?.text = "Version: \(version) (build \(build))"
-      connectCode?.delegate = self
-      connectButton?.addTarget(self, action: #selector(connect(_:)), for: UIControl.Event.primaryActionTriggered)
-      barcodeButton?.addTarget(self, action: #selector(showBarcodeScanner(_:)), for: UIControl.Event.primaryActionTriggered)
-      libraryButton?.addTarget(self, action: #selector(openLibrary), for: .touchUpInside)
-      navigationBar.barTintColor = argbToColor(form.PrimaryColor)
-      navigationBar.isTranslucent = false
-      form.updateNavbar()
-      form.Initialize()
-      showHelpButton()
+    ensureFormIsSetUp()
+    launchPendingSavedApp()
+  }
+
+  /**
+   * Ensures that the view controller's form has been created and the Scheme interpreter has
+   * been initialized.
+   *
+   * This normally happens the first time the view appears, but it can also be invoked directly
+   * to bring the view controller to the same state it would have if it had already been
+   * displayed. This is necessary when launching a saved app via an App Shortcut before the
+   * interface is up, since loading an app requires the interpreter's runtime to be initialized
+   * and the form to be in place.
+   */
+  func ensureFormIsSetUp() {
+    guard form == nil else {
+      return
+    }
+    let interpreter = initializeInterpreter()
+    form = self.viewControllers[self.viewControllers.count - 1] as? ReplForm
+    form.makeTopForm()
+    interpreter.setCurrentForm(form!)
+    form.AccentColor = Int32(bitPattern: 0xFF128BA8)
+    if let mooning = UIImage(named: "Mooning") {
+      form.view.backgroundColor = UIColor(patternImage: mooning)
+    }
+    form.PrimaryColor = Int32(bitPattern: 0xFFA5CF47)
+    form.PrimaryColorDark = Int32(bitPattern: 0xFF516623)
+    form.title = "MIT App Inventor Companion"
+    interpreter.evalForm("(add-component Screen1 AIComponentKit.BarcodeScanner BarcodeScanner1)")
+    interpreter.evalForm("(define-event BarcodeScanner1 AfterScan(result) (yail:invoke AICompanionApp.ViewController 'gotText result))")
+    if let exception = interpreter.exception {
+      NSLog("Exception: \(exception.name) (\(exception))")
+    }
+    interpreter.evalForm("(add-component Screen1 AIComponentKit.PhoneStatus PhoneStatus1)")
+    interpreter.evalForm("(add-component Screen1 AIComponentKit.Notifier Notifier1)")
+    interpreter.evalForm("""
+      (define-event Notifier1 AfterChoosing($choice)(set-this-form)
+        (if (call-yail-primitive yail-equal? (*list-for-runtime* (lexical-value $choice) "Exit") '(any any) "=") (begin   (call-component-method 'PhoneStatus1 'shutdown (*list-for-runtime*) '()))))
+      """)
+    phoneStatus = form.environment["PhoneStatus1"] as? PhoneStatus
+    notifier1 = form.environment["Notifier1"] as? Notifier
+    connectCode = form.view.viewWithTag(3) as! UITextField?
+    if let codeField = connectCode {
+      codeField.layer.cornerRadius = 8
+      codeField.clipsToBounds = true
+      codeField.attributedPlaceholder = NSAttributedString(
+        string: codeField.placeholder ?? "6-Character Code",
+        attributes: [.foregroundColor: CompanionPalette.placeholder])
+    }
+    connectButton = form.view.viewWithTag(4) as! UIButton?
+    barcodeButton = form.view.viewWithTag(5) as! UIButton?
+    libraryButton = form.view.viewWithTag(7) as! UIButton?
+    styleHomeButton(connectButton, title: "Connect with Code",
+      background: CompanionPalette.connectBackground)
+    styleHomeButton(barcodeButton, title: "Scan QR Code",
+      background: CompanionPalette.scanBackground)
+    styleHomeButton(libraryButton, title: "My Saved Apps",
+      background: CompanionPalette.libraryBackground)
+    configureHomeContent()
+    connectCode?.delegate = self
+    connectButton?.addTarget(self, action: #selector(connect(_:)), for: UIControl.Event.primaryActionTriggered)
+    barcodeButton?.addTarget(self, action: #selector(showBarcodeScanner(_:)), for: UIControl.Event.primaryActionTriggered)
+    libraryButton?.addTarget(self, action: #selector(openLibrary), for: .touchUpInside)
+    navigationBar.barTintColor = argbToColor(form.PrimaryColor)
+    navigationBar.isTranslucent = false
+    form.updateNavbar()
+    form.Initialize()
+    showHelpButton()
+    if topViewController === form {
+      ipLabel.text = "Your IP Address Is: \(PhoneStatus.GetWifiIpAddress())"
     }
   }
   
@@ -220,7 +274,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     }
   
   func showHelpButton() {
-    guard let menuButton = menuButton else {
+    guard menuButton != nil, let item = topViewController?.navigationItem else {
       return
     }
     let helpMenuButton: UIBarButtonItem
@@ -229,14 +283,122 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
     } else {
       helpMenuButton = UIBarButtonItem(title: "?", style: .plain, target: self, action: #selector(goBackToOnboarding(caller:)))
     }
-    self.topViewController?.navigationItem.rightBarButtonItem = helpMenuButton
+    // Use the standard navigation title with black text for contrast on Home.
+    let appearance = UINavigationBarAppearance(barAppearance: navigationBar.standardAppearance)
+    appearance.titleTextAttributes[.foregroundColor] = UIColor.black
+    item.standardAppearance = appearance
+    item.scrollEdgeAppearance = appearance
+    item.compactAppearance = appearance
+    item.compactScrollEdgeAppearance = appearance
+    item.rightBarButtonItems = [helpMenuButton]
+  }
+
+  /// Gives a home button its title and colours. Sizes come from the storyboard.
+  private func styleHomeButton(_ button: UIButton?, title: String, background: UIColor) {
+    guard let button = button else {
+      return
+    }
+    button.setImage(nil, for: .normal)
+    button.setTitle(title, for: .normal)
+    button.setTitleColor(.white, for: .normal)
+    // The lettering in the original button images was this size. It also has to stay at 24 pt
+    // or more, because the Connect button's colours only pass WCAG AA as large text.
+    button.titleLabel?.font = UIFont.systemFont(ofSize: 30)
+    button.titleLabel?.adjustsFontSizeToFitWidth = true
+    button.titleLabel?.minimumScaleFactor = 0.8
+    button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
+    button.backgroundColor = background
+    button.layer.cornerRadius = 4
+    button.clipsToBounds = true
+  }
+
+  private func configureHomeContent() {
+    guard let content = form.view.viewWithTag(8), let scrollView = content.superview as? UIScrollView,
+          let brandingTutorial = content.viewWithTag(10),
+          let barcodeButton = barcodeButton, let libraryButton = libraryButton else {
+      return
+    }
+    legacyCheckbox.Text = "Use Legacy Connection"
+    // Fit the checkbox to its label when the control's intrinsic width is larger.
+    legacyCheckbox.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    content.addSubview(legacyCheckbox)
+
+    let versionLabel = UILabel()
+    let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
+    versionLabel.text = "Version: \(version)"
+    for label in [versionLabel, ipLabel] {
+      label.font = .systemFont(ofSize: 14)
+      label.textColor = CompanionPalette.bodyText
+      label.textAlignment = .center
+      label.numberOfLines = 0
+    }
+    let footer = UIStackView(arrangedSubviews: [versionLabel, ipLabel])
+    footer.axis = .vertical
+    footer.spacing = 4
+    footer.translatesAutoresizingMaskIntoConstraints = false
+    content.addSubview(footer)
+
+    let fitViewport = content.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor)
+    fitViewport.priority = .defaultLow
+    NSLayoutConstraint.activate([
+      legacyCheckbox.topAnchor.constraint(equalTo: barcodeButton.bottomAnchor, constant: 3),
+      legacyCheckbox.bottomAnchor.constraint(equalTo: libraryButton.topAnchor, constant: -3),
+      legacyCheckbox.centerXAnchor.constraint(equalTo: content.centerXAnchor),
+      legacyCheckbox.widthAnchor.constraint(lessThanOrEqualTo: content.widthAnchor, constant: -48),
+      footer.topAnchor.constraint(greaterThanOrEqualTo: brandingTutorial.bottomAnchor, constant: 16),
+      footer.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 24),
+      footer.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -24),
+      footer.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -20),
+      fitViewport
+    ])
   }
 
   func showMenuButton() {
-    guard let menuButton = menuButton else {
+    guard let menuButton = menuButton, let item = topViewController?.navigationItem else {
       return
     }
-    self.topViewController?.navigationItem.rightBarButtonItem = menuButton
+    // Clear the Home overrides so the project's PrimaryColor and Theme control the bar.
+    item.standardAppearance = nil
+    item.scrollEdgeAppearance = nil
+    item.compactAppearance = nil
+    item.compactScrollEdgeAppearance = nil
+    item.rightBarButtonItems = [menuButton]
+  }
+
+  /**
+   * Loads a saved app from the library into the root form.
+   *
+   * This is the shared code path used both when an app is selected from the library and when
+   * it is launched via an App Shortcut, ensuring that both behave identically. The form must
+   * have been set up already (see `ensureFormIsSetUp()`), which is the case whenever the
+   * library is reachable or the view controller is about to appear.
+   */
+  func launchSavedApp(named title: String) {
+    SystemVariables.lastOpenedTable[title] = Date()
+    let newapp = BundledApp(aiaPath: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+      .appendingPathComponent("samples/\(title).aia", isDirectory: false))
+    newapp.makeCurrent()
+    newapp.loadScreen1(form)
+  }
+
+  /**
+   * Launches the saved app recorded in `pendingSavedAppLaunch`, if there is one.
+   *
+   * This is invoked when the main view controller appears, so that apps launched via an App
+   * Shortcut are loaded in exactly the same way as apps selected from the library.
+   */
+  func launchPendingSavedApp() {
+    guard let appName = ViewController.pendingSavedAppLaunch else {
+      return
+    }
+    ViewController.pendingSavedAppLaunch = nil
+    // If a different screen is on top of the root form (e.g., the library or a secondary
+    // screen), return to the root form first, just as selecting an app from the library does.
+    if let form = form, topViewController !== form {
+      popToViewController(form, animated: false)
+    }
+    launchSavedApp(named: appName)
+    showMenuButton()
   }
 
   public override func didReceiveMemoryWarning() {
@@ -270,7 +432,7 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
       return
     }
     showMenuButton()
-    phoneStatus.WebRTC = !(legacyCheckbox?.Checked ?? true)
+    phoneStatus.WebRTC = !legacyCheckbox.Checked
     RetValManager.shared().usingWebRTC = phoneStatus.WebRTC
     form.startHTTPD(false)
     form.application?.makeCurrent()
@@ -405,6 +567,10 @@ public class ViewController: UINavigationController, UITextFieldDelegate {
   
   override public var childForStatusBarStyle: UIViewController? {
     return form
+  }
+
+  override public var childForStatusBarHidden: UIViewController? {
+    return topViewController
   }
 
   @objc func openMenu(caller: UIBarButtonItem) {

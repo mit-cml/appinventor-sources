@@ -13,9 +13,7 @@ open class RelativeLayout: Layout {
     
   private var layoutManager: UIView
   private var componentsToAdd: [ViewComponent] = []
-  
-  private let NOT_VALID: Int = -1
-  
+
   public init(preferredEmptyWidth: Int, preferredEmptyHeight: Int) {
     // Create a custom UIView that will act as our layout manager
     layoutManager = CustomRelativeLayoutView(preferredEmptyWidth: preferredEmptyWidth,
@@ -46,6 +44,34 @@ open class RelativeLayout: Layout {
   open func getLayoutManager() -> UIView {
     return layoutManager
   }
+
+  /**
+   * Marks whether the component fills the layout horizontally and/or vertically. A filling
+   * child's size depends on the layout's size, so only its natural size counts toward the
+   * layout's preferred size. Its offset in that dimension is ignored.
+   */
+  open func setFills(component: ViewComponent, width: Bool, height: Bool) {
+    guard let layoutManager = layoutManager as? CustomRelativeLayoutView else {
+      return
+    }
+    let key = ObjectIdentifier(component.view)
+    let changed = layoutManager.fillWidthViews.contains(key) != width
+        || layoutManager.fillHeightViews.contains(key) != height
+    if width {
+      layoutManager.fillWidthViews.insert(key)
+    } else {
+      layoutManager.fillWidthViews.remove(key)
+    }
+    if height {
+      layoutManager.fillHeightViews.insert(key)
+    } else {
+      layoutManager.fillHeightViews.remove(key)
+    }
+    if changed {
+      updateComponentPosition(component: component)
+    }
+    layoutManager.invalidateIntrinsicContentSize()
+  }
   
     /**
      * Add a component to the layout
@@ -68,8 +94,8 @@ open class RelativeLayout: Layout {
     let view = component.view
 
       
-    if x <= NOT_VALID || y <= NOT_VALID {
-      return  // Position not yet set
+    if x == kDefaultXY || y == kDefaultXY {
+      return  // Position not yet set; negative values are real positions
     }
   
     // Ensure view is a child of layoutManager before setting constraints
@@ -83,9 +109,13 @@ open class RelativeLayout: Layout {
     layoutManager.removeConstraints(layoutManager.constraints.filter {
         ($0.firstItem as? UIView) == view || ($0.secondItem as? UIView) == view
     })
+    // As in the designer, a Fill parent dimension takes up 100% of the layout, so the offset in
+    // that dimension is ignored.
+    let left = component._lastSetWidth == kLengthFillParent ? 0 : x
+    let top = component._lastSetHeight == kLengthFillParent ? 0 : y
     // Create new constraints
-    let leftConstraint = view.leftAnchor.constraint(equalTo: layoutManager.leftAnchor, constant: CGFloat(x))
-    let topConstraint = view.topAnchor.constraint(equalTo: layoutManager.topAnchor, constant: CGFloat(y))
+    let leftConstraint = view.leftAnchor.constraint(equalTo: layoutManager.leftAnchor, constant: CGFloat(left))
+    let topConstraint = view.topAnchor.constraint(equalTo: layoutManager.topAnchor, constant: CGFloat(top))
   
     // Activate them
     NSLayoutConstraint.activate([leftConstraint, topConstraint])
@@ -117,7 +147,7 @@ open class RelativeLayout: Layout {
         view.translatesAutoresizingMaskIntoConstraints = false
     }
     
-    if x == NOT_VALID || y == NOT_VALID {
+    if x == kDefaultXY || y == kDefaultXY {
         // Position not yet set, add it later
         addComponentLater(component: component)
     } else {
@@ -134,6 +164,8 @@ open class RelativeLayout: Layout {
   private class CustomRelativeLayoutView: UIView {
     private let preferredEmptyWidth: Int
     private let preferredEmptyHeight: Int
+    var fillWidthViews = Set<ObjectIdentifier>()
+    var fillHeightViews = Set<ObjectIdentifier>()
     
     init(preferredEmptyWidth: Int = kEmptyHVArrangementWidth, preferredEmptyHeight: Int = kEmptyHVArrangementHeight) {
       self.preferredEmptyWidth = preferredEmptyWidth
@@ -191,8 +223,11 @@ open class RelativeLayout: Layout {
     private func preferredSize(of view: UIView) -> CGSize {
       let fitting = view.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
       let intrinsic = view.intrinsicContentSize
-      return CGSize(width: preferredDimension(fitting.width, intrinsic.width, view.bounds.width),
-                    height: preferredDimension(fitting.height, intrinsic.height, view.bounds.height))
+      let key = ObjectIdentifier(view)
+      let width = fillWidthViews.contains(key) ? 0 : view.bounds.width
+      let height = fillHeightViews.contains(key) ? 0 : view.bounds.height
+      return CGSize(width: preferredDimension(fitting.width, intrinsic.width, width),
+                    height: preferredDimension(fitting.height, intrinsic.height, height))
     }
 
     private func preferredDimension(_ values: CGFloat...) -> CGFloat {

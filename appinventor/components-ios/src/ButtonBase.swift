@@ -373,6 +373,8 @@ open class ButtonBase: ViewComponent, AccessibleComponent {
     set(path) {
       if (path == nil || path == "") {
         _backgroundImage = nil
+        _imagePath = ""
+        _view.invalidateIntrinsicContentSize()
       } else {
         var image = UIImage(named: path!);
         if (image == nil) {

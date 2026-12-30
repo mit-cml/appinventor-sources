@@ -6,12 +6,16 @@
 package com.google.appinventor.components.runtime.util;
 
 import static android.graphics.PorterDuff.Mode.MULTIPLY;
+import static android.graphics.PorterDuff.Mode.SRC_IN;
 
 import android.app.Activity;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.graphics.drawable.DrawableCompat;
 import androidx.core.widget.ImageViewCompat;
 import java.util.LinkedList;
 import java.util.Queue;
@@ -26,6 +30,24 @@ public final class ImageViewUtil {
   private ImageViewUtil() {}
 
   public static void setMenuButtonColor(Activity activity, int color) {
+    // Resource IDs are generated when packaging the app, after this library is compiled.
+    int actionBarId = activity.getResources().getIdentifier(
+        "action_bar", "id", activity.getPackageName());
+    View actionBar = actionBarId == 0 ? null : activity.findViewById(actionBarId);
+    if (actionBar instanceof Toolbar) {
+      Toolbar toolbar = (Toolbar) actionBar;
+      // The overflow button may not be attached when the title or theme is set.
+      // Tint its drawable directly instead of searching for an arbitrary image view.
+      Drawable icon = toolbar.getOverflowIcon();
+      if (icon != null) {
+        icon = DrawableCompat.wrap(icon).mutate();
+        DrawableCompat.setTintMode(icon, SRC_IN);
+        DrawableCompat.setTint(icon, color);
+        toolbar.setOverflowIcon(icon);
+      }
+      return;
+    }
+
     ColorStateList stateList = new ColorStateList(new int[][]{new int[]{}}, new int[]{color});
     ImageView view = findOverflowMenuView(activity);
     if (view != null) {

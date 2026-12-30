@@ -223,6 +223,7 @@ class TextBoxAdapter: NSObject, TextBoxDelegate {
     if isEmpty {
       setEmpty(false)
     }
+    _base?.GotFocus()
   }
 
   func textViewDidEndEditing(_ textView: UITextView) {
