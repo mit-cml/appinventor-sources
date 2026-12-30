@@ -140,6 +140,21 @@ open class Web: NonvisibleComponent {
     }
     performRequest(webProps, nil, path, "PUT")
   }
+
+  @objc open func PatchText(_ text: String) {
+    requestTextImpl(text: text, encoding: "UTF-8", functionName: "PatchText", httpVerb: "PATCH")
+  }
+
+  @objc open func PatchTextWithEncoding(_ text: String, _ encoding: String?) {
+    requestTextImpl(text: text, encoding: encoding, functionName: "PatchTextWithEncoding", httpVerb: "PATCH")
+  }
+
+  @objc open func PatchFile(_ path: String) {
+    guard let webProps = capturePropertyValues("PatchFile") else {
+      return
+    }
+    performRequest(webProps, nil, path, "PATCH")
+  }
   
   @objc open func Delete() {
     guard let webProps = capturePropertyValues("Delete") else {
