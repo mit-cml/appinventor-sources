@@ -19,6 +19,7 @@ import com.google.appinventor.client.boxes.ProjectListBox;
 import com.google.appinventor.client.boxes.PropertiesBox;
 import com.google.appinventor.client.boxes.SourceStructureBox;
 import com.google.appinventor.client.boxes.ViewerBox;
+import com.google.appinventor.client.components.Icon;
 import com.google.appinventor.client.editor.EditorManager;
 import com.google.appinventor.client.editor.FileEditor;
 import com.google.appinventor.client.editor.ProjectEditor;
@@ -48,6 +49,7 @@ import com.google.appinventor.client.style.neo.ImagesNeo;
 import com.google.appinventor.client.style.neo.DarkModeImagesNeo;
 import com.google.appinventor.client.style.neo.UiFactoryNeo;
 import com.google.appinventor.client.tracking.Tracking;
+import com.google.appinventor.client.utils.ClipboardUtil;
 import com.google.appinventor.client.utils.HTML5DragDrop;
 import com.google.appinventor.client.utils.PZAwarePositionCallback;
 import com.google.appinventor.client.utils.Promise;
@@ -91,6 +93,7 @@ import com.google.gwt.core.client.EntryPoint;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.RunAsyncCallback;
 import com.google.gwt.core.client.Scheduler;
+import com.google.gwt.dom.client.NativeEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
 import com.google.gwt.event.dom.client.KeyCodes;
 import com.google.gwt.event.dom.client.MouseWheelEvent;
@@ -119,6 +122,7 @@ import com.google.gwt.user.client.ui.FlowPanel;
 import com.google.gwt.user.client.ui.Grid;
 import com.google.gwt.user.client.ui.HTML;
 import com.google.gwt.user.client.ui.Image;
+import com.google.gwt.user.client.ui.InlineHTML;
 import com.google.gwt.user.client.ui.Label;
 import com.google.gwt.user.client.ui.PushButton;
 import com.google.gwt.user.client.ui.RootPanel;
@@ -1807,7 +1811,22 @@ public class Ode implements EntryPoint {
       next.run();                                           // show the dialog
       return;
     }
-    final DialogBox dialogBox = new DialogBox(false, true); // DialogBox(autohide, modal)
+    // DialogBox(autohide, modal). A modal popup cancels every key event, which also stops the
+    // browser from copying selected text on Ctrl/Cmd-C, so copy it ourselves before the event
+    // is cancelled.
+    final DialogBox dialogBox = new DialogBox(false, true) {
+      @Override
+      protected void onPreviewNativeEvent(NativePreviewEvent event) {
+        if (event.getTypeInt() == Event.ONKEYDOWN) {
+          NativeEvent keyEvent = event.getNativeEvent();
+          if ((keyEvent.getCtrlKey() || keyEvent.getMetaKey()) && !keyEvent.getAltKey()
+              && !keyEvent.getShiftKey() && keyEvent.getKeyCode() == 'C') {
+            ClipboardUtil.copySelection();
+          }
+        }
+        super.onPreviewNativeEvent(event);
+      }
+    };
     dialogBox.setStylePrimaryName("ode-DialogBox");
     dialogBox.setText(MESSAGES.createWelcomeDialogText());
     dialogBox.setHeight("200px");
@@ -1816,21 +1835,39 @@ public class Ode implements EntryPoint {
     dialogBox.setAnimationEnabled(true);
     dialogBox.center();
     VerticalPanel DialogBoxContents = new VerticalPanel();
-    String code = AccountUtil.accountToCode(getUser().getUserEmail());
+    final String code = AccountUtil.accountToCode(getUser().getUserEmail());
     String message;
+    String codeLabel;
     if (leaving) {
       message = "You are leaving MIT App Inventor. If you wish to " +
         " access any projects you created here in the future, be sure " +
         " to write down the code below and use it to re-enter MIT App " +
-        "Inventor.<br/><br/>Your Code: " + code;
+        "Inventor.<br/><br/>";
+      codeLabel = "Your Code: ";
     } else {
       message = "You are logged in without an account.<br/>\n" +
         "You can use the code below to re-enter MIT App Inventor and work " +
-        "on your projects again.<br/><br/>\n" +
-        "Your Code is: " + code + "<br/>\n";
+        "on your projects again.<br/><br/>\n";
+      codeLabel = "Your Code is: ";
     }
     HTML htmlmessage = new HTML(message);
     htmlmessage.setStyleName("DialogBox-message");
+    FlowPanel codeRow = new FlowPanel();
+    codeRow.setStyleName("DialogBox-message");
+    // Keep the label and the icon out of the selection so that selecting the line and copying it
+    // gives just the code.
+    InlineHTML codeLabelWidget = new InlineHTML(codeLabel);
+    codeLabelWidget.getElement().getStyle().setProperty("userSelect", "none");
+    codeRow.add(codeLabelWidget);
+    codeRow.add(new InlineHTML(code));
+    Icon copyIcon = new Icon("content_copy");
+    copyIcon.setTooltip(MESSAGES.copyRevisitCodeTooltip());
+    copyIcon.getElement().getStyle().setProperty("userSelect", "none");
+    copyIcon.getElement().getStyle().setProperty("cursor", "pointer");
+    copyIcon.getElement().getStyle().setProperty("marginLeft", "8px");
+    copyIcon.getElement().getStyle().setProperty("verticalAlign", "middle");
+    copyIcon.addClickHandler(event -> ClipboardUtil.copyText(code));
+    codeRow.add(copyIcon);
     FlowPanel holder = new FlowPanel();
     Button ok = new Button(MESSAGES.createWelcomeDialogButton());
     ok.addClickListener(new ClickListener() {
@@ -1841,6 +1878,7 @@ public class Ode implements EntryPoint {
       });
     holder.add(ok);
     DialogBoxContents.add(htmlmessage);
+    DialogBoxContents.add(codeRow);
     DialogBoxContents.add(holder);
     dialogBox.setWidget(DialogBoxContents);
     dialogBox.show();
