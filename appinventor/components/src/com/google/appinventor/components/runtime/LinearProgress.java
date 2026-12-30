@@ -7,10 +7,10 @@
 package com.google.appinventor.components.runtime;
 
 import android.content.Context;
-import android.graphics.BlendMode;
-import android.graphics.BlendModeColorFilter;
+import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.util.Log;
@@ -137,11 +137,20 @@ public final class LinearProgress extends AndroidViewComponent {
       category = PropertyCategory.APPEARANCE)
   public void ProgressColor(int color) {
     this.progressColor = color;
-    Drawable drawable = progressBar.getProgressDrawable();
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      drawable.setColorFilter(new BlendModeColorFilter(color, BlendMode.SRC_IN));
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+      progressBar.setProgressTintList(ColorStateList.valueOf(color));
     } else {
-      drawable.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+      Drawable drawable = progressBar.getProgressDrawable();
+      if (drawable instanceof LayerDrawable) {
+        Drawable progressLayer = ((LayerDrawable) drawable)
+            .findDrawableByLayerId(android.R.id.progress);
+        if (progressLayer != null) {
+          drawable = progressLayer;
+        }
+      }
+      if (drawable != null) {
+        drawable.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+      }
     }
     Log.i(LOG_TAG, "Progress Color = " + color);
   }
@@ -157,11 +166,13 @@ public final class LinearProgress extends AndroidViewComponent {
       category = PropertyCategory.APPEARANCE)
   public void IndeterminateColor(int color) {
     this.indeterminateColor = color;
-    Drawable drawable = progressBar.getProgressDrawable();
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      drawable.setColorFilter(new BlendModeColorFilter(color, BlendMode.SRC_IN));
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+      progressBar.setIndeterminateTintList(ColorStateList.valueOf(color));
     } else {
-      drawable.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+      Drawable drawable = progressBar.getIndeterminateDrawable();
+      if (drawable != null) {
+        drawable.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+      }
     }
     Log.i(LOG_TAG, "Indeterminate Color = " + color);
   }
