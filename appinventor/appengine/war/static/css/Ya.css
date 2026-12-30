@@ -369,6 +369,49 @@ div.StatusPanel {
   width: 100%;
 }
 
+.ode-ProjectSearchBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e0e0e0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.ode-ProjectSearchInput {
+  flex: 1;
+  max-width: 320px;
+  padding: 5px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.ode-ProjectSearchClear {
+  background: transparent;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  color: #555;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+
+.ode-ProjectSearchClear:hover {
+  background-color: #e9ecef;
+}
+
+.ode-ProjectNoMatches {
+  padding: 16px;
+  color: #666;
+  font-style: italic;
+  text-align: center;
+}
+
 .ode-ProjectRow {
   display: flex;
   align-items: center;
