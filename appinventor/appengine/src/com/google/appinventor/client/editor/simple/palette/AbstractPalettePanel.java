@@ -157,7 +157,9 @@ public abstract class AbstractPalettePanel<
     searchText = new TextBox();
     searchText.setWidth("100%");
     searchText.getElement().setPropertyString("placeholder", MESSAGES.searchComponents());
-    searchText.getElement().setAttribute("style", "width: 100%; box-sizing: border-box;");
+    searchText.getElement().setAttribute("style",
+        "display: block; width: 100%; box-sizing: border-box; height: 48px; "
+            + "padding: 12px 14px; font-size: 14px; margin: 0;");
     searchText.getElement().setAttribute("aria-label", MESSAGES.paletteSearchAriaLabel());
 
     searchText.addKeyUpHandler(new SearchKeyUpHandler());
