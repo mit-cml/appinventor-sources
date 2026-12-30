@@ -118,6 +118,8 @@ public class AbsoluteArrangement extends AndroidViewComponent
     component.setLastWidth(width);
 
     ViewUtil.setChildWidthForRelativeLayout(component.getView(), width);
+    // Whether Left applies depends on the width being Fill parent.
+    viewLayout.updateComponentPosition(component);
   }
 
   @Override
@@ -136,6 +138,8 @@ public class AbsoluteArrangement extends AndroidViewComponent
     component.setLastHeight(height);
 
     ViewUtil.setChildHeightForRelativeLayout(component.getView(), height);
+    // Whether Top applies depends on the height being Fill parent.
+    viewLayout.updateComponentPosition(component);
   }
 
   @Override

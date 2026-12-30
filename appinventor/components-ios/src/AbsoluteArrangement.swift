@@ -15,6 +15,12 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
     viewLayout.updateComponentPosition(component: component);
     // The arrangement's Automatic size depends on its children's positions.
     _view.invalidateIntrinsicContentSize()
+    // The companion sets properties alphabetically, so Height comes before Left and Top, when the
+    // child isn't in the view hierarchy yet and its size can't be applied. Apply it now that it is.
+    if component.attachedToWindow {
+      setChildWidth(of: component, to: component._lastSetWidth)
+      setChildHeight(of: component, to: component._lastSetHeight)
+    }
   }
   
   // MARK: - Properties
@@ -169,6 +175,8 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
       constraint = component.view.widthAnchor.constraint(equalToConstant: CGFloat(width))
     }
     component._lastSetWidth = width
+    viewLayout.setFills(component: component, width: width == kLengthFillParent,
+                        height: component._lastSetHeight == kLengthFillParent)
     replaceConstraint(&_widthConstraints, for: component, with: constraint)
     _view.invalidateIntrinsicContentSize()
   }
@@ -192,6 +200,8 @@ open class AbsoluteArrangement: ViewComponent, ComponentContainer, AbstractMetho
       constraint = component.view.heightAnchor.constraint(equalToConstant: CGFloat(height))
     }
     component._lastSetHeight = height
+    viewLayout.setFills(component: component, width: component._lastSetWidth == kLengthFillParent,
+                        height: height == kLengthFillParent)
     replaceConstraint(&_heightConstraints, for: component, with: constraint)
     _view.invalidateIntrinsicContentSize()
   }
