@@ -1200,6 +1200,48 @@ div.StatusPanel {
   justify-content: center;
 }
 
+.ode-AssetSearchBar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.ode-AssetSearchInput {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.ode-AssetSearchClear {
+  background: transparent;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  color: #555;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1;
+  padding: 3px 6px;
+}
+
+.ode-AssetSearchClear:hover {
+  background-color: #e9ecef;
+}
+
+.ode-AssetNoMatches {
+  padding: 8px;
+  color: #666;
+  font-size: 12px;
+  font-style: italic;
+  text-align: center;
+}
+
 .ode-BlocksDesignerButton {
   color: #ffffff;
   text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
