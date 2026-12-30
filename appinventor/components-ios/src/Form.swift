@@ -49,7 +49,7 @@ let kMinimumToastWait = 10.0
   private var _orientation: AIComponentKit.ScreenOrientation = .Unspecified
   private var _titleVisible = true
   private var _constraints = [NSLayoutConstraint]()
-  private var _keyboardVisible = false
+  private var _keyboardHeight = CGFloat(0)
   private var _environment = YailDictionary()
   private var _initThunks = YailDictionary()
   private var _lastToastTime = 0.0
@@ -1160,30 +1160,32 @@ let kMinimumToastWait = 10.0
 
   // MARK: Keyboard handling
   @objc public func keyboardWillShow(_ notification: NSNotification) {
-    guard !_keyboardVisible else {
-      return
-    }
-    
-    _keyboardVisible = true
     if let userInfo = notification.userInfo,
         let frame = (userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue {
-      let height = frame.height
-      view.frame = CGRect(x: view.frame.origin.x, y: view.frame.origin.y,
-                          width: view.frame.size.width, height: view.frame.size.height - height)
+      _keyboardHeight = frame.height
+      fitAboveKeyboard()
     }
   }
 
   @objc public func keyboardWillHide(_ notification: NSNotification) {
-    guard _keyboardVisible else {
+    _keyboardHeight = 0
+    fitAboveKeyboard()
+  }
+
+  open override func viewWillLayoutSubviews() {
+    super.viewWillLayoutSubviews()
+    // The navigation controller may have just reset the height
+    fitAboveKeyboard()
+  }
+
+  private func fitAboveKeyboard() {
+    guard let container = view.superview else {
       return
     }
-    
-    _keyboardVisible = false
-    if let userInfo = notification.userInfo,
-        let frame = (userInfo[UIResponder.keyboardFrameBeginUserInfoKey] as? NSValue)?.cgRectValue {
-      let height = frame.height
-      view.frame = CGRect(x: view.frame.origin.x, y: view.frame.origin.y,
-                          width: view.frame.size.width, height: view.frame.size.height + height)
+    let height = container.bounds.height - view.frame.minY - _keyboardHeight
+    // During a rotation the previous keyboard can be taller than the screen
+    if height > 0 {
+      view.frame.size.height = height
     }
   }
 
