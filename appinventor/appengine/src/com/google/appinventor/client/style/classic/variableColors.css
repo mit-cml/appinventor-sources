@@ -257,12 +257,13 @@ body {
   */
 
 .ode-StatusPanel {
-  color: gray-500;
-  border-bottom: 1px solid explorer-border;
+  color: gray-600;
+  background: project-background repeat;
+  border-bottom: 1px solid gray-300;
 }
 
 .ode-StatusPanel a {
-  color: gray-500;
+  color: gray-600;
 }
 
 /*
@@ -394,28 +395,16 @@ body {
 
 /* Palette */
 
-.ode-CollapsablePanel .gwt-DisclosurePanel .header td {
+.ode-PaletteCategoryHeader {
   color: gray-700;
-  font-size: 13px;
-  vertical-align: top;
-  font-weight: bold;
-}
-
-.ode-CollapsablePanel .gwt-DisclosurePanel .header {
+  background-color: v-white;
   border-top: 1px solid gray-300;
   border-bottom: 1px solid gray-300;
-  background-color: clr-primary-500;
-  cursor: pointer;
-  height: 14px;
-  padding: 8px 16px;
 }
 
-.ode-CollapsablePanel .gwt-DisclosurePanel .content {
-  padding: 8px 4px 8px 8px;
+.ode-PaletteCategoryContentInner {
   background-color: v-white;
-  border: 1px solid gray-400;
-  border-bottom: 0px;
-  margin-left: 0px;
+  border-color: gray-400;
 }
 
 .ode-PropertiesPanel .gwt-DisclosurePanel > tbody > tr > td > a {
