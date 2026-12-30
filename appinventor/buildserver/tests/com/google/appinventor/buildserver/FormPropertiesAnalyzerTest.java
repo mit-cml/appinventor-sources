@@ -5,7 +5,7 @@
 
 package com.google.appinventor.buildserver;
 
-import org.codehaus.jettison.json.JSONObject;
+import org.json.JSONObject;
 import org.junit.Test;
 
 import java.util.Set;
