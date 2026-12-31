@@ -392,12 +392,16 @@ public class BlocklyPanel extends HTMLPanel {
     };
     dialogBox.setStylePrimaryName("ode-DialogBox");
     dialogBox.setText(title);
-    if (size == 0) {
+    if (size == 2) {
+      dialogBox.setWidth("min(540px, 90vw)");
+    } else if (size == 0) {
       dialogBox.setHeight("150px");
     } else {
       dialogBox.setHeight("400px");
     }
-    dialogBox.setWidth("400px");
+    if (size != 2) {
+      dialogBox.setWidth("400px");
+    }
     dialogBox.setGlassEnabled(true);
     dialogBox.setAnimationEnabled(true);
     dialogBox.center();
@@ -432,6 +436,9 @@ public class BlocklyPanel extends HTMLPanel {
     DialogBoxContents.add(message);
     DialogBoxContents.add(holder);
     dialogBox.setWidget(DialogBoxContents);
+    if (size == 2) {
+      dialogBox.center();
+    }
     terminateDrag();  // cancel a drag before showing the modal dialog
     dialogBox.show();
     // Note that this MUST be after dialogBox.show() so that it runs after the dialog's

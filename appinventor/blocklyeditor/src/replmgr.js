@@ -1660,6 +1660,75 @@ Blockly.ReplMgr.hasDisallowedIosExtensions = function() {
     return false;
 };
 
+Blockly.ReplMgr.escapeUpdateText = function(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+};
+
+Blockly.ReplMgr.companionUpdateMessage = function(version, android, qrUrl) {
+    var msg = Blockly.Msg;
+    var escape = Blockly.ReplMgr.escapeUpdateText;
+    var html = '<div style="max-height: 65vh; overflow-y: auto; text-align: left">' +
+        '<p>' + msg.REPL_COMPANION_UPDATE_EXPLANATION + '</p>';
+    // The preferred version is an Android version. iOS uses its own version scheme.
+    if (android && version && top.PREFERRED_COMPANION) {
+        var versions = msg.REPL_COMPANION_UPDATE_VERSIONS
+            .replace('%1', function() { return escape(version); })
+            .replace('%2', function() { return escape(top.PREFERRED_COMPANION); });
+        html += '<p>' + versions + '</p>';
+    }
+    html += '<p><strong style="color: #a32986">' + msg.REPL_COMPANION_UPDATE_HEADING +
+        '</strong></p><ul><li>' + msg.REPL_COMPANION_UPDATE_IOS + '</li><li>' +
+        msg.REPL_COMPANION_UPDATE_ANDROID + '</li><li>';
+    if (qrUrl) {
+        var qrLink = '<a href="#" id="companion-update-qr">' +
+            msg.REPL_COMPANION_UPDATE_QR_LINK + '</a>';
+        var apkLink = '<a href="#" id="companion-update-install">' +
+            msg.REPL_COMPANION_UPDATE_APK_LINK + '</a>';
+        html += msg.REPL_COMPANION_UPDATE_ANDROID_QR
+            .replace('%1', function() { return qrLink; })
+            .replace('%2', function() { return apkLink; });
+    } else {
+        html += msg.REPL_COMPANION_UPDATE_ANDROID_NO_URL;
+    }
+    return html + '</li></ul><p><strong style="color: #a32986">' +
+        msg.REPL_COMPANION_UPDATE_RECONNECT + '</strong></p><p>' +
+        msg.REPL_COMPANION_UPDATE_SCHOOL + '</p></div>';
+};
+
+// Show the update dialog and report whether the user chose to continue.
+Blockly.ReplMgr.showCompanionUpdateDialog = function(version, android, url, onDecision) {
+    var handleUpdateLink = function(event) {
+        var id = event.target.id;
+        if (id !== 'companion-update-qr' && id !== 'companion-update-install') {
+            return;
+        }
+        event.preventDefault();
+        var content = id === 'companion-update-qr'
+            ? Blockly.ReplMgr.makeqrcode(url) + '<br/><a href="' +
+                Blockly.ReplMgr.escapeUpdateText(url) + '" download>' +
+                Blockly.Msg.REPL_COMPANION_UPDATE_DOWNLOAD + '</a>'
+            : Blockly.Msg.REPL_COMPANION_UPDATE_INSTALL_HELP;
+        var helpDialog = new Blockly.Util.Dialog(Blockly.Msg.REPL_COMPANION_UPDATE_TITLE,
+            content, Blockly.Msg.REPL_OK, false, null, 1,
+            function() { helpDialog.hide(); });
+    };
+    if (url) {
+        document.addEventListener('click', handleUpdateLink);
+    }
+    var dialog = new Blockly.Util.Dialog(Blockly.Msg.REPL_COMPANION_UPDATE_TITLE,
+        Blockly.ReplMgr.companionUpdateMessage(version, android, url),
+        Blockly.Msg.REPL_CANCEL, false, Blockly.Msg.REPL_COMPANION_CONNECT_ANYWAY, 2,
+        function(response) {
+            if (url) {
+                document.removeEventListener('click', handleUpdateLink);
+            }
+            dialog.hide();
+            onDecision(response != Blockly.Msg.REPL_CANCEL);
+        });
+    return dialog;
+};
+
 Blockly.ReplMgr.rendezvousDone = function() {
     var me = this;
     var rs = top.ReplState;
@@ -1674,35 +1743,19 @@ Blockly.ReplMgr.rendezvousDone = function() {
         // information. So if it isn't present we will assume it is old and
         // say that an update is advisable (or needed)
         if (!rs.version || (rs.android && !Blockly.ReplMgr.acceptableVersion(rs.version))) {
-            if (top.COMPANION_UPDATE_URL1 && !rs.isUSB) {
-                var url = top.location.origin + top.COMPANION_UPDATE_URL1;
-                var dialog = new Blockly.Util.Dialog(Blockly.Msg.REPL_COMPANION_VERSION_CHECK,
-                                                     Blockly.Msg.REPL_COMPANION_OUT_OF_DATE2 + '<br/>' +
-                                                     Blockly.ReplMgr.makeqrcode(url),
-                                                     Blockly.Msg.REPL_OK, false,
-                                                     Blockly.Msg.REPL_NOT_NOW, 0,
-                                                     function(response) {
-                                                         dialog.hide();
-                                                         if (response == Blockly.Msg.REPL_NOT_NOW) {
-                                                             resolve();
-                                                         } else {
-                                                             top.ReplState.state = Blockly.ReplMgr.rsState.IDLE;
-                                                             top.BlocklyPanel_indicateDisconnect();
-                                                             top.ConnectProgressBar_hide();
-                                                             reject();
-                                                         }
-                                                     });
-
-            } else {
-                dialog = new Blockly.Util.Dialog(Blockly.Msg.REPL_COMPANION_VERSION_CHECK,
-                                                 Blockly.Msg.REPL_COMPANION_OUT_OF_DATE1 + " " +
-                                                 top.PREFERRED_COMPANION,
-                                                 Blockly.Msg.REPL_OK, false, null, 0,
-                                                 function(response) {
-                                                     dialog.hide();
-                                                     resolve();
-                                                 });
-            }
+            var url = top.COMPANION_UPDATE_URL1 && !rs.isUSB
+                ? top.location.origin + top.COMPANION_UPDATE_URL1 : null;
+            Blockly.ReplMgr.showCompanionUpdateDialog(rs.version, rs.android, url,
+                function(continueConnection) {
+                    if (!continueConnection) {
+                        rs.state = Blockly.ReplMgr.rsState.IDLE;
+                        top.BlocklyPanel_indicateDisconnect();
+                        top.ConnectProgressBar_hide();
+                        reject();
+                    } else {
+                        resolve();
+                    }
+                });
         } else {
             resolve();
         }
