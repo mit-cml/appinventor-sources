@@ -822,7 +822,7 @@ Blockly.WarningHandler.prototype['checkReplErrors'] = function(block) {
 Blockly.WarningHandler.SPECIAL_KEY_MAP = {
   'text': 'TEXT',
   'math_number': 'NUM',
-  'component_component_block': 'COMPONENT_SETTING',
+  'component_component_block': 'COMPONENT_SELECTOR',
   'helpers_dropdown': 'OPTION'
 };
 
@@ -835,7 +835,8 @@ Blockly.WarningHandler.keyCacheHelper = function(block) {
 Blockly.WarningHandler.prototype.getDictionaryKeyBlocks_ = function(block) {
   return block.inputList.map(function(input) {
     var pair = input.connection && input.connection.targetBlock();
-    if (pair) {
+    // Other blocks, such as a variable getter, can fill the socket but have no KEY input.
+    if (pair && pair.type === 'pair') {
       return {
         pair: pair,
         key: pair.getInput('KEY').connection.targetBlock()
@@ -859,6 +860,9 @@ Blockly.WarningHandler.prototype.buildDuplicateDictKeyCache_ = function(keyPairs
     var keyBlock = keyPairs[i] && keyPairs[i].key;
     if (!keyBlock) {
       continue;  // some pair blocks may not have keys yet
+    }
+    if (!Blockly.WarningHandler.SPECIAL_KEY_MAP[keyBlock.type]) {
+      continue;  // the value of any other key is only known at runtime
     }
     // 4 blocks:
     // 1. text
