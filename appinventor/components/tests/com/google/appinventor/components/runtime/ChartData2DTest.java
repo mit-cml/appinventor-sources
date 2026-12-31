@@ -5,6 +5,9 @@
 
 package com.google.appinventor.components.runtime;
 
+import static com.google.appinventor.components.runtime.shadows.ShadowEventDispatcher.assertErrorOccurred;
+import static com.google.appinventor.components.runtime.shadows.ShadowEventDispatcher.assertEventNotFired;
+
 import static org.easymock.EasyMock.replay;
 
 import static org.junit.Assert.assertEquals;
@@ -20,6 +23,7 @@ import com.google.appinventor.components.common.ChartType;
 import com.google.appinventor.components.common.LineType;
 import com.google.appinventor.components.common.PointStyle;
 
+import com.google.appinventor.components.runtime.util.ErrorMessages;
 import com.google.appinventor.components.runtime.util.YailList;
 
 import java.util.Arrays;
@@ -374,6 +378,89 @@ public class ChartData2DTest extends RobolectricTestBase {
 
     // 3 entries are expected to be imported
     assertEquals(3, model.getDataset().getEntryCount());
+  }
+
+  private void importSpreadsheetColumns(String x, String y, YailList columns, boolean useHeaders) {
+    Spreadsheet spreadsheet = EasyMock.createMock(Spreadsheet.class);
+    EasyMock.expect(spreadsheet.getDataValue(YailList.makeList(Arrays.asList(x, y)), useHeaders))
+        .andReturn(getMockFutureObject(columns));
+    replay(spreadsheet);
+    data.ImportFromSpreadsheet(spreadsheet, x, y, useHeaders);
+    EasyMock.verify(spreadsheet);
+  }
+
+  @Test
+  public void testImportFromSpreadsheetMissingXHeader() {
+    data.AddEntry("8", "9");
+    importSpreadsheetColumns("x", "Y", YailList.makeList(Arrays.asList(
+        new YailList(),
+        YailList.makeList(Arrays.asList("Y", "10", "20"))
+    )), true);
+    assertEquals(1, model.getDataset().getEntryCount());
+    assertErrorOccurred(ErrorMessages.ERROR_SPREADSHEET_ERROR);
+  }
+
+  @Test
+  public void testImportFromSpreadsheetMissingYHeader() {
+    importSpreadsheetColumns("X", "missing", YailList.makeList(Arrays.asList(
+        YailList.makeList(Arrays.asList("X", "5", "6")),
+        new YailList()
+    )), true);
+    assertEquals(0, model.getDataset().getEntryCount());
+    assertErrorOccurred(ErrorMessages.ERROR_SPREADSHEET_ERROR);
+  }
+
+  @Test
+  public void testImportFromSpreadsheetBothHeadersMissing() {
+    importSpreadsheetColumns("missingX", "missingY", YailList.makeList(Arrays.asList(
+        new YailList(), new YailList()
+    )), true);
+    assertEquals(0, model.getDataset().getEntryCount());
+    assertErrorOccurred(ErrorMessages.ERROR_SPREADSHEET_ERROR);
+  }
+
+  @Test
+  public void testImportFromSpreadsheetBlankXUsesIndices() {
+    importSpreadsheetColumns("", "Y", YailList.makeList(Arrays.asList(
+        new YailList(),
+        YailList.makeList(Arrays.asList("Y", "10", "20"))
+    )), true);
+    assertEquals(2, model.getDataset().getEntryCount());
+    assertEquals(1, data.GetEntriesWithXValue("0").size());
+    assertEquals(1, data.GetEntriesWithXValue("1").size());
+    assertEventNotFired(getForm(), "ErrorOccurred");
+  }
+
+  @Test
+  public void testImportFromSpreadsheetValidHeaders() {
+    importSpreadsheetColumns("X", "Y", YailList.makeList(Arrays.asList(
+        YailList.makeList(Arrays.asList("X", "5", "6")),
+        YailList.makeList(Arrays.asList("Y", "10", "20"))
+    )), true);
+    assertEquals(2, model.getDataset().getEntryCount());
+    assertEquals(1, data.GetEntriesWithXValue("5").size());
+    assertEquals(1, data.GetEntriesWithXValue("6").size());
+    assertEventNotFired(getForm(), "ErrorOccurred");
+  }
+
+  @Test
+  public void testImportFromSpreadsheetWithoutHeaders() {
+    importSpreadsheetColumns("A", "B", YailList.makeList(Arrays.asList(
+        YailList.makeList(Arrays.asList("5", "6")),
+        YailList.makeList(Arrays.asList("10", "20"))
+    )), false);
+    assertEquals(2, model.getDataset().getEntryCount());
+    assertEventNotFired(getForm(), "ErrorOccurred");
+  }
+
+  @Test
+  public void testImportFromSpreadsheetHeaderOnly() {
+    importSpreadsheetColumns("X", "Y", YailList.makeList(Arrays.asList(
+        YailList.makeList(Arrays.asList("X")),
+        YailList.makeList(Arrays.asList("Y"))
+    )), true);
+    assertEquals(0, model.getDataset().getEntryCount());
+    assertEventNotFired(getForm(), "ErrorOccurred");
   }
 
   /**

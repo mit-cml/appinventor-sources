@@ -16,6 +16,7 @@ import com.google.appinventor.components.annotations.SimpleProperty;
 import com.google.appinventor.components.common.PropertyTypeConstants;
 
 import com.google.appinventor.components.runtime.util.CsvUtil;
+import com.google.appinventor.components.runtime.util.ErrorMessages;
 import com.google.appinventor.components.runtime.util.YailList;
 
 import java.util.ArrayList;
@@ -758,6 +759,23 @@ public abstract class DataCollection<C extends ComponentContainer, M extends Dat
           Log.e(this.getClass().getName(), e.getMessage());
         }
 
+        if (dataColumns == null) {
+          return;
+        }
+
+        // A missing named header is not the same as an intentionally omitted column.
+        if (useHeaders) {
+          for (int i = 0; i < columns.size(); i++) {
+            String name = columns.getString(i);
+            if (!name.isEmpty() && ((YailList) dataColumns.getObject(i)).size() == 0) {
+              container.$form().dispatchErrorOccurredEvent(DataCollection.this,
+                  "ImportFromSpreadsheet", ErrorMessages.ERROR_SPREADSHEET_ERROR,
+                  "Column not found: " + name);
+              return;
+            }
+          }
+        }
+
         if (sheets == dataSource) {
           updateCurrentDataSourceValue(dataSource, null, null);
         }
@@ -839,7 +857,8 @@ public abstract class DataCollection<C extends ComponentContainer, M extends Dat
    * the Spreadsheet component's ReadSheet method has to be called to load the data. The usage of
    * the GotSheet event in the Spreadsheet component is unnecessary.
    *
-   *   Empty columns are filled with default values (1, 2, 3, ... for Entry 1, 2, 3, ...).
+   *   An omitted column name uses default values. On Android, a non-empty column name that does
+   *   not match a header (when using headers) reports an error instead of importing data.
    *
    * @param spreadsheet  Spreadsheet component to import from
    * @param xColumn      x-value column name
