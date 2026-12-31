@@ -24,11 +24,16 @@ import com.google.gwt.event.logical.shared.ValueChangeHandler;
 import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.ui.TextBoxBase;
 
+import java.util.Objects;
+
 /**
  * Property editor base for text box editors.
  *
  */
 public class TextPropertyEditorBase extends PropertyEditor {
+
+  // A focused text field may have edits that have not reached its property yet.
+  private static TextPropertyEditorBase activeEditor;
 
   /**
    * Thrown to indicate that text input is invalid.
@@ -82,12 +87,14 @@ public class TextPropertyEditorBase extends PropertyEditor {
       @Override
       public void onFocus(FocusEvent event) {
         hasFocus = true;
+        activeEditor = TextPropertyEditorBase.this;
       }
     });
     textEdit.addBlurHandler(new BlurHandler() {
       @Override
       public void onBlur(BlurEvent event) {
         hasFocus = false;
+        clearActiveEditor();
         // Calling validateText here means that we will save the changed property value (if it is
         // valid) when this property editor loses focus (for example, when the user clicks on
         // another property editor).
@@ -110,6 +117,7 @@ public class TextPropertyEditorBase extends PropertyEditor {
 
   @Override
   protected void onUnload() {
+    clearActiveEditor();
     // onUnload is called immediately before a widget becomes detached from the browser's document.
     // Calling validateText here means that we will save the changed property value (if it is
     // valid) when the user clicks on another component.
@@ -118,8 +126,35 @@ public class TextPropertyEditorBase extends PropertyEditor {
   }
 
   @Override
+  public void orphan() {
+    clearActiveEditor();
+    super.orphan();
+  }
+
+  private void clearActiveEditor() {
+    if (activeEditor == this) {
+      activeEditor = null;
+    }
+  }
+
+  /**
+   * Applies valid edits in the focused text property editor before saving.
+   *
+   * <p>Do not move focus or show validation dialogs: this may run during autosave or window
+   * closing. Invalid text remains available for correction and is never written to the property.
+   */
+  public static void commitActiveEditor() {
+    if (activeEditor != null && activeEditor.isAttached()) {
+      activeEditor.validateText(false);
+    }
+  }
+
+  @Override
   protected void updateValue() {
-    textEdit.setText(property.getValue());
+    // Avoid resetting the selection/caret when committing the text already being displayed.
+    if (!Objects.equals(property.getValue(), textEdit.getText())) {
+      textEdit.setText(property.getValue());
+    }
   }
 
   @Override
@@ -154,11 +189,18 @@ public class TextPropertyEditorBase extends PropertyEditor {
    * value to the text.
    */
   private void validateText() {
+    validateText(true);
+  }
+
+  private void validateText(boolean interactive) {
     String text = textEdit.getText();
     try {
       validate(text);
       property.setValue(text);
     } catch (InvalidTextException e) {
+      if (!interactive) {
+        return;
+      }
       if (!inMultiselectMode()) {
         String error = e.getMessage();
         if (error == null || error.isEmpty()) {

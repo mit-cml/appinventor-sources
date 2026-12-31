@@ -15,6 +15,7 @@ import com.google.appinventor.client.editor.blocks.BlocksCodeGenerationException
 import com.google.appinventor.client.editor.youngandroid.YaBlocksEditor;
 import com.google.appinventor.client.explorer.project.Project;
 import com.google.appinventor.client.settings.project.ProjectSettings;
+import com.google.appinventor.client.widgets.properties.TextPropertyEditorBase;
 import com.google.appinventor.shared.rpc.BlocksTruncatedException;
 import com.google.appinventor.shared.rpc.project.FileDescriptorWithContent;
 import com.google.appinventor.shared.rpc.project.ProjectRootNode;
@@ -249,9 +250,14 @@ public final class EditorManager {
   public void saveDirtyEditors(final Command afterSaving) {
     // Note, We don't do any saving if we are in read only mode
     if (Ode.getInstance().isReadOnly()) {
-      afterSaving.execute();
+      if (afterSaving != null) {
+        afterSaving.execute();
+      }
       return;
     }
+
+    // Commit before collecting dirty editors: setting the property can schedule its first save.
+    TextPropertyEditorBase.commitActiveEditor();
 
     // Collect the files that need to be saved.
     List<FileDescriptorWithContent> filesToSave = new ArrayList<FileDescriptorWithContent>();
