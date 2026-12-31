@@ -5,28 +5,29 @@ $Source $Yail
 (define-repl-form edu.mit.appinventor.aicompanion3.Screen1 Screen1)
 (require <com.google.youngandroid.runtime>)
 
-(def (p$badversion )  (set-and-coerce-property! 'ErrorLabel 'Text "The version of App Inventor you are using is not compatible with this Companion app. " 'text)
-  (set-and-coerce-property! 'ErrorLabel 'Visible #t 'boolean))
+(def (p$badversion )  (set-and-coerce-property! 'ErrorLabel 'Text "The version of App Inventor you are using is not compatible with this Companion app. " 'text)(set-and-coerce-property! 'ErrorLabel 'Visible #t 'boolean))
 (def (p$getRendezvousServer ) (call-component-method 'TinyDB1 'GetValue (*list-for-runtime* "rendezvousServer"  (get-var g$rendezvousServer)) '(text any)))
 (def (p$isAPK $input) (or-delayed (call-yail-primitive yail-equal? (*list-for-runtime* (call-yail-primitive string-starts-at (*list-for-runtime* (lexical-value $input) "http://") '(text text) "starts at") 1) '(any any) "=") (call-yail-primitive yail-equal? (*list-for-runtime* (call-yail-primitive string-starts-at (*list-for-runtime* (lexical-value $input) "https://") '(text text) "starts at") 1) '(any any) "=")))
 (def (p$startdirectconnect )  (let ( ($ignore "")  )   (set-lexical! $ignore (call-component-method 'PhoneStatus1 'setHmacSeedReturnCode (*list-for-runtime* "emulator"  (get-var g$rendezvousServer)) '(text text))) )(call-component-method 'PhoneStatus1 'startHTTPD (*list-for-runtime* #t) '(boolean)))
 (def (p$extractRendezvousServer $code) (if (call-yail-primitive string-contains (*list-for-runtime* (lexical-value $code) ";") '(text text) "string contains") (let ( ($codes (call-yail-primitive string-split (*list-for-runtime* (lexical-value $code) ";") '(text text) "split"))  ) (begin   ((get-var p$setRendezvousServer) (call-yail-primitive yail-list-get-item (*list-for-runtime* (lexical-value $codes) 1) '(list number) "select list item") #f) (call-yail-primitive yail-list-get-item (*list-for-runtime* (lexical-value $codes) 2) '(list number) "select list item")) ) (lexical-value $code)))
 (def (p$callrendezvous $code)  (set-and-coerce-property! 'Web1 'Url (call-yail-primitive string-append (*list-for-runtime* "http://" (get-var g$rendezvousServer) "/rendezvous/" ) '(text text text ) "join") 'text)(call-component-method 'Web1 'PostText (*list-for-runtime* (call-component-method 'Web1 'BuildRequestData (*list-for-runtime* (call-yail-primitive make-yail-list (*list-for-runtime* (call-yail-primitive make-yail-list (*list-for-runtime* "key" (lexical-value $code) ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "ipaddr" (call-component-method 'PhoneStatus1 'GetWifiIpAddress (*list-for-runtime*) '()) ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "port" "9987" ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "webrtc" (call-yail-primitive yail-not (*list-for-runtime* (get-property 'CheckBox1 'Checked)) '(boolean) "not") ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "version" (call-component-method 'PhoneStatus1 'GetVersionName (*list-for-runtime*) '()) ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "api" (call-component-method 'PhoneStatus1 'SdkLevel (*list-for-runtime*) '()) ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "installer" (call-component-method 'PhoneStatus1 'GetInstaller (*list-for-runtime*) '()) ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "aid" (call-component-method 'PhoneStatus1 'InstallationId (*list-for-runtime*) '()) ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "r2" #t ) '(any any ) "make a list") (call-yail-primitive make-yail-list (*list-for-runtime* "useproxy" #t ) '(any any ) "make a list") ) '(any any any any any any any any any any ) "make a list")) '(list))) '(text)))
-(def g$rendezvousServer "rendezvous.appinventor.mit.edu")
 (def (p$processcode $x)  (if ((get-var p$isAPK) (lexical-value $x)) (begin   (call-component-method 'PhoneStatus1 'installURL (*list-for-runtime* (lexical-value $x)) '(text))) (begin   (set-and-coerce-property! 'PhoneStatus1 'WebRTC (call-yail-primitive yail-not (*list-for-runtime* (get-property 'CheckBox1 'Checked)) '(boolean) "not") 'boolean)((get-var p$callrendezvous) (call-component-method 'PhoneStatus1 'setHmacSeedReturnCode (*list-for-runtime* ((get-var p$extractRendezvousServer) (lexical-value $x))  (get-var g$rendezvousServer)) '(text text)))(call-component-method 'PhoneStatus1 'startHTTPD (*list-for-runtime* #f) '(boolean)))))
 (def (p$resetRendezvousServer )  (set-var! g$rendezvousServer "rendezvous.appinventor.mit.edu")(call-component-method 'TinyDB1 'ClearTag (*list-for-runtime* "rendezvousServer") '(text)))
 (def (p$checkWiFi )  (if (call-yail-primitive yail-equal? (*list-for-runtime* 1 (call-yail-primitive string-starts-at (*list-for-runtime* (call-component-method 'PhoneStatus1 'GetWifiIpAddress (*list-for-runtime*) '()) "Error") '(text text) "starts at")) '(any any) "=") (begin   (call-component-method 'Notifier1 'ShowChooseDialog (*list-for-runtime* "Your Device does not appear to have a WiFi Connection"  "No WiFi"  "Continue without WiFi"  "Exit"  #f) '(text text text text boolean)))))
 (def (p$setRendezvousServer $value $permanent)  (set-var! g$rendezvousServer (lexical-value $value))(if (lexical-value $permanent) (begin   (call-component-method 'TinyDB1 'StoreValue (*list-for-runtime* "rendezvousServer"  (lexical-value $value)) '(text any)))))
+(def g$rendezvousServer "rendezvous.appinventor.mit.edu")
 ;;; Screen1
 
 (do-after-form-creation (set-and-coerce-property! 'Screen1 'AccentColor #xFF128BA8 'number)
  (set-and-coerce-property! 'Screen1 'ActionBar #t 'boolean)
  (set-and-coerce-property! 'Screen1 'AlignHorizontal 3 'number)
+ (set-and-coerce-property! 'Screen1 'AppName "repl" 'text)
  (set-and-coerce-property! 'Screen1 'BackgroundColor #x00FFFFFF 'number)
  (set-and-coerce-property! 'Screen1 'BackgroundImage "mooning.png" 'text)
  (set-and-coerce-property! 'Screen1 'Icon "AI2Companion-Icon.png" 'text)
  (set-and-coerce-property! 'Screen1 'PrimaryColor #xFFA5CF47 'number)
  (set-and-coerce-property! 'Screen1 'PrimaryColorDark #xFF516623 'number)
+ (set-and-coerce-property! 'Screen1 'ScreenOrientation "unspecified" 'text)
  (set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)
  (set-and-coerce-property! 'Screen1 'ShowListsAsJson #t 'boolean)
  (set-and-coerce-property! 'Screen1 'Sizing "Responsive" 'text)
@@ -35,154 +36,140 @@ $Source $Yail
 )
 
 (define-event Screen1 Initialize()(set-this-form)
-  (call-component-method 'PhoneStatus1 'StyleCompanionMainButton
-    (*list-for-runtime* (get-component ConnectButton)) '(component))
-
-  (call-component-method 'PhoneStatus1 'StyleCompanionMainButton
-    (*list-for-runtime* (get-component ScanButton)) '(component))
-
-  (call-component-method 'PhoneStatus1 'StyleCompanionMainButton
-    (*list-for-runtime* (get-component LibraryButton)) '(component))
-
-  (call-component-method 'PhoneStatus1 'StyleCompanionHomeButton
-    (*list-for-runtime* (get-component CodeBox)) '(component))
-
-  (call-component-method 'PhoneStatus1 'StyleCompanionTutorialLink
-    (*list-for-runtime* (get-component TutorialLink)) '(component))
-
-  (set-var! g$rendezvousServer ((get-var p$getRendezvousServer)))
-  (if (call-component-method 'PhoneStatus1 'isDirect (*list-for-runtime*) '())
-    (begin
-      (set-and-coerce-property! 'PhonePanel 'Visible #f 'boolean)
-      (set-and-coerce-property! 'EmulatorPanel 'Visible #t 'boolean)
-      ((get-var p$startdirectconnect)))
-    (begin
-      (set-and-coerce-property! 'PhonePanel 'Visible #t 'boolean)
-      (set-and-coerce-property! 'EmulatorPanel 'Visible #f 'boolean)
-      (set-and-coerce-property! 'ipaddrlabel 'Text
-        (call-component-method 'PhoneStatus1 'GetWifiIpAddress (*list-for-runtime*) '()) 'text)
-      ((get-var p$checkWiFi))))
-  (set-and-coerce-property! 'PhoneLinksPanel 'Visible (get-property 'PhonePanel 'Visible) 'boolean)
-  (set-and-coerce-property! 'IPContainer 'Visible (get-property 'PhonePanel 'Visible) 'boolean)
-  (call-component-method 'PhoneStatus1 'setAssetsLoaded (*list-for-runtime*) '())
-  (set-and-coerce-property! 'versionlabel 'Text
-    (call-component-method 'PhoneStatus1 'GetVersionName (*list-for-runtime*) '()) 'text)
-  (set-and-coerce-property! 'PhoneStatus1 'WebRTC (get-property 'CheckBox1 'Checked) 'boolean))
-
+    (call-component-method 'PhoneStatus1 'StyleCompanionMainButton (*list-for-runtime* (get-component ConnectButton)) '(component))(call-component-method 'PhoneStatus1 'StyleCompanionMainButton (*list-for-runtime* (get-component ScanButton)) '(component))(call-component-method 'PhoneStatus1 'StyleCompanionMainButton (*list-for-runtime* (get-component LibraryButton)) '(component))(call-component-method 'PhoneStatus1 'StyleCompanionHomeButton (*list-for-runtime* (get-component CodeBox)) '(component))(call-component-method 'PhoneStatus1 'StyleCompanionTutorialLink (*list-for-runtime* (get-component TutorialLink)) '(component))(set-var! g$rendezvousServer ((get-var p$getRendezvousServer) ))(if (call-component-method 'PhoneStatus1 'isDirect (*list-for-runtime*) '()) (begin   (set-and-coerce-property! 'PhonePanel 'Visible #f 'boolean)(set-and-coerce-property! 'EmulatorPanel 'Visible #t 'boolean)((get-var p$startdirectconnect) )) (begin   (set-and-coerce-property! 'PhonePanel 'Visible #t 'boolean)(set-and-coerce-property! 'EmulatorPanel 'Visible #f 'boolean)(set-and-coerce-property! 'ipaddrlabel 'Text (call-component-method 'PhoneStatus1 'GetWifiIpAddress (*list-for-runtime*) '()) 'text)((get-var p$checkWiFi) )))(set-and-coerce-property! 'PhoneLinksPanel 'Visible (get-property 'PhonePanel 'Visible) 'boolean)(set-and-coerce-property! 'IPContainer 'Visible (get-property 'PhonePanel 'Visible) 'boolean)(call-component-method 'PhoneStatus1 'setAssetsLoaded (*list-for-runtime*) '())(set-and-coerce-property! 'versionlabel 'Text (call-component-method 'PhoneStatus1 'GetVersionName (*list-for-runtime*) '()) 'text)(set-and-coerce-property! 'PhoneStatus1 'WebRTC (get-property 'CheckBox1 'Checked) 'boolean))
 ;;; SettingsPanel
 
-(add-component Screen1 com.google.appinventor.components.runtime.VerticalArrangement SettingsPanel
-  (set-and-coerce-property! 'SettingsPanel 'AlignHorizontal 3 'number)
-  (set-and-coerce-property! 'SettingsPanel 'Width -2 'number)
-  (set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)
-  (set-and-coerce-property! 'SettingsPanel 'Height -2 'number)
+(add-component Screen1 com.google.appinventor.components.runtime.VerticalArrangement SettingsPanel 
+(set-and-coerce-property! 'SettingsPanel 'AlignHorizontal 3 'number)
+
+(set-and-coerce-property! 'SettingsPanel 'Height -2 'number)
+
+(set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)
+
+(set-and-coerce-property! 'SettingsPanel 'Width -2 'number)
+
 )
 
 ;;; SettingsHeader
 
-(add-component SettingsPanel com.google.appinventor.components.runtime.HorizontalArrangement SettingsHeader
-  (set-and-coerce-property! 'SettingsHeader 'Width -2 'number)
-  (set-and-coerce-property! 'SettingsHeader 'AlignHorizontal 1 'number)
-  (set-and-coerce-property! 'SettingsHeader 'AlignVertical 2 'number)
-  (set-and-coerce-property! 'SettingsHeader 'BackgroundColor #xFFA5CF47 'number)
+(add-component SettingsPanel com.google.appinventor.components.runtime.HorizontalArrangement SettingsHeader 
+(set-and-coerce-property! 'SettingsHeader 'AlignVertical 2 'number)
+
+(set-and-coerce-property! 'SettingsHeader 'BackgroundColor #xFFA5CF47 'number)
+
+(set-and-coerce-property! 'SettingsHeader 'Width -2 'number)
+
 )
 
 ;;; SettingsHome
 
-(add-component SettingsHeader com.google.appinventor.components.runtime.Button SettingsHome
-  (set-and-coerce-property! 'SettingsHome 'FontSize 16 'number)
-  (set-and-coerce-property! 'SettingsHome 'Text "‹ Home" 'text)
-  (set-and-coerce-property! 'SettingsHome 'Shape 1 'number)
-  (set-and-coerce-property! 'SettingsHome 'Height 44 'number)
-  (set-and-coerce-property! 'SettingsHome 'BackgroundColor #xFFD1EE91 'number)
-  (set-and-coerce-property! 'SettingsHome 'TextColor #xFF162008 'number)
+(add-component SettingsHeader com.google.appinventor.components.runtime.Button SettingsHome 
+(set-and-coerce-property! 'SettingsHome 'BackgroundColor #xFFD1EE91 'number)
+
+(set-and-coerce-property! 'SettingsHome 'FontSize 16 'number)
+
+(set-and-coerce-property! 'SettingsHome 'Height 44 'number)
+
+(set-and-coerce-property! 'SettingsHome 'Shape 1 'number)
+
+(set-and-coerce-property! 'SettingsHome 'Text "\u2039 Home" 'text)
+
+(set-and-coerce-property! 'SettingsHome 'TextColor #xFF162008 'number)
+
 )
 
 (define-event SettingsHome Click()(set-this-form)
-  (set-and-coerce-property! 'Screen1 'TitleVisible #t 'boolean)
-  (set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)
-  (set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)
-  (set-and-coerce-property! 'MainPanel 'Visible #t 'boolean))
-
-
+    (set-and-coerce-property! 'Screen1 'TitleVisible #t 'boolean)(set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)(set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)(set-and-coerce-property! 'MainPanel 'Visible #t 'boolean))
 ;;; SettingsBody
 
-(add-component SettingsPanel com.google.appinventor.components.runtime.VerticalScrollArrangement SettingsBody
-  (set-and-coerce-property! 'SettingsBody 'Width -2 'number)
-  (set-and-coerce-property! 'SettingsBody 'Height -2 'number)
-  (set-and-coerce-property! 'SettingsBody 'AlignHorizontal 3 'number)
+(add-component SettingsPanel com.google.appinventor.components.runtime.VerticalScrollArrangement SettingsBody 
+(set-and-coerce-property! 'SettingsBody 'AlignHorizontal 3 'number)
+
+(set-and-coerce-property! 'SettingsBody 'Height -2 'number)
+
+(set-and-coerce-property! 'SettingsBody 'Width -2 'number)
+
 )
 
 ;;; settingsintro
 
-(add-component SettingsBody com.google.appinventor.components.runtime.Label settingsintro
-  (set-and-coerce-property! 'settingsintro 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'settingsintro 'Text "Settings" 'text)
+(add-component SettingsBody com.google.appinventor.components.runtime.Label settingsintro 
+(set-and-coerce-property! 'settingsintro 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'settingsintro 'Text "Settings" 'text)
+
 )
 
 ;;; HorizontalArrangement4
 
-(add-component SettingsBody com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement4
+(add-component SettingsBody com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement4 
 )
 
 ;;; Label12
 
-(add-component HorizontalArrangement4 com.google.appinventor.components.runtime.Label Label12
-  (set-and-coerce-property! 'Label12 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'Label12 'Text "Set Rendezvous Server: " 'text)
+(add-component HorizontalArrangement4 com.google.appinventor.components.runtime.Label Label12 
+(set-and-coerce-property! 'Label12 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'Label12 'Text "Set Rendezvous Server: " 'text)
+
 )
 
 ;;; rendezvoustextbox
 
-(add-component HorizontalArrangement4 com.google.appinventor.components.runtime.TextBox rendezvoustextbox
-  (set-and-coerce-property! 'rendezvoustextbox 'Hint "Hint for TextBox1" 'text)
+(add-component HorizontalArrangement4 com.google.appinventor.components.runtime.TextBox rendezvoustextbox 
+(set-and-coerce-property! 'rendezvoustextbox 'Hint "Hint for TextBox1" 'text)
+
 )
 
 ;;; HorizontalArrangement5
 
-(add-component SettingsBody com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement5
+(add-component SettingsBody com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement5 
 )
 
 ;;; SetRenzvousServer
 
-(add-component HorizontalArrangement5 com.google.appinventor.components.runtime.Button SetRenzvousServer
-  (set-and-coerce-property! 'SetRenzvousServer 'Text "Set Rendezvous Server" 'text)
-  (set-and-coerce-property! 'SetRenzvousServer 'Shape 1 'number)
-  (set-and-coerce-property! 'SetRenzvousServer 'BackgroundColor #xFFFFFFFF 'number)
-  (set-and-coerce-property! 'SetRenzvousServer 'TextColor #xFF000000 'number)
+(add-component HorizontalArrangement5 com.google.appinventor.components.runtime.Button SetRenzvousServer 
+(set-and-coerce-property! 'SetRenzvousServer 'BackgroundColor #xFFFFFFFF 'number)
+
+(set-and-coerce-property! 'SetRenzvousServer 'Shape 1 'number)
+
+(set-and-coerce-property! 'SetRenzvousServer 'Text "Set Rendezvous Server" 'text)
+
+(set-and-coerce-property! 'SetRenzvousServer 'TextColor #xFF000000 'number)
+
 )
 
 (define-event SetRenzvousServer Click()(set-this-form)
-  (set-and-coerce-property! 'Screen1 'TitleVisible #t 'boolean)
-  (set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)
-    ((get-var p$setRendezvousServer) (get-property 'rendezvoustextbox 'Text) #t)(call-component-method 'rendezvoustextbox 'HideKeyboard (*list-for-runtime*) '())(set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)(set-and-coerce-property! 'MainPanel 'Visible #t 'boolean))
-
+    (set-and-coerce-property! 'Screen1 'TitleVisible #t 'boolean)(set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)((get-var p$setRendezvousServer) (get-property 'rendezvoustextbox 'Text) #t)(call-component-method 'rendezvoustextbox 'HideKeyboard (*list-for-runtime*) '())(set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)(set-and-coerce-property! 'MainPanel 'Visible #t 'boolean))
 ;;; SettingsActionGap
 
-(add-component HorizontalArrangement5 com.google.appinventor.components.runtime.Label SettingsActionGap
-  (set-and-coerce-property! 'SettingsActionGap 'Width 16 'number)
-  (set-and-coerce-property! 'SettingsActionGap 'Text "" 'text)
-  (set-and-coerce-property! 'SettingsActionGap 'HasMargins #f 'boolean)
+(add-component HorizontalArrangement5 com.google.appinventor.components.runtime.Label SettingsActionGap 
+(set-and-coerce-property! 'SettingsActionGap 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'SettingsActionGap 'Width 16 'number)
+
 )
 
 ;;; ResetRendezvousServer
 
-(add-component HorizontalArrangement5 com.google.appinventor.components.runtime.Button ResetRendezvousServer
-  (set-and-coerce-property! 'ResetRendezvousServer 'Text "Reset to Default" 'text)
-  (set-and-coerce-property! 'ResetRendezvousServer 'Shape 1 'number)
-  (set-and-coerce-property! 'ResetRendezvousServer 'BackgroundColor #xFFFFFFFF 'number)
-  (set-and-coerce-property! 'ResetRendezvousServer 'TextColor #xFF000000 'number)
+(add-component HorizontalArrangement5 com.google.appinventor.components.runtime.Button ResetRendezvousServer 
+(set-and-coerce-property! 'ResetRendezvousServer 'BackgroundColor #xFFFFFFFF 'number)
+
+(set-and-coerce-property! 'ResetRendezvousServer 'Shape 1 'number)
+
+(set-and-coerce-property! 'ResetRendezvousServer 'Text "Reset to Default" 'text)
+
+(set-and-coerce-property! 'ResetRendezvousServer 'TextColor #xFF000000 'number)
+
 )
 
 (define-event ResetRendezvousServer Click()(set-this-form)
-  (set-and-coerce-property! 'Screen1 'TitleVisible #t 'boolean)
-  (set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)
-    ((get-var p$resetRendezvousServer) )(set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)(set-and-coerce-property! 'MainPanel 'Visible #t 'boolean))
-
+    (set-and-coerce-property! 'Screen1 'TitleVisible #t 'boolean)(set-and-coerce-property! 'Screen1 'Scrollable #t 'boolean)((get-var p$resetRendezvousServer) )(set-and-coerce-property! 'SettingsPanel 'Visible #f 'boolean)(set-and-coerce-property! 'MainPanel 'Visible #t 'boolean))
 ;;; aidLabel
 
-(add-component SettingsBody com.google.appinventor.components.runtime.Label aidLabel
-  (set-and-coerce-property! 'aidLabel 'Visible #f 'boolean)
+(add-component SettingsBody com.google.appinventor.components.runtime.Label aidLabel 
+(set-and-coerce-property! 'aidLabel 'Visible #f 'boolean)
+
 )
 
 ;;; MainPanel
@@ -190,9 +177,9 @@ $Source $Yail
 (add-component Screen1 com.google.appinventor.components.runtime.VerticalArrangement MainPanel 
 (set-and-coerce-property! 'MainPanel 'AlignHorizontal 3 'number)
 
-(set-and-coerce-property! 'MainPanel 'Width -2 'number)
-
 (set-and-coerce-property! 'MainPanel 'Height -2 'number)
+
+(set-and-coerce-property! 'MainPanel 'Width -2 'number)
 
 )
 
@@ -218,11 +205,12 @@ $Source $Yail
 
 (add-component MainPanel com.google.appinventor.components.runtime.Label ErrorLabel 
 (set-and-coerce-property! 'ErrorLabel 'HasMargins #f 'boolean)
-(set-and-coerce-property! 'ErrorLabel 'Visible #f 'boolean)
 
 (set-and-coerce-property! 'ErrorLabel 'TextAlignment 1 'number)
 
 (set-and-coerce-property! 'ErrorLabel 'TextColor #xFFFF0000 'number)
+
+(set-and-coerce-property! 'ErrorLabel 'Visible #f 'boolean)
 
 (set-and-coerce-property! 'ErrorLabel 'Width -2 'number)
 
@@ -250,7 +238,7 @@ $Source $Yail
 
 ;;; instructionContainer
 
-(add-component PhonePanel com.google.appinventor.components.runtime.HorizontalArrangement instructionContainer
+(add-component PhonePanel com.google.appinventor.components.runtime.HorizontalArrangement instructionContainer 
 (set-and-coerce-property! 'instructionContainer 'AlignHorizontal 3 'number)
 
 (set-and-coerce-property! 'instructionContainer 'Width -2 'number)
@@ -259,7 +247,7 @@ $Source $Yail
 
 ;;; Spacer2
 
-(add-component instructionContainer com.google.appinventor.components.runtime.Label Spacer2
+(add-component instructionContainer com.google.appinventor.components.runtime.Label Spacer2 
 (set-and-coerce-property! 'Spacer2 'HasMargins #f 'boolean)
 
 (set-and-coerce-property! 'Spacer2 'Width 0 'number)
@@ -268,7 +256,7 @@ $Source $Yail
 
 ;;; InstructionPanel
 
-(add-component instructionContainer com.google.appinventor.components.runtime.VerticalArrangement InstructionPanel
+(add-component instructionContainer com.google.appinventor.components.runtime.VerticalArrangement InstructionPanel 
 (set-and-coerce-property! 'InstructionPanel 'AlignHorizontal 3 'number)
 
 (set-and-coerce-property! 'InstructionPanel 'BackgroundColor #xFF505050 'number)
@@ -279,7 +267,7 @@ $Source $Yail
 
 ;;; InstructionTopSpace
 
-(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionTopSpace
+(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionTopSpace 
 (set-and-coerce-property! 'InstructionTopSpace 'HasMargins #f 'boolean)
 
 (set-and-coerce-property! 'InstructionTopSpace 'Height 10 'number)
@@ -288,7 +276,7 @@ $Source $Yail
 
 ;;; InstructionCodeText
 
-(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionCodeText
+(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionCodeText 
 (set-and-coerce-property! 'InstructionCodeText 'FontSize 16 'number)
 
 (set-and-coerce-property! 'InstructionCodeText 'Text "Type in the 6-Character Code" 'text)
@@ -303,7 +291,7 @@ $Source $Yail
 
 ;;; InstructionOrText
 
-(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionOrText
+(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionOrText 
 (set-and-coerce-property! 'InstructionOrText 'FontSize 16 'number)
 
 (set-and-coerce-property! 'InstructionOrText 'Text "OR" 'text)
@@ -318,7 +306,7 @@ $Source $Yail
 
 ;;; InstructionScanText
 
-(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionScanText
+(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionScanText 
 (set-and-coerce-property! 'InstructionScanText 'FontSize 16 'number)
 
 (set-and-coerce-property! 'InstructionScanText 'Text "Scan the QR Code" 'text)
@@ -333,7 +321,7 @@ $Source $Yail
 
 ;;; InstructionBottomSpace
 
-(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionBottomSpace
+(add-component InstructionPanel com.google.appinventor.components.runtime.Label InstructionBottomSpace 
 (set-and-coerce-property! 'InstructionBottomSpace 'HasMargins #f 'boolean)
 
 (set-and-coerce-property! 'InstructionBottomSpace 'Height 10 'number)
@@ -342,7 +330,7 @@ $Source $Yail
 
 ;;; Spacer3
 
-(add-component instructionContainer com.google.appinventor.components.runtime.Label Spacer3
+(add-component instructionContainer com.google.appinventor.components.runtime.Label Spacer3 
 (set-and-coerce-property! 'Spacer3 'HasMargins #f 'boolean)
 
 (set-and-coerce-property! 'Spacer3 'Width 0 'number)
@@ -360,7 +348,7 @@ $Source $Yail
 
 ;;; HorizontalArrangement2
 
-(add-component PhonePanel com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement2
+(add-component PhonePanel com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement2 
 (set-and-coerce-property! 'HorizontalArrangement2 'AlignHorizontal 3 'number)
 
 (set-and-coerce-property! 'HorizontalArrangement2 'Width -2 'number)
@@ -369,7 +357,7 @@ $Source $Yail
 
 ;;; Label7
 
-(add-component HorizontalArrangement2 com.google.appinventor.components.runtime.Label Label7
+(add-component HorizontalArrangement2 com.google.appinventor.components.runtime.Label Label7 
 (set-and-coerce-property! 'Label7 'HasMargins #f 'boolean)
 
 (set-and-coerce-property! 'Label7 'Width 16 'number)
@@ -378,10 +366,10 @@ $Source $Yail
 
 ;;; CodeBox
 
-(add-component HorizontalArrangement2 com.google.appinventor.components.runtime.TextBox CodeBox
+(add-component HorizontalArrangement2 com.google.appinventor.components.runtime.TextBox CodeBox 
 (set-and-coerce-property! 'CodeBox 'BackgroundColor #xFFFFFFFF 'number)
 
-(set-and-coerce-property! 'CodeBox 'FontTypeface 1 'number)
+(set-and-coerce-property! 'CodeBox 'FontTypeface "1" 'text)
 
 (set-and-coerce-property! 'CodeBox 'Hint "6-Character Code" 'text)
 
@@ -395,7 +383,7 @@ $Source $Yail
 
 ;;; Label8
 
-(add-component HorizontalArrangement2 com.google.appinventor.components.runtime.Label Label8
+(add-component HorizontalArrangement2 com.google.appinventor.components.runtime.Label Label8 
 (set-and-coerce-property! 'Label8 'HasMargins #f 'boolean)
 
 (set-and-coerce-property! 'Label8 'Width 16 'number)
@@ -413,7 +401,7 @@ $Source $Yail
 
 ;;; ConnectButton
 
-(add-component PhonePanel com.google.appinventor.components.runtime.Button ConnectButton
+(add-component PhonePanel com.google.appinventor.components.runtime.Button ConnectButton 
 (set-and-coerce-property! 'ConnectButton 'BackgroundColor #xFFC78500 'number)
 
 (set-and-coerce-property! 'ConnectButton 'FontSize 30 'number)
@@ -443,7 +431,7 @@ $Source $Yail
 
 ;;; ScanButton
 
-(add-component PhonePanel com.google.appinventor.components.runtime.Button ScanButton
+(add-component PhonePanel com.google.appinventor.components.runtime.Button ScanButton 
 (set-and-coerce-property! 'ScanButton 'BackgroundColor #xFF0E7490 'number)
 
 (set-and-coerce-property! 'ScanButton 'FontSize 30 'number)
@@ -462,27 +450,27 @@ $Source $Yail
 
 (define-event ScanButton Click()(set-this-form)
     (call-component-method 'BarcodeScanner1 'DoScan (*list-for-runtime*) '()))
-
 ;;; CheckBox1
 
-(add-component MainPanel com.google.appinventor.components.runtime.CheckBox CheckBox1
-  (set-and-coerce-property! 'CheckBox1 'Text "Use Legacy Connection" 'text)
+(add-component MainPanel com.google.appinventor.components.runtime.CheckBox CheckBox1 
+(set-and-coerce-property! 'CheckBox1 'Text "Use Legacy Connection" 'text)
+
 )
 
 (define-event CheckBox1 Changed()(set-this-form)
     (set-and-coerce-property! 'PhoneStatus1 'WebRTC (call-yail-primitive yail-not (*list-for-runtime* (get-property 'CheckBox1 'Checked)) '(boolean) "not") 'boolean))
-
-
 ;;; PhoneLinksPanel
 
-(add-component MainPanel com.google.appinventor.components.runtime.VerticalArrangement PhoneLinksPanel
-  (set-and-coerce-property! 'PhoneLinksPanel 'AlignHorizontal 3 'number)
-  (set-and-coerce-property! 'PhoneLinksPanel 'Width -2 'number)
+(add-component MainPanel com.google.appinventor.components.runtime.VerticalArrangement PhoneLinksPanel 
+(set-and-coerce-property! 'PhoneLinksPanel 'AlignHorizontal 3 'number)
+
+(set-and-coerce-property! 'PhoneLinksPanel 'Width -2 'number)
+
 )
 
 ;;; Spacer4
 
-(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label Spacer4
+(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label Spacer4 
 (set-and-coerce-property! 'Spacer4 'HasMargins #f 'boolean)
 
 (set-and-coerce-property! 'Spacer4 'Height 8 'number)
@@ -491,7 +479,7 @@ $Source $Yail
 
 ;;; LibraryButton
 
-(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Button LibraryButton
+(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Button LibraryButton 
 (set-and-coerce-property! 'LibraryButton 'BackgroundColor #xFF92257B 'number)
 
 (set-and-coerce-property! 'LibraryButton 'FontSize 30 'number)
@@ -512,130 +500,168 @@ $Source $Yail
     (call-component-method 'PhoneStatus1 'loadProjects (*list-for-runtime*) '()))
 ;;; WelcomeSpacer
 
-(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label WelcomeSpacer
-  (set-and-coerce-property! 'WelcomeSpacer 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'WelcomeSpacer 'Height 32 'number)
-  (set-and-coerce-property! 'WelcomeSpacer 'Text "" 'text)
+(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label WelcomeSpacer 
+(set-and-coerce-property! 'WelcomeSpacer 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'WelcomeSpacer 'Height 32 'number)
+
 )
 
 ;;; WelcomeLabel
 
-(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label WelcomeLabel
-  (set-and-coerce-property! 'WelcomeLabel 'FontSize 16 'number)
-  (set-and-coerce-property! 'WelcomeLabel 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'WelcomeLabel 'Width -2 'number)
-  (set-and-coerce-property! 'WelcomeLabel 'TextAlignment 1 'number)
-  (set-and-coerce-property! 'WelcomeLabel 'Text "New to App Inventor?\nTry our beginner tutorials\nby opening" 'text)
+(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label WelcomeLabel 
+(set-and-coerce-property! 'WelcomeLabel 'FontSize 16 'number)
+
+(set-and-coerce-property! 'WelcomeLabel 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'WelcomeLabel 'Text "New to App Inventor?\u000aTry our beginner tutorials\u000aby opening" 'text)
+
+(set-and-coerce-property! 'WelcomeLabel 'TextAlignment 1 'number)
+
+(set-and-coerce-property! 'WelcomeLabel 'Width -2 'number)
+
 )
 
 ;;; TutorialLink
 
-(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Button TutorialLink
-  (set-and-coerce-property! 'TutorialLink 'BackgroundColor #x00FFFFFF 'number)
-  (set-and-coerce-property! 'TutorialLink 'TextColor #xFF0A3A8C 'number)
-  (set-and-coerce-property! 'TutorialLink 'FontBold #t 'boolean)
-  (set-and-coerce-property! 'TutorialLink 'FontSize 16 'number)
-  (set-and-coerce-property! 'TutorialLink 'Width -2 'number)
-  (set-and-coerce-property! 'TutorialLink 'TextAlignment 1 'number)
-  (set-and-coerce-property! 'TutorialLink 'Text "https://appinventor.mit.edu/get-started" 'text)
+(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Button TutorialLink 
+(set-and-coerce-property! 'TutorialLink 'BackgroundColor #x00FFFFFF 'number)
+
+(set-and-coerce-property! 'TutorialLink 'FontBold #t 'boolean)
+
+(set-and-coerce-property! 'TutorialLink 'FontSize 16 'number)
+
+(set-and-coerce-property! 'TutorialLink 'Text "https://appinventor.mit.edu/get-started" 'text)
+
+(set-and-coerce-property! 'TutorialLink 'TextColor #xFF0A3A8C 'number)
+
+(set-and-coerce-property! 'TutorialLink 'Width -2 'number)
+
 )
 
+(define-event TutorialLink Click()(set-this-form)
+    (call-component-method 'TutorialBrowser 'StartActivity (*list-for-runtime*) '()))
 ;;; WelcomeFooter
 
-(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label WelcomeFooter
-  (set-and-coerce-property! 'WelcomeFooter 'FontSize 16 'number)
-  (set-and-coerce-property! 'WelcomeFooter 'Width -2 'number)
-  (set-and-coerce-property! 'WelcomeFooter 'TextAlignment 1 'number)
-  (set-and-coerce-property! 'WelcomeFooter 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'WelcomeFooter 'Text "on your computer" 'text)
+(add-component PhoneLinksPanel com.google.appinventor.components.runtime.Label WelcomeFooter 
+(set-and-coerce-property! 'WelcomeFooter 'FontSize 16 'number)
+
+(set-and-coerce-property! 'WelcomeFooter 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'WelcomeFooter 'Text "on your computer" 'text)
+
+(set-and-coerce-property! 'WelcomeFooter 'TextAlignment 1 'number)
+
+(set-and-coerce-property! 'WelcomeFooter 'Width -2 'number)
+
 )
 
 ;;; HomeFooterSpacer
 
-(add-component MainPanel com.google.appinventor.components.runtime.Label HomeFooterSpacer
-  (set-and-coerce-property! 'HomeFooterSpacer 'Height -2 'number)
-  (set-and-coerce-property! 'HomeFooterSpacer 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'HomeFooterSpacer 'Text "" 'text)
+(add-component MainPanel com.google.appinventor.components.runtime.Label HomeFooterSpacer 
+(set-and-coerce-property! 'HomeFooterSpacer 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'HomeFooterSpacer 'Height -2 'number)
+
 )
 
 ;;; HomeFooter
 
-(add-component MainPanel com.google.appinventor.components.runtime.VerticalArrangement HomeFooter
-  (set-and-coerce-property! 'HomeFooter 'Width -2 'number)
-  (set-and-coerce-property! 'HomeFooter 'AlignHorizontal 3 'number)
+(add-component MainPanel com.google.appinventor.components.runtime.VerticalArrangement HomeFooter 
+(set-and-coerce-property! 'HomeFooter 'AlignHorizontal 3 'number)
+
+(set-and-coerce-property! 'HomeFooter 'Width -2 'number)
+
 )
 
 ;;; HomeFooterTopSpace
 
-(add-component HomeFooter com.google.appinventor.components.runtime.Label HomeFooterTopSpace
-  (set-and-coerce-property! 'HomeFooterTopSpace 'Height 16 'number)
-  (set-and-coerce-property! 'HomeFooterTopSpace 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'HomeFooterTopSpace 'Text "" 'text)
+(add-component HomeFooter com.google.appinventor.components.runtime.Label HomeFooterTopSpace 
+(set-and-coerce-property! 'HomeFooterTopSpace 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'HomeFooterTopSpace 'Height 16 'number)
+
 )
 
 ;;; HorizontalArrangement3
 
-(add-component HomeFooter com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement3
-  (set-and-coerce-property! 'HorizontalArrangement3 'AlignHorizontal 3 'number)
-  (set-and-coerce-property! 'HorizontalArrangement3 'Width -2 'number)
+(add-component HomeFooter com.google.appinventor.components.runtime.HorizontalArrangement HorizontalArrangement3 
+(set-and-coerce-property! 'HorizontalArrangement3 'AlignHorizontal 3 'number)
+
+(set-and-coerce-property! 'HorizontalArrangement3 'Width -2 'number)
+
 )
 
 ;;; Label11
 
-(add-component HorizontalArrangement3 com.google.appinventor.components.runtime.Label Label11
-  (set-and-coerce-property! 'Label11 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'Label11 'Text "Version: " 'text)
-  (set-and-coerce-property! 'Label11 'FontSize 14 'number)
+(add-component HorizontalArrangement3 com.google.appinventor.components.runtime.Label Label11 
+(set-and-coerce-property! 'Label11 'FontSize 14 'number)
+
+(set-and-coerce-property! 'Label11 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'Label11 'Text "Version: " 'text)
+
 )
 
 ;;; versionlabel
 
-(add-component HorizontalArrangement3 com.google.appinventor.components.runtime.Label versionlabel
-  (set-and-coerce-property! 'versionlabel 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'versionlabel 'Text "Unknown" 'text)
-  (set-and-coerce-property! 'versionlabel 'FontSize 14 'number)
+(add-component HorizontalArrangement3 com.google.appinventor.components.runtime.Label versionlabel 
+(set-and-coerce-property! 'versionlabel 'FontSize 14 'number)
+
+(set-and-coerce-property! 'versionlabel 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'versionlabel 'Text "Unknown" 'text)
+
 )
 
 ;;; IPContainer
 
-(add-component HomeFooter com.google.appinventor.components.runtime.HorizontalArrangement IPContainer
-  (set-and-coerce-property! 'IPContainer 'AlignHorizontal 3 'number)
-  (set-and-coerce-property! 'IPContainer 'Width -2 'number)
+(add-component HomeFooter com.google.appinventor.components.runtime.HorizontalArrangement IPContainer 
+(set-and-coerce-property! 'IPContainer 'AlignHorizontal 3 'number)
+
+(set-and-coerce-property! 'IPContainer 'Width -2 'number)
+
 )
 
 ;;; Label4
 
-(add-component IPContainer com.google.appinventor.components.runtime.Label Label4
-  (set-and-coerce-property! 'Label4 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'Label4 'Text "Your IP Address Is: " 'text)
-  (set-and-coerce-property! 'Label4 'FontSize 14 'number)
+(add-component IPContainer com.google.appinventor.components.runtime.Label Label4 
+(set-and-coerce-property! 'Label4 'FontSize 14 'number)
+
+(set-and-coerce-property! 'Label4 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'Label4 'Text "Your IP Address Is: " 'text)
+
 )
 
 ;;; ipaddrlabel
 
-(add-component IPContainer com.google.appinventor.components.runtime.Label ipaddrlabel
-  (set-and-coerce-property! 'ipaddrlabel 'HasMargins #f 'boolean)
-  (set-and-coerce-property! 'ipaddrlabel 'Text "Unknown" 'text)
-  (set-and-coerce-property! 'ipaddrlabel 'FontSize 14 'number)
+(add-component IPContainer com.google.appinventor.components.runtime.Label ipaddrlabel 
+(set-and-coerce-property! 'ipaddrlabel 'FontSize 14 'number)
+
+(set-and-coerce-property! 'ipaddrlabel 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'ipaddrlabel 'Text "Unknown" 'text)
+
 )
 
 ;;; HomeBottomSpace
 
-(add-component HomeFooter com.google.appinventor.components.runtime.Label HomeBottomSpace
-  (set-and-coerce-property! 'HomeBottomSpace 'Height 20 'number)
-  (set-and-coerce-property! 'HomeBottomSpace 'Text "" 'text)
-  (set-and-coerce-property! 'HomeBottomSpace 'HasMargins #f 'boolean)
+(add-component HomeFooter com.google.appinventor.components.runtime.Label HomeBottomSpace 
+(set-and-coerce-property! 'HomeBottomSpace 'HasMargins #f 'boolean)
+
+(set-and-coerce-property! 'HomeBottomSpace 'Height 20 'number)
+
 )
 
 ;;; TutorialBrowser
 
-(add-component MainPanel com.google.appinventor.components.runtime.ActivityStarter TutorialBrowser
-  (set-and-coerce-property! 'TutorialBrowser 'Action "android.intent.action.VIEW" 'text)
-  (set-and-coerce-property! 'TutorialBrowser 'DataUri "https://appinventor.mit.edu/get-started" 'text)
-)
+(add-component MainPanel com.google.appinventor.components.runtime.ActivityStarter TutorialBrowser 
+(set-and-coerce-property! 'TutorialBrowser 'Action "android.intent.action.VIEW" 'text)
 
-(define-event TutorialLink Click()(set-this-form)
-  (call-component-method 'TutorialBrowser 'StartActivity (*list-for-runtime*) '()))
+(set-and-coerce-property! 'TutorialBrowser 'DataUri "https://appinventor.mit.edu/get-started" 'text)
+
+)
 
 ;;; PhoneStatus1
 
@@ -643,13 +669,7 @@ $Source $Yail
 )
 
 (define-event PhoneStatus1 OnSettings()(set-this-form)
-  (call-component-method 'PhoneStatus1 'StyleCompanionHomeButton
-    (*list-for-runtime* (get-component SettingsHome)) '(component))
-
-  (set-and-coerce-property! 'Screen1 'TitleVisible #f 'boolean)
-  (set-and-coerce-property! 'Screen1 'Scrollable #f 'boolean)
-
-    (set-and-coerce-property! 'MainPanel 'Visible #f 'boolean)(set-and-coerce-property! 'SettingsPanel 'Visible #t 'boolean)(set-and-coerce-property! 'rendezvoustextbox 'Text ((get-var p$getRendezvousServer) ) 'text)(set-and-coerce-property! 'aidLabel 'Text (call-component-method 'PhoneStatus1 'InstallationId (*list-for-runtime*) '()) 'text))
+    (call-component-method 'PhoneStatus1 'StyleCompanionHomeButton (*list-for-runtime* (get-component SettingsHome)) '(component))(set-and-coerce-property! 'Screen1 'TitleVisible #f 'boolean)(set-and-coerce-property! 'Screen1 'Scrollable #f 'boolean)(set-and-coerce-property! 'MainPanel 'Visible #f 'boolean)(set-and-coerce-property! 'SettingsPanel 'Visible #t 'boolean)(set-and-coerce-property! 'rendezvoustextbox 'Text ((get-var p$getRendezvousServer) ) 'text)(set-and-coerce-property! 'aidLabel 'Text (call-component-method 'PhoneStatus1 'InstallationId (*list-for-runtime*) '()) 'text))
 ;;; Web1
 
 (add-component MainPanel com.google.appinventor.components.runtime.Web Web1 

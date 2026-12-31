@@ -18,12 +18,8 @@ const toOption = (displayText, legacyOption) => {
       [legacyOption.dropDown.titleName]: legacyOption.dropDown.value
     };
   }
-  if (legacyOption.mutatorAttributes && Object.keys(legacyOption.mutatorAttributes).length) {
-    const mutation = document.createElement('mutation');
-    for (const [name, value] of Object.entries(legacyOption.mutatorAttributes)) {
-      mutation.setAttribute(name, value);
-    }
-    option.extraState = Blockly.utils.xml.domToText(mutation);
+  if (legacyOption.extraState) {
+    option.extraState = legacyOption.extraState;
   }
   return option;
 };

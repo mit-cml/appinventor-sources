@@ -35,6 +35,8 @@ Blockly.Blocks['lists_create_with'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function(workspace){
     return Blockly.decompose(workspace,'lists_create_with_item',this);
   },
@@ -57,9 +59,9 @@ Blockly.Blocks['lists_create_with'] = {
   // create type blocks for both make a list (two items) and create empty list
   typeblock: [
       { translatedName: Blockly.Msg.LANG_LISTS_CREATE_WITH_TITLE_MAKE_LIST,
-        mutatorAttributes: { items: 2 } },
+        extraState: { items: 2 } },
       { translatedName: Blockly.Msg.LANG_LISTS_CREATE_EMPTY_TITLE,
-        mutatorAttributes: { items: 0 } }]
+        extraState: { items: 0 } }]
 };
 
 AI.Blockly.Mixins.extend(Blockly.Blocks['lists_create_with'], AI.Blockly.Mixins.DynamicConnections);
@@ -101,6 +103,8 @@ Blockly.Blocks['lists_add_items'] = {
   },
   mutationToDom: Blockly.mutationToDom,
   domToMutation: Blockly.domToMutation,
+  saveExtraState: Blockly.saveExtraState,
+  loadExtraState: Blockly.loadExtraState,
   decompose: function(workspace){
     return Blockly.decompose(workspace,'lists_add_items_item',this);
   },

@@ -65,12 +65,12 @@ Blockly.ComponentBlock.addGenericOption = function(block, options) {
    */
   function makeGeneric(block, opt_replacementDom) {
     var instanceName = block.instanceName;
-    var mutation = block.mutationToDom();
-    var oldMutation = Blockly.Xml.domToText(mutation);
-    mutation.setAttribute('is_generic', 'true');
-    mutation.removeAttribute('instance_name');
-    var newMutation = Blockly.Xml.domToText(mutation);
-    block.domToMutation(mutation);
+    var mutation = block.saveExtraState();
+    var oldMutation = JSON.stringify(mutation);
+    mutation.is_generic = true;
+    delete mutation.instance_name;
+    var newMutation = JSON.stringify(mutation);
+    block.loadExtraState(mutation);
     block.initSvg();  // block shape may have changed
     block.render();
     if (Blockly.Events.isEnabled()) {
@@ -112,12 +112,12 @@ Blockly.ComponentBlock.addGenericOption = function(block, options) {
         Blockly.Events.setGroup(true);
         var instanceName = compBlock.instanceName;
         compBlock.dispose(true);
-        var mutation = block.mutationToDom();
-        var oldMutation = Blockly.Xml.domToText(mutation);
-        mutation.setAttribute('instance_name', instanceName);
-        mutation.setAttribute('is_generic', 'false');
-        var newMutation = Blockly.Xml.domToText(mutation);
-        block.domToMutation(mutation);
+        var mutation = block.saveExtraState();
+        var oldMutation = JSON.stringify(mutation);
+        mutation.instance_name = instanceName;
+        mutation.is_generic = false;
+        var newMutation = JSON.stringify(mutation);
+        block.loadExtraState(mutation);
         block.initSvg();  // block shape may have changed
         block.render();
         if (Blockly.Events.isEnabled()) {
@@ -237,31 +237,53 @@ Blockly.Blocks.component_event = {
   },
 
   mutationToDom : function() {
-
+    var state = this.saveExtraState();
     var container = document.createElement('mutation');
-    container.setAttribute('component_type', this.typeName);
-    container.setAttribute('is_generic', this.isGeneric ? "true" : "false");
+    for (var name of Object.keys(state)) {
+      container.setAttribute(name, state[name]);
+    }
+    return container;
+  },
+
+  domToMutation : function(xmlElement) {
+    var state = {
+      component_type: xmlElement.getAttribute('component_type'),
+      event_name: xmlElement.getAttribute('event_name'),
+      is_generic: xmlElement.getAttribute('is_generic') === 'true',
+      instance_name: xmlElement.getAttribute('instance_name'),
+      vertical_parameters: xmlElement.getAttribute('vertical_parameters') === 'true'
+    };
+    for (var i = 0; xmlElement.hasAttribute('param_name' + i); i++) {
+      state['param_name' + i] = xmlElement.getAttribute('param_name' + i);
+    }
+    this.loadExtraState(state);
+  },
+
+  saveExtraState : function() {
+    var state = {};
+    state.component_type = this.typeName;
+    state.is_generic = this.isGeneric;
     if (!this.isGeneric) {
-      container.setAttribute('instance_name', this.instanceName);//instance name not needed
+      state.instance_name = this.instanceName;//instance name not needed
     }
 
-    container.setAttribute('event_name', this.eventName);
+    state.event_name = this.eventName;
     if (!this.horizontalParameters) {
-      container.setAttribute('vertical_parameters', "true"); // Only store an element for vertical
-                                                             // The absence of this attribute means horizontal.
+      state.vertical_parameters = true; // Only store an element for vertical
+                                        // The absence of this attribute means horizontal.
     }
 
     // Note that this.parameterNames only contains parameter names that have
     // overridden the default event parameter names specified in the component
     // DB
     for (var i = 0; i < this.parameterNames.length; i++) {
-      container.setAttribute('param_name' + i, this.parameterNames[i]);
+      state['param_name' + i] = this.parameterNames[i];
     }
 
-    return container;
+    return state;
   },
 
-  domToMutation : function(xmlElement) {
+  loadExtraState : function(state) {
     // The preexisting component dropdown cannot be reused since it might already been
     // used here due to a previous call to mutationToDom. Reusing the dropdown is not
     // allowed by Blockly, i.e. its sourceBlock is not allowed to be changed.
@@ -281,11 +303,11 @@ Blockly.Blocks.component_event = {
     }
     this.inputList.length = 0;
 
-    this.typeName = xmlElement.getAttribute('component_type');
-    this.eventName = xmlElement.getAttribute('event_name');
-    this.isGeneric = xmlElement.getAttribute('is_generic') == 'true';
+    this.typeName = state.component_type;
+    this.eventName = state.event_name;
+    this.isGeneric = state.is_generic;
     if (!this.isGeneric) {
-      this.instanceName = xmlElement.getAttribute('instance_name');//instance name not needed
+      this.instanceName = state.instance_name;//instance name not needed
     } else {
       delete this.instanceName;
     }
@@ -296,7 +318,7 @@ Blockly.Blocks.component_event = {
     this.parameterNames = [];
     var numParams = this.getDefaultParameters_().length
     for (var i = 0; i < numParams; i++) {
-      var paramName = xmlElement.getAttribute('param_name' + i);
+      var paramName = state['param_name' + i];
       // For now, we only allow explicit parameter names starting at the beginning
       // of the parameter list.  Some day we may allow an arbitrary subset of the
       // event params to be explicitly specified.
@@ -305,7 +327,7 @@ Blockly.Blocks.component_event = {
     }
 
     // Orient parameters horizontally by default
-    var horizParams = xmlElement.getAttribute('vertical_parameters') !== "true";
+    var horizParams = !state.vertical_parameters;
 
     this.setColour(Blockly.ComponentBlock.COLOUR_EVENT);
 
@@ -561,10 +583,11 @@ Blockly.Blocks.component_event = {
         tb.push({
           translatedName: Blockly.Msg.LANG_COMPONENT_BLOCK_TITLE_WHEN + instance.name + '.' +
             componentDb.getInternationalizedEventName(eventName),
-          mutatorAttributes: {
+          extraState: {
             component_type: instance.typeName,
             instance_name: instance.name,
-            event_name: eventName
+            event_name: eventName,
+            is_generic: false
           }
         });
       });
@@ -578,7 +601,7 @@ Blockly.Blocks.component_event = {
           translatedName: Blockly.Msg.LANG_COMPONENT_BLOCK_GENERIC_EVENT_TITLE +
             componentDb.getInternationalizedComponentType(typeName) +  '.' +
             componentDb.getInternationalizedEventName(eventName),
-          mutatorAttributes: {
+          extraState: {
             component_type: typeName,
             is_generic: true,
             event_name: eventName
@@ -688,28 +711,47 @@ Blockly.Blocks.component_method = {
   },
 
   mutationToDom : function() {
-
+    var state = this.saveExtraState();
     var container = document.createElement('mutation');
-    container.setAttribute('component_type', this.typeName);
-    container.setAttribute('method_name', this.methodName);
-    var isGenericString = "false";
-    if(this.isGeneric){
-      isGenericString = "true";
-    }
-    container.setAttribute('is_generic', isGenericString);
-    if(!this.isGeneric) {
-      container.setAttribute('instance_name', this.instanceName);//instance name not needed
-    }
-    if (!this.isGeneric && this.typeName == "Clock" &&
-        Blockly.ComponentBlock.isClockMethodName(this.methodName)) {
-      var timeUnit = this.getFieldValue('TIME_UNIT');
-      container.setAttribute('method_name', 'Add' + timeUnit);
-      container.setAttribute('timeUnit', timeUnit);
+    for (var name of Object.keys(state)) {
+      container.setAttribute(name, state[name]);
     }
     return container;
   },
 
   domToMutation : function(xmlElement) {
+    this.loadExtraState({
+      component_type: xmlElement.getAttribute('component_type'),
+      method_name: xmlElement.getAttribute('method_name'),
+      shape: xmlElement.getAttribute('shape'),
+      is_generic: xmlElement.getAttribute('is_generic') === 'true',
+      instance_name: xmlElement.getAttribute('instance_name')
+    });
+  },
+
+  saveExtraState : function() {
+    var state = {};
+    state.component_type = this.typeName;
+    state.method_name = this.methodName;
+    if (this.previousConnection) {
+      state.shape = 'statement';
+    } else if (this.outputConnection) {
+      state.shape = 'value';
+    }
+    state.is_generic = this.isGeneric;
+    if(!this.isGeneric) {
+      state.instance_name = this.instanceName;//instance name not needed
+    }
+    if (!this.isGeneric && this.typeName == "Clock" &&
+        Blockly.ComponentBlock.isClockMethodName(this.methodName)) {
+      var timeUnit = this.getFieldValue('TIME_UNIT');
+      state.method_name = 'Add' + timeUnit;
+      state.timeUnit = timeUnit;
+    }
+    return state;
+  },
+
+  loadExtraState : function(state) {
     // The preexisting component dropdown cannot be reused since it might already been
     // used here due to a previous call to mutationToDom. Reusing the dropdown is not
     // allowed by Blockly, i.e. its sourceBlock is not allowed to be changed.
@@ -729,13 +771,12 @@ Blockly.Blocks.component_method = {
     }
     this.inputList.length = 0;
 
-    this.typeName = xmlElement.getAttribute('component_type');
-    this.methodName = xmlElement.getAttribute('method_name');
-    this.shape = xmlElement.getAttribute('shape');
-    var isGenericString = xmlElement.getAttribute('is_generic');
-    this.isGeneric = isGenericString == 'true';
+    this.typeName = state.component_type;
+    this.methodName = state.method_name;
+    this.shape = state.shape;
+    this.isGeneric = state.is_generic;
     if(!this.isGeneric) {
-      this.instanceName = xmlElement.getAttribute('instance_name');//instance name not needed
+      this.instanceName = state.instance_name;//instance name not needed
     } else {
       delete this.instanceName;
     }
@@ -968,11 +1009,11 @@ Blockly.Blocks.component_method = {
         tb.push({
           translatedName: Blockly.Msg.LANG_COMPONENT_BLOCK_METHOD_TITLE_CALL + instance.name +
           '.' + componentDb.getInternationalizedMethodName(methodName),
-          mutatorAttributes: {
+          extraState: {
             component_type: instance.typeName,
             instance_name: instance.name,
             method_name: methodName,
-            is_generic: 'false'
+            is_generic: false
           }
         });
       });
@@ -986,10 +1027,10 @@ Blockly.Blocks.component_method = {
           translatedName: Blockly.Msg.LANG_COMPONENT_BLOCK_GENERIC_METHOD_TITLE_CALL +
               componentDb.getInternationalizedComponentType(typeName) + '.' +
               componentDb.getInternationalizedMethodName(methodName),
-          mutatorAttributes: {
+          extraState: {
             component_type: typeName,
             method_name: methodName,
-            is_generic: 'true'
+            is_generic: true
           }
         });
       });
@@ -1102,23 +1143,37 @@ Blockly.Blocks.component_set_get = {
   },
 
   mutationToDom : function() {
-
+    var state = this.saveExtraState();
     var container = document.createElement('mutation');
-    container.setAttribute('component_type', this.typeName);
-    container.setAttribute('set_or_get', this.setOrGet);
-    container.setAttribute('property_name', this.propertyName);
-    var isGenericString = "false";
-    if(this.isGeneric){
-      isGenericString = "true";
-    }
-    container.setAttribute('is_generic', isGenericString);
-    if(!this.isGeneric) {
-      container.setAttribute('instance_name', this.instanceName);//instance name not needed
+    for (var name of Object.keys(state)) {
+      container.setAttribute(name, state[name]);
     }
     return container;
   },
 
   domToMutation : function(xmlElement) {
+    this.loadExtraState({
+      component_type: xmlElement.getAttribute('component_type'),
+      set_or_get: xmlElement.getAttribute('set_or_get'),
+      property_name: xmlElement.getAttribute('property_name'),
+      is_generic: xmlElement.getAttribute('is_generic') === 'true',
+      instance_name: xmlElement.getAttribute('instance_name')
+    });
+  },
+
+  saveExtraState : function() {
+    var state = {};
+    state.component_type = this.typeName;
+    state.set_or_get = this.setOrGet;
+    state.property_name = this.propertyName;
+    state.is_generic = this.isGeneric;
+    if(!this.isGeneric) {
+      state.instance_name = this.instanceName;//instance name not needed
+    }
+    return state;
+  },
+
+  loadExtraState : function(state) {
     var oldInput = this.setOrGet == "set" && this.getInputTargetBlock('VALUE');
     for (var i = 0, input; input = this.inputList[i]; i++) {
       if (input.connection) {
@@ -1135,14 +1190,13 @@ Blockly.Blocks.component_set_get = {
     }
     this.inputList.length = 0;
     var componentDb = this.getTopWorkspace().getComponentDatabase();
-    this.typeName = xmlElement.getAttribute('component_type');
-    this.setOrGet = xmlElement.getAttribute('set_or_get');
-    this.propertyName = xmlElement.getAttribute('property_name');
+    this.typeName = state.component_type;
+    this.setOrGet = state.set_or_get;
+    this.propertyName = state.property_name;
     this.propertyObject = this.getPropertyObject(this.propertyName);
-    var isGenericString = xmlElement.getAttribute('is_generic');
-    this.isGeneric = isGenericString == "true";
+    this.isGeneric = state.is_generic;
     if(!this.isGeneric) {
-      this.instanceName = xmlElement.getAttribute('instance_name');//instance name not needed
+      this.instanceName = state.instance_name;//instance name not needed
     } else {
       delete this.instanceName;
     }
@@ -1351,12 +1405,12 @@ Blockly.Blocks.component_set_get = {
       tb.push({
         translatedName: prefix + instanceName + '.' +
           componentDb.getInternationalizedPropertyName(property),
-        mutatorAttributes: {
+        extraState: {
           set_or_get: mode,
           component_type: typeName,
           instance_name: instanceName,
           property_name: property,
-          is_generic: 'false'
+          is_generic: false
         }
       });
     }
@@ -1368,7 +1422,7 @@ Blockly.Blocks.component_set_get = {
       tb.push({
         translatedName: prefix + componentDb.getInternationalizedComponentType(typeName) + '.' +
           componentDb.getInternationalizedPropertyName(property),
-        mutatorAttributes: {
+        extraState: {
           set_or_get: mode,
           component_type: typeName,
           property_name: property,
@@ -1478,9 +1532,22 @@ Blockly.Blocks.component_component_block = {
   },
 
   domToMutation : function(xmlElement) {
+    this.loadExtraState({
+      component_type: xmlElement.getAttribute('component_type'),
+      instance_name: xmlElement.getAttribute('instance_name')
+    });
+  },
 
-    this.typeName = xmlElement.getAttribute('component_type');
-    this.instanceName = xmlElement.getAttribute('instance_name');
+  saveExtraState : function() {
+    return {
+      component_type: this.typeName,
+      instance_name: this.instanceName
+    };
+  },
+
+  loadExtraState : function(state) {
+    this.typeName = state.component_type;
+    this.instanceName = state.instance_name;
 
     this.setColour(Blockly.ComponentBlock.COLOUR_COMPONENT);
     this.componentDropDown = Blockly.ComponentBlock.createComponentDropDown(this);
@@ -1513,7 +1580,7 @@ Blockly.Blocks.component_component_block = {
     componentDb.forEachInstance(function(instance) {
       tb.push({
         translatedName: instance.name,
-        mutatorAttributes: {
+        extraState: {
           component_type: instance.typeName,
           instance_name: instance.name
         }
@@ -1553,8 +1620,15 @@ Blockly.Blocks['component_all_component_block'] = {
   },
 
   domToMutation : function(xmlElement) {
+    this.loadExtraState({ component_type: xmlElement.getAttribute('component_type') });
+  },
 
-    this.typeName = xmlElement.getAttribute('component_type');
+  saveExtraState : function() {
+    return { component_type: this.typeName };
+  },
+
+  loadExtraState : function(state) {
+    this.typeName = state.component_type;
     this.setColour(Blockly.ComponentBlock.COLOUR_COMPONENT);
     this.componentTypeDropDown = Blockly.ComponentBlock.createComponentTypeDropDown(this);
     this.componentTypeDropDown.setValue(this.typeName);
@@ -1581,7 +1655,7 @@ Blockly.Blocks['component_all_component_block'] = {
         tb.push({
           translatedName: Blockly.Msg.LANG_COMPONENT_BLOCK_EVERY_COMPONENT_TITLE_EVERY +
               " " + componentDb.getInternationalizedComponentType(instance.typeName),
-          mutatorAttributes: {
+          extraState: {
             component_type: instance.typeName,
           }
         });

@@ -1,0 +1,865 @@
+{
+  "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+      {
+        "type": "component_event",
+        "id": "WLvJ-lL;yQ;xV|$${.^0",
+        "x": 325,
+        "y": 624,
+        "extraState": {
+          "component_type": "Button",
+          "is_generic": false,
+          "instance_name": "SubmitButton",
+          "event_name": "Click"
+        },
+        "fields": {
+          "COMPONENT_SELECTOR": "SubmitButton"
+        },
+        "inputs": {
+          "DO": {
+            "block": {
+              "type": "lists_add_items",
+              "id": "Uf_c^3$HOg73YIdH@M`L",
+              "inline": false,
+              "extraState": {
+                "items": 1
+              },
+              "inputs": {
+                "LIST": {
+                  "block": {
+                    "type": "lexical_variable_get",
+                    "id": ":y-Q3Dg#YVdJ}(ih6mfo",
+                    "fields": {
+                      "VAR": "global QuestionList"
+                    }
+                  }
+                },
+                "ITEM0": {
+                  "block": {
+                    "type": "component_set_get",
+                    "id": ";~q!}EIp$=GDzwVGR4U/",
+                    "extraState": {
+                      "component_type": "TextBox",
+                      "set_or_get": "get",
+                      "property_name": "Text",
+                      "is_generic": false,
+                      "instance_name": "QuestionText"
+                    },
+                    "fields": {
+                      "COMPONENT_SELECTOR": "QuestionText",
+                      "PROP": "Text"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "lists_add_items",
+                  "id": "--uan@;x+Cz;kh+|lMiK",
+                  "inline": false,
+                  "extraState": {
+                    "items": 1
+                  },
+                  "inputs": {
+                    "LIST": {
+                      "block": {
+                        "type": "lexical_variable_get",
+                        "id": "yZFg1(gR5e5v06B1?kby",
+                        "fields": {
+                          "VAR": "global AnswerList"
+                        }
+                      }
+                    },
+                    "ITEM0": {
+                      "block": {
+                        "type": "component_set_get",
+                        "id": "NN{20AokSGh8-;C;X(G=",
+                        "extraState": {
+                          "component_type": "TextBox",
+                          "set_or_get": "get",
+                          "property_name": "Text",
+                          "is_generic": false,
+                          "instance_name": "AnswerText"
+                        },
+                        "fields": {
+                          "COMPONENT_SELECTOR": "AnswerText",
+                          "PROP": "Text"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "procedures_callnoreturn",
+                      "id": "shuzMj}9$ric,$Fr6j.n",
+                      "extraState": {
+                        "name": "displayQAs",
+                        "params": []
+                      },
+                      "fields": {
+                        "PROCNAME": "displayQAs"
+                      },
+                      "next": {
+                        "block": {
+                          "type": "component_set_get",
+                          "id": ";ozIi%DCl8r%a[uHOa2u",
+                          "inline": false,
+                          "extraState": {
+                            "component_type": "TextBox",
+                            "set_or_get": "set",
+                            "property_name": "Text",
+                            "is_generic": false,
+                            "instance_name": "QuestionText"
+                          },
+                          "fields": {
+                            "COMPONENT_SELECTOR": "QuestionText",
+                            "PROP": "Text"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "text",
+                                "id": "wvVcUbYNKDNOUGu=K%qR",
+                                "fields": {
+                                  "TEXT": ""
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "component_set_get",
+                              "id": "Knn]~_L-.nh9Z{]zwpJ6",
+                              "inline": false,
+                              "extraState": {
+                                "component_type": "TextBox",
+                                "set_or_get": "set",
+                                "property_name": "Text",
+                                "is_generic": false,
+                                "instance_name": "AnswerText"
+                              },
+                              "fields": {
+                                "COMPONENT_SELECTOR": "AnswerText",
+                                "PROP": "Text"
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "text",
+                                    "id": "q*5I-=78(cTkl`T%dum+",
+                                    "fields": {
+                                      "TEXT": ""
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "component_method",
+                                  "id": "o_vBg%A9(.^`w}g!Q@*L",
+                                  "inline": false,
+                                  "extraState": {
+                                    "component_type": "TinyWebDB",
+                                    "method_name": "StoreValue",
+                                    "shape": "statement",
+                                    "is_generic": false,
+                                    "instance_name": "TinyWebDB1"
+                                  },
+                                  "fields": {
+                                    "COMPONENT_SELECTOR": "TinyWebDB1"
+                                  },
+                                  "inputs": {
+                                    "ARG0": {
+                                      "block": {
+                                        "type": "text",
+                                        "id": "@0bkWo+?.GV8qMq;-]wN",
+                                        "fields": {
+                                          "TEXT": "questions"
+                                        }
+                                      }
+                                    },
+                                    "ARG1": {
+                                      "block": {
+                                        "type": "lexical_variable_get",
+                                        "id": "iin78t0bjA^)}k?K#gKo",
+                                        "fields": {
+                                          "VAR": "global QuestionList"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "component_method",
+                                      "id": "V}eb5e#Jzz3Ida5#moaM",
+                                      "inline": false,
+                                      "extraState": {
+                                        "component_type": "TinyWebDB",
+                                        "method_name": "StoreValue",
+                                        "shape": "statement",
+                                        "is_generic": false,
+                                        "instance_name": "TinyWebDB1"
+                                      },
+                                      "fields": {
+                                        "COMPONENT_SELECTOR": "TinyWebDB1"
+                                      },
+                                      "inputs": {
+                                        "ARG0": {
+                                          "block": {
+                                            "type": "text",
+                                            "id": "L(L|Eobz8oMRh79jo%#6",
+                                            "fields": {
+                                              "TEXT": "answers"
+                                            }
+                                          }
+                                        },
+                                        "ARG1": {
+                                          "block": {
+                                            "type": "lexical_variable_get",
+                                            "id": "jW6jMFe*X$qM$IQFV_/@",
+                                            "fields": {
+                                              "VAR": "global AnswerList"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "procedures_defnoreturn",
+        "id": "[J$ypY3^zH[Q3w$Hc2ku",
+        "x": 864,
+        "y": 624,
+        "extraState": {
+          "params": []
+        },
+        "fields": {
+          "NAME": "displayQAs"
+        },
+        "inputs": {
+          "STACK": {
+            "block": {
+              "type": "component_set_get",
+              "id": "GB_a(JZX[!LB=lOjt#IA",
+              "inline": false,
+              "extraState": {
+                "component_type": "Label",
+                "set_or_get": "set",
+                "property_name": "Text",
+                "is_generic": false,
+                "instance_name": "QuestionsAnswersLabel"
+              },
+              "fields": {
+                "COMPONENT_SELECTOR": "QuestionsAnswersLabel",
+                "PROP": "Text"
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "text",
+                    "id": "t*H?%Q-[C[SoGwa2ay)]",
+                    "fields": {
+                      "TEXT": ""
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "lexical_variable_set",
+                  "id": "@zE}.U2%[WEV_m1@#uJ3",
+                  "inline": false,
+                  "fields": {
+                    "VAR": "global answerIndex"
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "id": ";s9`]BS7-`7JX-huHy@]",
+                        "fields": {
+                          "NUM": "1"
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_forEach",
+                      "id": "nV6^[f*gdV#{HT2e@{tJ",
+                      "inline": false,
+                      "fields": {
+                        "VAR": "question"
+                      },
+                      "inputs": {
+                        "LIST": {
+                          "block": {
+                            "type": "lexical_variable_get",
+                            "id": "pFY[.?:v;Y1RvG?}X~Gl",
+                            "fields": {
+                              "VAR": "global QuestionList"
+                            }
+                          }
+                        },
+                        "DO": {
+                          "block": {
+                            "type": "lexical_variable_set",
+                            "id": ";CL[DFAV@dV98(s80Fr6",
+                            "inline": false,
+                            "fields": {
+                              "VAR": "global answer"
+                            },
+                            "inputs": {
+                              "VALUE": {
+                                "block": {
+                                  "type": "lists_select_item",
+                                  "id": "Mz*B.yb+*bc_ifZ)7eE@",
+                                  "inputs": {
+                                    "LIST": {
+                                      "block": {
+                                        "type": "lexical_variable_get",
+                                        "id": "T,LZB[ww[VzZiExpO)hx",
+                                        "fields": {
+                                          "VAR": "global AnswerList"
+                                        }
+                                      }
+                                    },
+                                    "NUM": {
+                                      "block": {
+                                        "type": "lexical_variable_get",
+                                        "id": "am#o+V]F!/(5G73{]$*u",
+                                        "fields": {
+                                          "VAR": "global answerIndex"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "lexical_variable_set",
+                                "id": "fv~r|L}1oX($J)nw*ahW",
+                                "inline": false,
+                                "fields": {
+                                  "VAR": "global answerIndex"
+                                },
+                                "inputs": {
+                                  "VALUE": {
+                                    "block": {
+                                      "type": "math_add",
+                                      "id": "-nS3eBfh,f)jpDkVKFsB",
+                                      "extraState": {
+                                        "items": 2
+                                      },
+                                      "inputs": {
+                                        "NUM0": {
+                                          "block": {
+                                            "type": "lexical_variable_get",
+                                            "id": "Q]t#}0~j)r$W?)Mpb$v-",
+                                            "fields": {
+                                              "VAR": "global answerIndex"
+                                            }
+                                          }
+                                        },
+                                        "NUM1": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "id": "jyqD]%](LAE_e?5z/#ic",
+                                            "fields": {
+                                              "NUM": "1"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "component_set_get",
+                                    "id": "Pnut@R;$|NUs%+`GB-v8",
+                                    "inline": false,
+                                    "extraState": {
+                                      "component_type": "Label",
+                                      "set_or_get": "set",
+                                      "property_name": "Text",
+                                      "is_generic": false,
+                                      "instance_name": "QuestionsAnswersLabel"
+                                    },
+                                    "fields": {
+                                      "COMPONENT_SELECTOR": "QuestionsAnswersLabel",
+                                      "PROP": "Text"
+                                    },
+                                    "inputs": {
+                                      "VALUE": {
+                                        "block": {
+                                          "type": "text_join",
+                                          "id": "}t9)uX21fEkV)I{B[(]3",
+                                          "inline": false,
+                                          "extraState": {
+                                            "items": 5
+                                          },
+                                          "inputs": {
+                                            "ADD0": {
+                                              "block": {
+                                                "type": "component_set_get",
+                                                "id": "D,wC3+-qbo63R/^WX}^?",
+                                                "extraState": {
+                                                  "component_type": "Label",
+                                                  "set_or_get": "get",
+                                                  "property_name": "Text",
+                                                  "is_generic": false,
+                                                  "instance_name": "QuestionsAnswersLabel"
+                                                },
+                                                "fields": {
+                                                  "COMPONENT_SELECTOR": "QuestionsAnswersLabel",
+                                                  "PROP": "Text"
+                                                }
+                                              }
+                                            },
+                                            "ADD1": {
+                                              "block": {
+                                                "type": "text",
+                                                "id": "V,{uP`_1+aDB-3%*g1d}",
+                                                "fields": {
+                                                  "TEXT": "\\n"
+                                                }
+                                              }
+                                            },
+                                            "ADD2": {
+                                              "block": {
+                                                "type": "lexical_variable_get",
+                                                "id": "~gUdOcquL6PisOhh~_ZF",
+                                                "fields": {
+                                                  "VAR": "question"
+                                                }
+                                              }
+                                            },
+                                            "ADD3": {
+                                              "block": {
+                                                "type": "text",
+                                                "id": "Ee_RLkC?7aPy2sBEAz%?",
+                                                "fields": {
+                                                  "TEXT": ":"
+                                                }
+                                              }
+                                            },
+                                            "ADD4": {
+                                              "block": {
+                                                "type": "lexical_variable_get",
+                                                "id": "97*6+5hQY5t]j|PwYYt@",
+                                                "fields": {
+                                                  "VAR": "global answer"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "component_event",
+        "id": "{U7-~-S;Wt9$;qYnHy0D",
+        "x": 325,
+        "y": 1020,
+        "extraState": {
+          "component_type": "TinyWebDB",
+          "is_generic": false,
+          "instance_name": "TinyWebDB1",
+          "event_name": "GotValue"
+        },
+        "fields": {
+          "COMPONENT_SELECTOR": "TinyWebDB1"
+        },
+        "inputs": {
+          "DO": {
+            "block": {
+              "type": "controls_if",
+              "id": "%8Rvb_HE0skW(F@_m~co",
+              "inline": false,
+              "inputs": {
+                "IF0": {
+                  "block": {
+                    "type": "lists_is_list",
+                    "id": "e~vvCKy5G#z]gbs7d+ya",
+                    "inline": false,
+                    "inputs": {
+                      "ITEM": {
+                        "block": {
+                          "type": "lexical_variable_get",
+                          "id": "HDSC1TQ}6UVqu`lI^XIU",
+                          "extraState": {
+                            "eventparam": "valueFromWebDB"
+                          },
+                          "fields": {
+                            "VAR": "valueFromWebDB"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "DO0": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "2LiQ+yss]gG6I+[i8o!z",
+                    "inline": false,
+                    "extraState": {
+                      "else": 1
+                    },
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "math_compare",
+                          "id": "DTf-=%V3!OP@dMg~?)X@",
+                          "fields": {
+                            "OP": "EQ"
+                          },
+                          "inputs": {
+                            "A": {
+                              "block": {
+                                "type": "lexical_variable_get",
+                                "id": ";q]h;sA6.Nk}3;2)WruC",
+                                "extraState": {
+                                  "eventparam": "tagFromWebDB"
+                                },
+                                "fields": {
+                                  "VAR": "tagFromWebDB"
+                                }
+                              }
+                            },
+                            "B": {
+                              "block": {
+                                "type": "text",
+                                "id": "8KdNxDsmXF#bAgL/}JzL",
+                                "fields": {
+                                  "TEXT": "questions"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "lexical_variable_set",
+                          "id": "UEvhF?Bm3h!+:5XSr16z",
+                          "inline": false,
+                          "fields": {
+                            "VAR": "global QuestionList"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "lexical_variable_get",
+                                "id": "x9ez[S3MXp0_%JMZZv0-",
+                                "extraState": {
+                                  "eventparam": "valueFromWebDB"
+                                },
+                                "fields": {
+                                  "VAR": "valueFromWebDB"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "ELSE": {
+                        "block": {
+                          "type": "lexical_variable_set",
+                          "id": "~}$mcForR?Ku.7Uh0qW/",
+                          "inline": false,
+                          "fields": {
+                            "VAR": "global AnswerList"
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "lexical_variable_get",
+                                "id": "ffl2l9h/:W;TdS)UA!jU",
+                                "extraState": {
+                                  "eventparam": "valueFromWebDB"
+                                },
+                                "fields": {
+                                  "VAR": "valueFromWebDB"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "id": "qMvgFPw~+aAcMBCtnZ(W",
+                        "inline": false,
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "math_compare",
+                              "id": "iu*^}Z1uApLR{yy=+Lg,",
+                              "fields": {
+                                "OP": "EQ"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "lists_length",
+                                    "id": "OC,KZ?i#Vd_GtE!(q4gu",
+                                    "inline": false,
+                                    "inputs": {
+                                      "LIST": {
+                                        "block": {
+                                          "type": "lexical_variable_get",
+                                          "id": "P;bjwB;X)w${^0*JH1V6",
+                                          "fields": {
+                                            "VAR": "global QuestionList"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "lists_length",
+                                    "id": "t)Y|bA!FBSukoeOpVJ3^",
+                                    "inline": false,
+                                    "inputs": {
+                                      "LIST": {
+                                        "block": {
+                                          "type": "lexical_variable_get",
+                                          "id": "zw?7p(vYtq*vTb/4^k]z",
+                                          "fields": {
+                                            "VAR": "global AnswerList"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "procedures_callnoreturn",
+                              "id": "fay%u=bGHG^5)zO(e^$O",
+                              "extraState": {
+                                "name": "displayQAs",
+                                "params": []
+                              },
+                              "fields": {
+                                "PROCNAME": "displayQAs"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "global_declaration",
+        "id": "Z#K.w`W,`X2yw=k(YF`l",
+        "x": 1286,
+        "y": 1020,
+        "inline": false,
+        "fields": {
+          "NAME": "QuestionList"
+        },
+        "inputs": {
+          "VALUE": {
+            "block": {
+              "type": "lists_create_with",
+              "id": "d`L)?=!23L*yX}9:xpON",
+              "inline": false,
+              "extraState": {
+                "items": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "global_declaration",
+        "id": "*X8ETSL|:}+}{YbDI|P]",
+        "x": 325,
+        "y": 1337,
+        "inline": false,
+        "fields": {
+          "NAME": "AnswerList"
+        },
+        "inputs": {
+          "VALUE": {
+            "block": {
+              "type": "lists_create_with",
+              "id": "8J[CE]+Nj2rC*f:-(sTD",
+              "inline": false,
+              "extraState": {
+                "items": 2
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "global_declaration",
+        "id": "K(SYYNK_Kr+(gR.qZZqK",
+        "x": 740,
+        "y": 1337,
+        "inline": false,
+        "fields": {
+          "NAME": "answer"
+        },
+        "inputs": {
+          "VALUE": {
+            "block": {
+              "type": "text",
+              "id": "(FBx/?}XSnV=mU(M;AF0",
+              "fields": {
+                "TEXT": "text"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "global_declaration",
+        "id": "r1d4AZR]XAFqXL1drom.",
+        "x": 1079,
+        "y": 1337,
+        "inline": false,
+        "fields": {
+          "NAME": "answerIndex"
+        },
+        "inputs": {
+          "VALUE": {
+            "block": {
+              "type": "math_number",
+              "id": "~wA{[a)nIoV`KYV`xR2C",
+              "fields": {
+                "NUM": "1"
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "component_event",
+        "id": "vq3^Ev-2Z=f3@%sWef.u",
+        "x": 325,
+        "y": 1413,
+        "extraState": {
+          "component_type": "Form",
+          "is_generic": false,
+          "instance_name": "Screen1",
+          "event_name": "Initialize"
+        },
+        "fields": {
+          "COMPONENT_SELECTOR": "Screen1"
+        },
+        "inputs": {
+          "DO": {
+            "block": {
+              "type": "component_method",
+              "id": "X=s*y?n3!O*#4[aH/6yI",
+              "inline": false,
+              "extraState": {
+                "component_type": "TinyWebDB",
+                "method_name": "GetValue",
+                "shape": "statement",
+                "is_generic": false,
+                "instance_name": "TinyWebDB1"
+              },
+              "fields": {
+                "COMPONENT_SELECTOR": "TinyWebDB1"
+              },
+              "inputs": {
+                "ARG0": {
+                  "block": {
+                    "type": "text",
+                    "id": "r?s.3K@ZFU5`R5H;k-^)",
+                    "fields": {
+                      "TEXT": "questions"
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "component_method",
+                  "id": "}7S1O;%R35XUG-5IDzVG",
+                  "inline": false,
+                  "extraState": {
+                    "component_type": "TinyWebDB",
+                    "method_name": "GetValue",
+                    "shape": "statement",
+                    "is_generic": false,
+                    "instance_name": "TinyWebDB1"
+                  },
+                  "fields": {
+                    "COMPONENT_SELECTOR": "TinyWebDB1"
+                  },
+                  "inputs": {
+                    "ARG0": {
+                      "block": {
+                        "type": "text",
+                        "id": "C$(Gm#fla$wzYhIP`+WN",
+                        "fields": {
+                          "TEXT": "answers"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "yacodeblocks": {
+    "ya-version": 242,
+    "language-version": 43
+  }
+}
