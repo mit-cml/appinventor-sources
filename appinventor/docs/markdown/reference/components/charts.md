@@ -344,7 +344,8 @@ A ChartData2D component represents a single two-dimensional Data Series in the C
  the Spreadsheet component's ReadSheet method has to be called to load the data. The usage of
  the GotSheet event in the Spreadsheet component is unnecessary.
 
-   Empty columns are filled with default values (1, 2, 3, ... for Entry 1, 2, 3, ...).
+   An omitted column name uses default values. On Android, a non-empty column name that does
+   not match a header (when using headers) reports an error instead of importing data.
 
 {:id="ChartData2D.ImportFromTinyDB" class="method"} <i/> ImportFromTinyDB(*tinyDB*{:.component},*tag*{:.text})
 : Imports data from the specified TinyDB component by taking the value
