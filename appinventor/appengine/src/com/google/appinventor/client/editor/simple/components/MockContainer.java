@@ -383,7 +383,6 @@ public abstract class MockContainer extends MockVisibleComponent implements Drop
 
     MockComponent sourceComponent;
     MockContainer sourceContainer = null;
-    boolean updatePropertiesPanel = false;
     if (source instanceof MockComponent) {
       // preexisting component already elsewhere in the form
       sourceComponent = (MockComponent) source;
@@ -395,22 +394,11 @@ public abstract class MockContainer extends MockVisibleComponent implements Drop
       throw new IllegalArgumentException();
     }
 
-    // handle change of visibility of x and y coordinate properties if
-    // component is visible
-    if (this instanceof MockAbsoluteArrangement
-        && sourceComponent instanceof MockVisibleComponent) {
-      ((MockVisibleComponent) sourceComponent).setCoordPropertiesVisible(true);
-      if (editor instanceof YaFormEditor) {
-        updatePropertiesPanel = true;
-      }
-    } else if (sourceComponent instanceof MockVisibleComponent) {
-      ((MockVisibleComponent) sourceComponent).setCoordPropertiesVisible(false);
-      if (sourceContainer instanceof MockAbsoluteArrangement) {
-        if (editor instanceof YaFormEditor) {
-          updatePropertiesPanel = true;
-        }
-      }
-    }
+    // Redraw the properties panel if Left and Top are about to appear or disappear
+    boolean updatePropertiesPanel = editor instanceof YaFormEditor
+        && sourceComponent instanceof MockVisibleComponent
+        && (this instanceof MockAbsoluteArrangement
+            || sourceContainer instanceof MockAbsoluteArrangement);
 
     if (layout.onDrop(sourceComponent, x, y, offsetX, offsetY)) {
       sourceComponent.select(null);

@@ -167,6 +167,12 @@ public abstract class MockVisibleComponent extends MockComponent {
     return super.isPropertyVisible(propertyName);
   }
 
+  @Override
+  protected void setContainer(MockContainer container) {
+    super.setContainer(container);
+    setCoordPropertiesVisible(container instanceof MockAbsoluteArrangement);
+  }
+
   /**
    * {@inheritDoc}
    *

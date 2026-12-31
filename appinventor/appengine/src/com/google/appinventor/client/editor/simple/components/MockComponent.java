@@ -1485,16 +1485,11 @@ public abstract class MockComponent extends Composite implements PropertyChangeL
         insertIndex = (position < 0) ? targetIdx : targetIdx + 1;
       }
 
-      // Handle coordinate properties when moving to/from AbsoluteArrangement
-      if (source instanceof MockVisibleComponent) {
-        MockVisibleComponent visSource = (MockVisibleComponent) source;
-        if (targetContainer instanceof MockAbsoluteArrangement) {
-          visSource.setCoordPropertiesVisible(true);
-          source.changeProperty(MockVisibleComponent.PROPERTY_NAME_LEFT, "0");
-          source.changeProperty(MockVisibleComponent.PROPERTY_NAME_TOP, "0");
-        } else {
-          visSource.setCoordPropertiesVisible(false);
-        }
+      // Reset coordinates when moving into an AbsoluteArrangement
+      if (source instanceof MockVisibleComponent
+          && targetContainer instanceof MockAbsoluteArrangement) {
+        source.changeProperty(MockVisibleComponent.PROPERTY_NAME_LEFT, "0");
+        source.changeProperty(MockVisibleComponent.PROPERTY_NAME_TOP, "0");
       }
 
       // Capture same-container info before removal (removal shifts indices)
@@ -1520,6 +1515,14 @@ public abstract class MockComponent extends Composite implements PropertyChangeL
       // For non-visible components, rebuild the non-visible panel to match children order
       if (source instanceof MockNonVisibleComponent) {
         rebuildNonVisiblePanel(targetContainer);
+      }
+
+      // Redraw the Properties panel, since a move can show or hide Left and Top
+      if (editor instanceof YaFormEditor
+          && source instanceof MockVisibleComponent
+          && (targetContainer instanceof MockAbsoluteArrangement
+              || sourceContainer instanceof MockAbsoluteArrangement)) {
+        ((YaFormEditor) editor).refreshCurrentPropertiesPanel();
       }
     }
 
