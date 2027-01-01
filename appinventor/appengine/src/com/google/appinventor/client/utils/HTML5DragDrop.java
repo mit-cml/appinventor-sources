@@ -108,6 +108,8 @@ public final class HTML5DragDrop {
       $entry(@com.google.appinventor.client.utils.HTML5DragDrop::checkProjectNameForCollision(*));
     top.HTML5DragDrop_shouldShowDropTarget =
       $entry(@com.google.appinventor.client.utils.HTML5DragDrop::shouldShowDropTarget(*));
+    top.HTML5DragDrop_isPaletteDropTarget =
+      $entry(@com.google.appinventor.client.utils.HTML5DragDrop::isPaletteDropTarget(*));
   }-*/;
 
 
@@ -131,10 +133,19 @@ public final class HTML5DragDrop {
   protected static void reportError(int errorCode) {
     switch (errorCode) {
       case 1:
-        Window.alert("No project open to receive upload.");
+        Window.alert("Open a project before dropping files.");
         break;
       case 2:
-        Window.alert("Uploading of APK files is not supported.");
+        Window.alert("APK and AAB files can't be uploaded here.");
+        break;
+      case 3:
+        Window.alert("You can't add this file to the open project.");
+        break;
+      case 4:
+        Window.alert("To add an extension, drop its .aix file on the Components panel.");
+        break;
+      case 5:
+        Window.alert("To upload media, drop the file on the Media panel.");
         break;
       default:
         Window.alert("Unexpected HTTP error code: " + errorCode);
@@ -325,5 +336,10 @@ public final class HTML5DragDrop {
       }
     }
     return null;  // No valid drop target
+  }
+
+  protected static boolean isPaletteDropTarget(Element dropTarget) {
+    return Ode.getInstance().getCurrentView() == Ode.DESIGNER
+        && dropTarget == PaletteBox.getPaletteBox().getElement();
   }
 }

@@ -38,6 +38,7 @@ import com.google.gwt.user.client.ui.Widget;
 import com.google.gwt.user.client.ui.Button;
 import com.google.gwt.user.client.ui.FileUpload;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.logging.Logger;
 
@@ -144,12 +145,15 @@ public class FileUploadWizard {
             FileUploadErrorCode.FILENAME_BAD_SIZE, folderNode, acceptableTypes, fileUploadedCallback);
         return;
       }
-      int nameLength = uploadFilename.length();
-      String fileEnd = uploadFilename.substring(nameLength - 4, nameLength);
+      String fileEnd = uploadFilename.substring(uploadFilename.lastIndexOf(".")).toLowerCase();
 
-      if (".aia".equals(fileEnd.toLowerCase())) {
+      if (".aia".equals(fileEnd)) {
         new FileUploadErrorDialog(MESSAGES.aiaMediaAssetTitle(), MESSAGES.aiaMediaAsset(),
             FileUploadErrorCode.AIA_MEDIA_ASSET, folderNode, acceptableTypes, fileUploadedCallback);
+        return;
+      } else if (Arrays.asList(".aix", ".apk", ".aab", ".keystore").contains(fileEnd)) {
+        new FileUploadErrorDialog(MESSAGES.invalidMediaTitle(), MESSAGES.invalidMedia(fileEnd),
+            FileUploadErrorCode.INVALID_MEDIA, folderNode, acceptableTypes, fileUploadedCallback);
         return;
       }
       String fn = conflictingExistingFile(folderNode, filename);
