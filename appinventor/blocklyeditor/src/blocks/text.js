@@ -116,6 +116,147 @@ Blockly.Blocks['text_multiline_text'] = {
   typeblock: [{translatedName: Blockly.Msg.LANG_TEXT_MULTILINE_TEXT_TITLE}]
 };
 
+Blockly.Blocks['text_template'] = {
+  // Text with {name} placeholders. Each distinct name gets its own value input.
+  category: 'Text',
+  helpUrl: Blockly.Msg.LANG_TEXT_TEMPLATE_HELPURL,
+  init: function () {
+    this.placeholders_ = [];
+    this.appendDummyInput()
+        .appendField(Blockly.Msg.LANG_TEXT_TEMPLATE_TITLE)
+        .appendField(Blockly.Msg.LANG_TEXT_TEXT_LEFT_QUOTE)
+        .appendField(new Blockly.FieldMultilineInput(''), 'TEMPLATE')
+        .appendField(Blockly.Msg.LANG_TEXT_TEXT_RIGHT_QUOTE);
+    this.setColour(Blockly.TEXT_CATEGORY_HUE);
+    this.setOutput(true, AI.BlockUtils.YailTypeToBlocklyType("text", AI.BlockUtils.OUTPUT));
+    this.setTooltip(Blockly.Msg.LANG_TEXT_TEMPLATE_TOOLTIP);
+  },
+  mutationToDom: function () {
+    const container = Blockly.utils.xml.createElement('mutation');
+    this.placeholders_.forEach((name) => {
+      const placeholder = Blockly.utils.xml.createElement('placeholder');
+      placeholder.setAttribute('name', name);
+      container.appendChild(placeholder);
+    });
+    return container;
+  },
+  domToMutation: function (xmlElement) {
+    this.updatePlaceholders_(Array.from(xmlElement.children)
+        .filter((child) => child.nodeName.toLowerCase() === 'placeholder')
+        .map((child) => child.getAttribute('name')));
+  },
+  onchange: function (event) {
+    // The inputs are only updated once editing has finished. Otherwise, changing a name would
+    // disconnect the block plugged into it on the first keystroke.
+    if (event.blockId !== this.id || event.type !== Blockly.Events.BLOCK_CHANGE ||
+        event.element !== 'field' || event.name !== 'TEMPLATE') {
+      return;
+    }
+    const names = Blockly.Blocks.text_template.getPlaceholders(this.getFieldValue('TEMPLATE'));
+    if (names.join('\n') === this.placeholders_.join('\n')) {
+      return;
+    }
+    // Group the change of the inputs with the change of the text so that they are undone together.
+    // Text changes do not always have a group, so add one if needed.
+    event.group = event.group || Blockly.utils.idGenerator.genUid();
+    const oldGroup = Blockly.Events.getGroup();
+    Blockly.Events.setGroup(event.group);
+    try {
+      const oldMutation = Blockly.Xml.domToText(this.mutationToDom());
+      this.updatePlaceholders_(names);
+      const newMutation = Blockly.Xml.domToText(this.mutationToDom());
+      Blockly.Events.fire(new Blockly.Events.BlockChange(
+          this, 'mutation', null, oldMutation, newMutation));
+    } finally {
+      Blockly.Events.setGroup(oldGroup);
+    }
+  },
+  /**
+   * Updates the value inputs to match the given placeholder names. Blocks stay connected to the
+   * names that are kept, including when a single name has been changed.
+   * @param {string[]} names The distinct placeholder names, in order.
+   */
+  updatePlaceholders_: function (names) {
+    const prefix = Blockly.Blocks.text_template.INPUT_PREFIX;
+    const oldNames = this.placeholders_;
+    const removed = oldNames.filter((name) => !names.includes(name));
+    const added = names.filter((name) => !oldNames.includes(name));
+    if (removed.length === 1 && added.length === 1 &&
+        oldNames.indexOf(removed[0]) === names.indexOf(added[0])) {
+      const input = this.getInput(prefix + removed.pop());
+      const name = added.pop();
+      input.name = prefix + name;
+      Blockly.Events.disable();
+      try {
+        input.fieldRow[0].setValue(name);
+      } finally {
+        Blockly.Events.enable();
+      }
+    }
+    removed.forEach((name) => this.removeInput(prefix + name));
+    added.forEach((name) => {
+      this.appendValueInput(prefix + name)
+          .setCheck(AI.BlockUtils.YailTypeToBlocklyType("text", AI.BlockUtils.INPUT))
+          .setAlign(Blockly.inputs.Align.RIGHT)
+          .appendField(name);
+    });
+    names.forEach((name) => this.moveInputBefore(prefix + name, null));
+    this.placeholders_ = names.slice();
+  },
+  typeblock: [{translatedName: Blockly.Msg.LANG_TEXT_TEMPLATE_TITLE}]
+};
+
+/**
+ * Prefix for the names of the value inputs of a text template block.
+ * @type {string}
+ */
+Blockly.Blocks.text_template.INPUT_PREFIX = 'VALUE_';
+
+/**
+ * Splits a template into literal text and placeholders. A placeholder is a name in curly braces,
+ * such as {name} or {first name}. Doubling the braces, as in {{name}}, gives the literal text
+ * {name}. Any other use of braces, such as JSON, is left as is.
+ * @param {string} template The text typed into the block.
+ * @returns {!Array<{text: (string|undefined), name: (string|undefined)}>} The parts, in order.
+ */
+Blockly.Blocks.text_template.parse = function (template) {
+  const word = '[\\p{L}\\p{M}\\p{N}_]+';
+  const name = '(?=[\\p{L}_])' + word + '(?:[ .]' + word + ')*';
+  const regex = new RegExp('\\{(\\{' + name + '\\})\\}|\\{(' + name + ')\\}', 'gu');
+  const parts = [];
+  let text = '';
+  let end = 0;
+  for (const match of template.matchAll(regex)) {
+    text += template.substring(end, match.index);
+    end = match.index + match[0].length;
+    if (match[1]) {
+      text += match[1];
+    } else {
+      if (text) {
+        parts.push({text: text});
+        text = '';
+      }
+      parts.push({name: match[2]});
+    }
+  }
+  text += template.substring(end);
+  if (text) {
+    parts.push({text: text});
+  }
+  return parts;
+};
+
+/**
+ * Gets the distinct placeholder names in a template, in the order in which they first appear.
+ * @param {string} template The text typed into the block.
+ * @returns {string[]} The placeholder names.
+ */
+Blockly.Blocks.text_template.getPlaceholders = function (template) {
+  return Array.from(new Set(Blockly.Blocks.text_template.parse(template)
+      .filter((part) => part.name)
+      .map((part) => part.name)));
+};
+
 Blockly.Blocks['text_join'] = {
   // Create a string made up of any number of elements of any type.
   // TODO: (Andrew) Make this handle multiple arguments.

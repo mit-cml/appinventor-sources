@@ -5,6 +5,7 @@ layout: documentation
 
 * [string](#string)
 * [multiline text](#multiline-text)
+* [text template](#text-template)
 * [join](#join)
 * [length](#length)
 * [is empty](#isempty)
@@ -44,6 +45,14 @@ This string can contain any characters (letters, numbers, or other special chara
 Contains a text string that can span multiple lines.
 
 This works like the regular string block but supports line breaks within the text. Press Enter inside the block to insert a new line.
+
+### text template
+
+![](images/text/texttemplate.png)
+
+Creates text by replacing each name in curly braces with a value. For example, `Hello {name}, you scored {score}!` adds the inputs `name` and `score` to the block. The inputs are updated when you finish editing the text.
+
+If a name is used more than once, it only gets one input and its value is used in every place. To show a name in curly braces as text, double the braces: `{{name}}` becomes `{name}`.
 
 ### join   {#join}
 
