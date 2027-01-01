@@ -20,6 +20,8 @@ public class UploadResponse {
     FILE_TOO_LARGE,
     NOT_INVITE_CSV,
     NOT_AN_INVITER,
+    MALFORMED_FILENAME,
+    FILENAME_BAD_SIZE,
     IO_EXCEPTION;
   }
 

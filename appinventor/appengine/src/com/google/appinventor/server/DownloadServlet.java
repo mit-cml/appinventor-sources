@@ -24,6 +24,9 @@ import com.google.appinventor.shared.storage.StorageUtil;
 
 import java.io.IOException;
 
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -225,6 +228,7 @@ public class DownloadServlet extends OdeServlet {
         // Download a specific file.
         // compute the hash and check if the hash matches the header coming in
         // (HttpServerRequest req has the header)
+        uri = URLDecoder.decode(uri.replace("+", "%2B"), "UTF-8");
         uriComponents = uri.split("/", SPLIT_LIMIT_FILE);
         long projectId = Long.parseLong(uriComponents[PROJECT_ID_INDEX]);
         String filePath = (uriComponents.length > FILE_PATH_INDEX) ?
@@ -301,11 +305,12 @@ public class DownloadServlet extends OdeServlet {
     if (statusCode == HttpServletResponse.SC_OK) {
       LOG.fine("Sending File!");
       String fileName = downloadableFile.getFileName();
+      String encodedFileName = URLEncoder.encode(fileName, "UTF-8").replace("+", "%20");
       byte[] content = downloadableFile.getContent();
       // Set http response information
-      resp.setHeader(
-        "content-disposition",
-        req.getParameter("inline") != null ? "inline" : "attachment" + "; filename=\"" + fileName + "\"");
+      String disposition = req.getParameter("inline") != null ? "inline" : "attachment";
+      resp.setHeader("content-disposition",
+          disposition + "; filename*=UTF-8''" + encodedFileName);
       resp.setContentType(StorageUtil.getContentTypeForFilePath(fileName));
       resp.setContentLength(content.length);
 

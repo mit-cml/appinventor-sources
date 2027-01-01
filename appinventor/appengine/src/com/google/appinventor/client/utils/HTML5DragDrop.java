@@ -279,6 +279,12 @@ public final class HTML5DragDrop {
         case NOT_PROJECT_ARCHIVE:
           ErrorReporter.reportInfo(MESSAGES.notProjectArchiveError());
           break;
+        case MALFORMED_FILENAME:
+          ErrorReporter.reportInfo(MESSAGES.malformedFilename());
+          break;
+        case FILENAME_BAD_SIZE:
+          ErrorReporter.reportInfo(MESSAGES.filenameBadSize());
+          break;
         default:
           ErrorReporter.reportError(MESSAGES.fileUploadError());
       }

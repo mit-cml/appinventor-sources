@@ -267,7 +267,8 @@ public class StorageUtil {
     // Add "?t=<current time>" so that Firefox won't cache the image.
     // Firefix's caching behavior is buggily aggressive - it caches images even if the server said
     // not to.
+    String path = fileId.replace("%", "%25").replace("#", "%23");
     return ServerLayout.DOWNLOAD_SERVLET_BASE + ServerLayout.DOWNLOAD_FILE + "/" +
-        projectId + '/' + fileId + "?t=" + System.currentTimeMillis();
+        projectId + '/' + path + "?t=" + System.currentTimeMillis();
   }
 }

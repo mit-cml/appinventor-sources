@@ -2115,9 +2115,8 @@ public interface OdeMessages extends Messages, ComponentTranslations {
   @Description("Error message when file name contains characters that would require URL encoding.")
   String malformedFilenameTitle();
 
-  @DefaultMessage("File names can contain only unaccented letters, numbers, and the characters " +
-      "\"-\", \"_\", \".\", \"!\", \"~\", \"*\", \"(\", and \")\"")
-  @Description("Error message when file name contains characters that would require URL encoding.")
+  @DefaultMessage("File name contains invalid characters. Please rename.")
+  @Description("Error message when file name contains invalid characters.")
   String malformedFilename();
 
   @DefaultMessage("Error: Bad Filename Size")

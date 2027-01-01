@@ -13,6 +13,7 @@ import com.google.appinventor.shared.rpc.ServerLayout;
 import com.google.appinventor.shared.rpc.UploadResponse;
 import com.google.appinventor.shared.rpc.component.Component;
 import com.google.appinventor.shared.rpc.project.UserProject;
+import com.google.appinventor.shared.util.FileNameValidator;
 
 import org.apache.commons.fileupload.FileItemStream;
 import org.apache.commons.fileupload.FileItemIterator;
@@ -21,6 +22,7 @@ import org.apache.commons.fileupload.servlet.ServletFileUpload;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
+import java.net.URLDecoder;
 import java.util.logging.Logger;
 
 import javax.servlet.ServletOutputStream;
@@ -110,6 +112,7 @@ public class UploadServlet extends OdeServlet {
           uploadResponse = e.uploadResponse;
         }
       } else if (uploadKind.equals(ServerLayout.UPLOAD_FILE)) {
+        uri = URLDecoder.decode(uri.replace("+", "%2B"), "UTF-8");
         uriComponents = uri.split("/", SPLIT_LIMIT_FILE);
         long projectId = Long.parseLong(uriComponents[PROJECT_ID_INDEX]);
         String fileName = uriComponents[FILE_PATH_INDEX];
@@ -137,12 +140,19 @@ public class UploadServlet extends OdeServlet {
           throw CrashReport.createAndLogError(LOG, req, null, e);
         }
 
-        try {
-          long modificationDate = fileImporter.importFile(userInfoProvider.getUserId(),
-              projectId, fileName, uploadedStream);
-          uploadResponse = new UploadResponse(UploadResponse.Status.SUCCESS, modificationDate);
-        } catch (FileImporterException e) {
-          uploadResponse = e.uploadResponse;
+        String name = fileName.substring(fileName.indexOf('/') + 1);
+        if (!FileNameValidator.isValidLengthFilename(name)) {
+          uploadResponse = new UploadResponse(UploadResponse.Status.FILENAME_BAD_SIZE);
+        } else if (!FileNameValidator.isValidCharFilename(name)) {
+          uploadResponse = new UploadResponse(UploadResponse.Status.MALFORMED_FILENAME);
+        } else {
+          try {
+            long modificationDate = fileImporter.importFile(userInfoProvider.getUserId(),
+                projectId, fileName, uploadedStream);
+            uploadResponse = new UploadResponse(UploadResponse.Status.SUCCESS, modificationDate);
+          } catch (FileImporterException e) {
+            uploadResponse = e.uploadResponse;
+          }
         }
       } else if (uploadKind.equals(ServerLayout.UPLOAD_USERFILE)) {
         uriComponents = uri.split("/", SPLIT_LIMIT_USERFILE);

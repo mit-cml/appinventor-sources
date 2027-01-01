@@ -90,7 +90,7 @@ public class DownloadServletTest {
       DownloadServlet download = new DownloadServlet();
       MockHttpServletResponse response = new MockHttpServletResponse();
       download.doGet(request, response);
-      checkResponseHeader(response, "attachment; filename=\"filename123.aia\"");
+      checkResponseHeader(response, "attachment; filename*=UTF-8''filename123.aia");
       assertEquals("application/zip; charset=utf-8", response.getContentType());
     }
   }
@@ -107,7 +107,8 @@ public class DownloadServletTest {
       DownloadServlet download = new DownloadServlet();
       MockHttpServletResponse response = new MockHttpServletResponse();
       download.doGet(request, response);
-      checkResponseHeader(response, "attachment; filename=\"MyProjectTitle123.aia\"");
+      checkResponseHeader(response,
+          "attachment; filename*=UTF-8''MyProjectTitle123.aia");
       assertEquals("application/zip; charset=utf-8", response.getContentType());
     }
   }
@@ -134,7 +135,7 @@ public class DownloadServletTest {
       DownloadServlet download = new DownloadServlet();
       MockHttpServletResponse response = new MockHttpServletResponse();
       download.doGet(request, response);
-      checkResponseHeader(response, "attachment; filename=\"filename123.apk\"");
+      checkResponseHeader(response, "attachment; filename*=UTF-8''filename123.apk");
       assertEquals("application/vnd.android.package-archive", response.getContentType());
     }
   }
@@ -149,7 +150,7 @@ public class DownloadServletTest {
       DownloadServlet download = new DownloadServlet();
       MockHttpServletResponse response = new MockHttpServletResponse();
       download.doGet(request, response);
-      checkResponseHeader(response, "attachment; filename=\"filename123.apk\"");
+      checkResponseHeader(response, "attachment; filename*=UTF-8''filename123.apk");
       assertEquals("application/vnd.android.package-archive", response.getContentType());
     }
   }
@@ -199,7 +200,7 @@ public class DownloadServletTest {
       DownloadServlet download = new DownloadServlet();
       MockHttpServletResponse response = new MockHttpServletResponse();
       download.doGet(request, response);
-      checkResponseHeader(response, "attachment; filename=\"filename123\"");
+      checkResponseHeader(response, "attachment; filename*=UTF-8''filename123");
       assertEquals("text/plain; charset=utf-8", response.getContentType());
     }
   }

@@ -15,6 +15,7 @@ import com.google.appinventor.shared.storage.StorageUtil;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -225,12 +226,11 @@ public final class FileExporterImpl implements FileExporter {
   public RawFile exportFile(String userId, long projectId, String filePath) throws IOException {
     // Download a specific project file.
     try {
-      byte[] content = storageIo.downloadRawFile(userId, projectId, filePath);
+      byte[] content = downloadRawFileWithLegacyNameFallback(userId, projectId, filePath);
       return new RawFile(StorageUtil.basename(filePath), content);
     } catch (RuntimeException e) {
-      
       throw new RuntimeException("Error downloading project file: " + filePath
-          + "user=" + userId + ", project=" + projectId, e);
+          + ", user=" + userId + ", project=" + projectId, e);
     }
   }
 
@@ -267,5 +267,29 @@ public final class FileExporterImpl implements FileExporter {
       }
     }
     return filteredFiles;
+  }
+
+  private byte[] downloadRawFileWithLegacyNameFallback(
+      String userId, long projectId, String filePath) {
+    try {
+      return storageIo.downloadRawFile(userId, projectId, filePath);
+    } catch (RuntimeException originalException) {
+      try {
+        // Downloading legacy URL-encoded file names.
+        for (String storedFileName : storageIo.getProjectSourceFiles(userId, projectId)) {
+          try {
+            String decoded = URLDecoder.decode(storedFileName.replace("+", "%2B"), "UTF-8");
+            if (decoded.equals(filePath)) {
+              return storageIo.downloadRawFile(userId, projectId, storedFileName);
+            }
+          } catch (IOException | RuntimeException ignored) {
+            // Bad candidate or download failed.
+          }
+        }
+      } catch (RuntimeException ignored) {
+        // Listing failed. Preserve the original download failure below.
+      }
+      throw originalException;
+    }
   }
 }

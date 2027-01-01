@@ -150,15 +150,15 @@ function uploadAsset(droppedItem) {
     return;
   }
   var projectId = top.HTML5DragDrop_getOpenProjectId();
-  function doUploadAsset(blob) {
+  function doUploadAsset(blob, filename) {
     var xhr = new XMLHttpRequest();
     var formData = new FormData();
     formData.append('uploadFile', blob);
-    xhr.open('POST', '/ode/upload/file/' + projectId + '/assets/' + blob.name);
+    xhr.open('POST', '/ode/upload/file/' + projectId + '/assets/' + encodeURIComponent(filename));
     xhr.onreadystatechange = function() {
       if (xhr.readyState === 4) {
         if (xhr.status === 200) {
-          top.HTML5DragDrop_handleUploadResponse(projectId, 'asset', blob.name, xhr.response);
+          top.HTML5DragDrop_handleUploadResponse(projectId, 'asset', filename, xhr.response);
         } else {
           top.HTML5DragDrop_reportError(xhr.status);
         }
@@ -167,8 +167,9 @@ function uploadAsset(droppedItem) {
     xhr.send(formData);
   }
   handleDroppedItem(droppedItem, function(blob) {
-    top.HTML5DragDrop_confirmOverwriteAsset(projectId, blob.name, function() {
-      doUploadAsset(blob);
+    var filename = blob.name.trim();
+    top.HTML5DragDrop_confirmOverwriteAsset(projectId, filename, function() {
+      doUploadAsset(blob, filename);
     });
   });
 }
