@@ -9,6 +9,7 @@ package com.google.appinventor.server.project;
 import com.google.appinventor.server.properties.json.ServerJsonParser;
 import com.google.appinventor.server.storage.StorageIo;
 import com.google.appinventor.server.util.CsvParser;
+import com.google.appinventor.server.util.SafeUrlFetcher;
 import com.google.appinventor.shared.properties.json.JSONArray;
 import com.google.appinventor.shared.properties.json.JSONObject;
 import com.google.appinventor.shared.properties.json.JSONValue;
@@ -25,11 +26,7 @@ import com.google.appinventor.shared.storage.StorageUtil;
 import com.google.appinventor.shared.util.Base64Util;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -409,42 +406,29 @@ public abstract class CommonProjectService {
    */
   public abstract RpcResult getBuildResult(User user, long projectId, String target);
 
-  public TextFile importMedia(String userId, long projectId, String urlString, boolean save) throws IOException {
-    InputStream is = null;
-    try {
-      final int BUFSIZE = 4096;
-      URL url = new URL(urlString);
-      byte[] buffer = new byte[BUFSIZE];
-      int read = 0;
-      ByteArrayOutputStream baos = new ByteArrayOutputStream();
-      is = url.openStream();
-      while ( ( read = is.read(buffer) ) > 0 ) {
-        baos.write(buffer, 0, read);
+  // Matches the default max.asset.size.megs limit for uploaded assets.
+  private static final int MAX_IMPORT_MEDIA_BYTES = 15 * 1024 * 1024;
+
+  public TextFile importMedia(String userId, long projectId, String urlString, boolean save)
+      throws IOException {
+    // The URL is user supplied, so fetch it through SafeUrlFetcher, which
+    // only allows public http/https destinations (no file://, loopback,
+    // private or metadata addresses), validates redirects, and enforces
+    // timeouts and a size cap.
+    SafeUrlFetcher.FetchedResource resource =
+        SafeUrlFetcher.fetch(urlString, MAX_IMPORT_MEDIA_BYTES);
+    byte[] bytes = resource.bytes;
+    String filename = null;
+    if (save) {
+      String[] parts = resource.finalUrl.getPath().split("/");
+      filename = parts[parts.length - 1];
+      if (filename.length() == 0) {
+        throw new IOException("Cannot determine name when saving media resource.");
       }
-      byte[] bytes = baos.toByteArray();
-      baos.flush();
-      String filename = null;
-      if (save) {
-        String[] parts = url.getPath().split("/");
-        filename = parts[parts.length - 1];
-        if (filename.length() == 0) {
-          throw new IOException("Cannot determine name when saving media resource.");
-        }
-        filename = "assets/" + filename;
-        storageIo.uploadRawFileForce(projectId, filename, userId, bytes);
-      }
-      return new TextFile(filename, Base64Util.encodeLines(bytes));
-    } catch(MalformedURLException e) {
-      throw new IOException("Unable to import from malformed URL", e);
-    } finally {
-      if (is != null) {
-        try {
-          is.close();
-        } catch(IOException e) {
-          // suppress error on close
-        }
-      }
+      filename = "assets/" + filename;
+      storageIo.uploadRawFileForce(projectId, filename, userId, bytes);
     }
+    return new TextFile(filename, Base64Util.encodeLines(bytes));
   }
 
   /**

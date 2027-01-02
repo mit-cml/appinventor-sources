@@ -7,6 +7,7 @@ package com.google.appinventor.server;
 
 import com.google.appinventor.server.storage.StorageIo;
 import com.google.appinventor.server.storage.StorageIoInstanceHolder;
+import com.google.appinventor.server.util.SafeUrlFetcher;
 import com.google.appinventor.shared.rpc.component.ComponentImportResponse;
 import com.google.appinventor.shared.rpc.component.ComponentImportResponse.Status;
 import com.google.appinventor.shared.rpc.project.youngandroid.YoungAndroidComponentNode;
@@ -23,7 +24,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -48,6 +48,9 @@ public class ComponentServiceImpl extends OdeRemoteServiceServlet
       " on the server but could not be upgraded. The new extension was not loaded.";
   private static final Logger LOG =
       Logger.getLogger(ComponentServiceImpl.class.getName());
+
+  // Matches the default max.asset.size.megs limit for uploaded assets.
+  private static final int MAX_IMPORT_COMPONENT_BYTES = 15 * 1024 * 1024;
 
   private final transient StorageIo storageIo = StorageIoInstanceHolder.getInstance();
 
@@ -91,8 +94,13 @@ public class ComponentServiceImpl extends OdeRemoteServiceServlet
         fileNameToDelete = fileOrUrl;
         contents = extractContents(storageIo.openTempFile(fileOrUrl));
       } else {
-        URL compUrl = new URL(fileOrUrl);
-        contents = extractContents(compUrl.openStream());
+        // The URL is user supplied, so fetch it through SafeUrlFetcher,
+        // which only allows public http/https destinations (no file://,
+        // loopback, private or metadata addresses), validates redirects,
+        // and enforces timeouts and a size cap.
+        SafeUrlFetcher.FetchedResource resource =
+            SafeUrlFetcher.fetch(fileOrUrl, MAX_IMPORT_COMPONENT_BYTES);
+        contents = extractContents(new ByteArrayInputStream(resource.bytes));
       }
       importToProject(contents, projectId, folderPath, response);
       return response;
@@ -467,6 +475,9 @@ public class ComponentServiceImpl extends OdeRemoteServiceServlet
 
   private static boolean isUnknownSource(String url) {
     // TODO: check if the url is from the market place
+    // Note: destination safety (scheme/host validation) is enforced by
+    // SafeUrlFetcher at fetch time in importComponentToProject, so a
+    // non-public URL is rejected there even though this returns false.
     return false;
   }
 }
